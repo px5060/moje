@@ -420,3 +420,7 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Przypomnienie na TERAZ, gdy ostatnia kopia do pliku ma ponad 7 dni (albo nie było żadnej): 💾 Zapisz teraz · później (24 h) · KODY.
 - Pełna kopia appek (13 repo z historią) — osobno: paczka `px5060_kopia_<data>.zip` z `ODBUDOWA.md` (Claude: „zrób kopię zapasową”).
 
+## RAPORT: WIN na zielono, LOST na czerwono (1.60.1)
+- Prośba użytkownika: w RAPORCIE znaczek **✔ WIN** ma pełne zielone tło, a przejście do **✖ LOST** — czerwone (białe pogrubione napisy;
+  „nowe” — obwódka w tym samym kolorze zamiast żółtej). Pozostałe znaczki (✗ kN → kN+1, GRAJ, ZA CHWILĘ, BANK) bez zmian.
+
