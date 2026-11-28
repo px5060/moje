@@ -404,3 +404,31 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Załatwione i 🗑 Usunięte: kolejność TERAZ → za 2–3 → za N w. (od najbliższego) → czeka; w nagłówku listy „N TERAZ · N za chwilę”.
 - `ocTeraz` zapamiętany do następnego kodu (klucz: ocena + liczba kodów + koniec ciągu + stan silnika ZESZYTU) — 71 ocen liczy się ok. 20 ms.
 
+## 💾 Kopia całego stanu do pliku · 📂 Przywróć z pliku (1.60.0)
+- Prośba użytkownika: kopia zapasowa niezależna od GitHuba — gdyby zniknęło konto, ma się dać odbudować appki i dalej grać modele w toku.
+- KODY → **💾 Zapisz pełną kopię do pliku**: `moje_kopia_<data>_T50-<Nr>_T60-<Nr>.json` w Pobranych. Format = `stan.json` (`ghSnap`: kody od Nr 1,
+  modele z krokiem, cała pamięć appek z px5060.github.io bez kluczy GitHub i ustawień ekranu) + `oceny` / `najlepsze` (oceny Claude, które
+  w `stan.json` nie jadą). Ostatni zapis `moje_v1_ghplik` (tylko to urządzenie).
+- **📂 Przywróć z pliku**: przyjmuje kopię MOJE, `stan.json` (repo z kodami, paczka kopii zapasowej) albo sam `oceny.json`. Potwierdzenie z opisem
+  (data, urządzenie, modele, BANK, ZESZYT, oceny, kody, inne kody w tych samych Nr). Listy z pliku zastępują tutejsze (jak „Przywróć z GitHub”).
+  Kody: zostaje dłuższy ciąg, gdy krótszy jest jego początkiem — starsza kopia nie kasuje nowszych kodów; kody z pliku muszą zaczynać się od bazy appki.
+- Działa bez GitHuba i pod każdym adresem: pamięć appek jest przypisana do adresu, więc po przenosinach (np. nowe konto `<konto>.github.io`) telefon
+  startuje pusty — wtedy „Przywróć z pliku”. Sprawdzone: zapis → pusta pamięć → przywrócenie = ten sam stan (23 modele z krokami, BANK, 14 zakładów,
+  ZESZYT, 75 ocen, 71 usuniętych, 164 decyzje).
+- ☁ Kopia w GitHub włączona → flaga `plik` w `moje_v1_gh`: przy następnej synchronizacji baza = stan z GitHub (bez kluczy kodów), więc wygrywa
+  przywrócony stan; kody — dłuższy ciąg. Flaga znika po udanej synchronizacji.
+- Przypomnienie na TERAZ, gdy ostatnia kopia do pliku ma ponad 7 dni (albo nie było żadnej): 💾 Zapisz teraz · później (24 h) · KODY.
+- Pełna kopia appek (13 repo z historią) — osobno: paczka `px5060_kopia_<data>.zip` z `ODBUDOWA.md` (Claude: „zrób kopię zapasową”).
+
+## RAPORT: WIN na zielono, LOST na czerwono (1.60.1)
+- Prośba użytkownika: w RAPORCIE znaczek **✔ WIN** ma pełne zielone tło, a przejście do **✖ LOST** — czerwone (białe pogrubione napisy;
+  „nowe” — obwódka w tym samym kolorze zamiast żółtej). Pozostałe znaczki (✗ kN → kN+1, GRAJ, ZA CHWILĘ, BANK) bez zmian.
+
+## WIN na zielono, LOST na czerwono — w całym MOJE (1.61.0)
+- Prośba użytkownika („dla całego MOJE tak zrób”): każde oznaczenie zakończenia WIN-em ma zielony znaczek (`WC`, klasa `wnc`), a przejście do
+  LOST — czerwony (`LC`, `lsc`); białe pogrubione napisy, w okienku po kodzie z białą obwódką.
+- Gdzie: okienko po wpisaniu kodu (WIN / BUST, zakłady ZESZYTU), TERAZ → ZAKOŃCZONE, zakładka LOST (karty „LOST Nr …”, ZAKOŃCZONE, historia
+  LOST-ów), ZAKŁADY (WIN na zakładzie, WIN modelu bez zakładu, bank), historia zakładów na modelu (wynik i ramka „cykl zakończony”), ZESZYT
+  (karty i ekran modelu), ekran modelu („Moja gra”, „Od dodania”, faza), tabela ostatnich wierszy (WIN kN, BUST k8), BANK (WIN banku), RAPORT.
+- Bez zmian: przegrany pojedynczy krok / zakład („✗ przegrana”, „✖ przegrany” — czerwony tekst), liczniki WIN / LOST w statystykach, kwadraciki.
+
