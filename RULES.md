@@ -424,3 +424,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Prośba użytkownika: w RAPORCIE znaczek **✔ WIN** ma pełne zielone tło, a przejście do **✖ LOST** — czerwone (białe pogrubione napisy;
   „nowe” — obwódka w tym samym kolorze zamiast żółtej). Pozostałe znaczki (✗ kN → kN+1, GRAJ, ZA CHWILĘ, BANK) bez zmian.
 
+## WIN na zielono, LOST na czerwono — w całym MOJE (1.61.0)
+- Prośba użytkownika („dla całego MOJE tak zrób”): każde oznaczenie zakończenia WIN-em ma zielony znaczek (`WC`, klasa `wnc`), a przejście do
+  LOST — czerwony (`LC`, `lsc`); białe pogrubione napisy, w okienku po kodzie z białą obwódką.
+- Gdzie: okienko po wpisaniu kodu (WIN / BUST, zakłady ZESZYTU), TERAZ → ZAKOŃCZONE, zakładka LOST (karty „LOST Nr …”, ZAKOŃCZONE, historia
+  LOST-ów), ZAKŁADY (WIN na zakładzie, WIN modelu bez zakładu, bank), historia zakładów na modelu (wynik i ramka „cykl zakończony”), ZESZYT
+  (karty i ekran modelu), ekran modelu („Moja gra”, „Od dodania”, faza), tabela ostatnich wierszy (WIN kN, BUST k8), BANK (WIN banku), RAPORT.
+- Bez zmian: przegrany pojedynczy krok / zakład („✗ przegrana”, „✖ przegrany” — czerwony tekst), liczniki WIN / LOST w statystykach, kwadraciki.
+
