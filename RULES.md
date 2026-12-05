@@ -432,3 +432,17 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   (karty i ekran modelu), ekran modelu („Moja gra”, „Od dodania”, faza), tabela ostatnich wierszy (WIN kN, BUST k8), BANK (WIN banku), RAPORT.
 - Bez zmian: przegrany pojedynczy krok / zakład („✗ przegrana”, „✖ przegrany” — czerwony tekst), liczniki WIN / LOST w statystykach, kwadraciki.
 
+
+## RAPORT po poprawce kodu (1.63.0)
+- Problem użytkownika: w RAPORCIE modele miały „✔ WIN kN”, a dalej „✗ kN → kN+1” tej samej gry. Przyczyna: WIN zapisany na kodzie, który
+  potem poprawiono (np. T50 Nr 15 665: 010 → 001; Nr 15 666: 010 → 000 → 001). Silnik liczył już dobrze (na poprawionych kodach), ale
+  stare wpisy RAPORTU zostawały.
+- Od 1.63.0 RAPORT pamięta „odcisk” końcówki kodów każdej tabeli (`moje_v1_raport_od` → `fp`: kody MOJE i — dla modeli ZESZYTU — kody
+  ZESZYTU z jego poprawkami). Gdy któryś kod w środku się zmienił: wpisy od pierwszego zmienionego Nr są usuwane, a stan modeli cofany
+  do Nr przed nim (`{n, stary}` w `moje_v1_raport_snap`) i liczony od nowa na poprawionych kodach (`rpStan` — SZUKAJ / BANK,
+  `zzStanK` — ZESZYT, RAZEM — ostatni krok z cyklu). Na górze RAPORTU przez 3 dni: „✎ Raport przeliczony od Nr X — poprawiony kod”.
+- Dodatkowo (sprzątanie wpisów sprzed 1.63.0): WIN, który nie zgadza się z obecnym kodem na swoim Nr (`rpTrafia` — ZESZYT: pole celu
+  z karty, SZUKAJ / BANK: cyfra celu), albo WIN na Nr poprawionym później (dziennik poprawek `moje_v1_kodzm`), jest usuwany i liczony od
+  nowa od tego Nr. RAZEM — bez tego sprawdzenia (cykle liczy appka RAZEM).
+- ZESZYT: przegrane kroki pokazywane każdy na swoim Nr (✗ k4 → k5 @ Nr A, ✗ k5 → k6 @ Nr B …), nie zbiorczo na ostatnim kodzie.
+- Model usunięty z listy ZESZYTU — jego stare wpisy po poprawionym Nr znikają, nowych już nie ma (model nie jest liczony).
