@@ -209,7 +209,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.62.0';
+const APP_VER = '1.63.0';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1342,15 +1342,52 @@ function rpDiff(it, a, c, ev, e0, add) {
     else if (y.nx > x.nx) add.push(Object.assign({}, e0, { nr: c.n, c: 'k', s: `🏦+${w} ✗ → k${y.nx}`, txt: `🏦 BANK +${w}: ✗ przegrana → dalej k${y.nx} (${fmtN(bStake(y.nx))} zł)` }));
     if (y.now && !x.now) add.push(Object.assign({}, e0, { nr: c.n, zn: c.n + 1, c: 'n', s: `🏦+${w} 🟧 k${y.nx}`, txt: `🏦 BANK +${w} → 🟧 GRAJ TERAZ · k${y.nx} · ${fmtN(bStake(y.nx))} zł` })); });
 }
+// 1.63.0 (zgłoszenie użytkownika: „WIN k6”, a potem dalej k7 → k8): po POPRAWCE kodu w środku ciągu (np. Nr 15 666: 010 → 001 — liczba
+// kodów ta sama) RAPORT zostawiał wpisy policzone na starym kodzie. Teraz: (1) odcisk ostatnich 300 kodów każdej tabeli (od[t].fp: kody MOJE i
+// kody ZESZYTU z poprawkami bazy) — inny kod w tym samym Nr = poprawka od tego Nr; (2) „✔ WIN”, którego kod w tym Nr nie trafia celu modelu,
+// jest nieaktualny (też wpisy sprzed tej wersji). W obu przypadkach: wpisy od tego Nr znikają, stan modelu cofnięty na Nr − 1 i liczony od nowa.
+const rpFp = t => ({ n: D[t].n, m: D[t].s.slice(-900), z: zzE[t] ? zzCodes(t).c.join('').slice(-900) : '' });
+function rpPopr(t, od) {   // → {m: pierwszy poprawiony Nr w kodach MOJE (wszystkie modele), z: … w kodach ZESZYTU (modele ZESZYTU)}; 0 = bez poprawek
+  const f = od[t] && od[t].fp; if (!f || !f.n) return { m: 0, z: 0 };
+  const cmp = (cur, tail) => { if (!tail) return 0; const k0 = f.n - tail.length / 3, m = Math.min(f.n, cur.length / 3);
+    for (let i = Math.max(0, k0); i < m; i++) if (cur.substr(3 * i, 3) !== tail.substr(3 * (i - k0), 3)) return i + 1; return 0; };
+  return { m: cmp(D[t].s, f.m), z: zzE[t] ? cmp(zzCodes(t).c.join(''), f.z) : 0 };
+}
+function rpTrafia(x) {   // czy kod w Nr wpisu „✔ WIN” trafia cel modelu (true, gdy nie da się sprawdzić)
+  if (x.c !== 'w' || !(x.nr >= 1)) return true;
+  if (x.zz) { const mid = String(x.uid).split('~').slice(2).join('~'), z = zzList(x.t).find(m => String(m.id) === mid) || (zitems.find(zi => zi.t === x.t && zi.mid === mid) || {}).m; const c = zzE[x.t] && zzCodes(x.t).c[x.nr - 1];
+    if (!z || !c) return true; return x.t === 't60' ? zz60(c, z.cel || []) : c[z.poz == null ? 1 : z.poz] === '1'; }
+  const it = items.find(y => y.uid === x.uid) || bitems.find(y => y.uid === x.uid); if (!it || it.rz || x.nr > D[x.t].n || TPOS[it.tg] == null) return true;   // RAZEM (np. MIX3: WIN tylko 101 / 201 / 301) — przelicza odcisk kodów
+  return code(x.t, x.nr - 1)[TPOS[it.tg]] === '1';
+}
+function zzStanK(t, m, k) {   // stan modelu ZESZYTU po k kodach (do przeliczenia RAPORTU po poprawce kodu)
+  const E = zzE[t]; if (!E || k < 1) return null;
+  try { const M = E.liczModel(zzCodes(t).c.slice(0, k), E.buildBook(k), E.modDef(m)), T = M.teraz, ga = T && T.gra ? 1 : 0; return { n: k, g: M.gry.length, s: ga ? T.s : 0, d: ga ? T.nr - k : 0, ga }; } catch (e) { return null; }
+}
 function rpScan() {
   let S = {}; try { S = JSON.parse(lsGet(RPS, '{}')) || {}; } catch (e) {}
   const first = !Object.keys(S).length, L0 = rpList(), add = [], now = Date.now();
   let L = L0; for (const t in TABS) { const n = D[t].n; L = L.filter(x => !(x.t === t && x.nr > n)); }   // cofnięty kod — bez wpisów z dalszych Nr
+  let od0 = {}; try { od0 = JSON.parse(lsGet(RPOD, '{}')) || {}; } catch (e) {}
+  // 1.63.0: wpisy policzone na kodzie, który potem poprawiono — usuń od tego Nr, a stan modelu cofnij (zapisany przy modelu: stary = przelicz,
+  // gdy model będzie gotowy — RAZEM i silnik ZESZYTU wczytują się chwilę po otwarciu) i licz od nowa
+  const pop = {}; for (const t in TABS) pop[t] = rpPopr(t, od0);   // poprawka kodu w środku ciągu (odcisk kodów)
+  const kU = {}, setK = (u, k) => { if (k >= 1 && k < (kU[u] || Infinity)) kU[u] = k; };
+  const KZ = jget(GHZK).filter(z => z && z.nr >= 1 && +z.czas);   // dziennik poprawek kodów (☁)
+  L.forEach(x => { if (!rpTrafia(x)) setK(x.uid, x.nr);   // „✔ WIN” na kodzie, który nie trafia celu modelu
+    if (x.c === 'w' && KZ.some(z => z.t === x.t && z.nr === x.nr && +z.czas > (x.ts || 0))) setK(x.uid, x.nr); });   // „✔ WIN” na kodzie poprawionym później
+  const rpUT = u => u.startsWith('Z~') ? u.split('~')[1] : u.split('~')[0];
+  const kTab = (t, zz) => { const p = pop[t] || {}; let k = Infinity; if (p.m) k = p.m; if (zz && p.z) k = Math.min(k, p.z); return k; };
+  for (const u in S) { const t = rpUT(u); if (TABS[t] && S[u] && S[u].n >= kTab(t, u.startsWith('Z~'))) setK(u, kTab(t, u.startsWith('Z~'))); }
+  const przel = {};   // t → najniższy Nr, od którego coś przeliczono (pasek w RAPORCIE)
+  L = L.filter(x => { const k = Math.min(kU[x.uid] || Infinity, kTab(x.t, x.zz)); if (x.nr < k) return true; przel[x.t] = Math.min(przel[x.t] || Infinity, k); return false; });
+  for (const u in kU) if (S[u] && S[u].n >= kU[u]) { S[u] = { n: kU[u] - 1, stary: 1 }; const t = rpUT(u); przel[t] = Math.min(przel[t] || Infinity, kU[u]); }
   const seen = new Set(), all = [...items.filter(it => !it.gone || it.inBust), ...bitems.filter(b => !items.some(x => x.uid === b.uid))];
   for (const it0 of all) {
     if (seen.has(it0.uid)) continue; seen.add(it0.uid);
     const it = it0.bk ? it0 : Object.assign(Object.create(it0), { bk: BKMAP.get(it0.uid) && BKMAP.get(it0.uid).bk });   // model z MOJE, który jest też w BANK — z bankami
-    const n = D[it.t].n, cur = it.rz ? { n, bs: it.r.bs, d: it.d || 0 } : rpStan(it, n), o = S[it.uid];
+    const n = D[it.t].n, cur = it.rz ? { n, bs: it.r.bs, d: it.d || 0 } : rpStan(it, n);
+    let o = S[it.uid]; if (o && o.stary) o = o.n < 1 ? null : it.rz ? { n: o.n, bs: it.r.bs, d: 0 } : rpStan(it, o.n);   // 1.63.0: po poprawce kodu — stan na Nr przed poprawką
     const zap = x => { const y = Object.assign({}, x); delete y.ev; BKW.forEach(w => { if (y['b' + w]) y['b' + w] = Object.assign({}, y['b' + w], { res: undefined }); }); return y; };
     S[it.uid] = zap(cur);
     if (first || !o || o.n >= n) continue;   // nowy model / bez nowych kodów — tylko zapamiętaj
@@ -1366,13 +1403,15 @@ function rpScan() {
     for (const [mid, z] of Z) {
       const uid = `Z~${t}~${mid}`; if (seen.has(uid)) continue; seen.add(uid);
       const M = zzModel(t, z.m); if (!M) continue;
-      const T = M.teraz, L = M.limit, ga = T && T.gra ? 1 : 0, cur = { n, g: M.gry.length, s: ga ? T.s : 0, d: ga ? T.nr - n : 0, ga }, o = S[uid]; S[uid] = cur;
+      const T = M.teraz, L = M.limit, ga = T && T.gra ? 1 : 0, cur = { n, g: M.gry.length, s: ga ? T.s : 0, d: ga ? T.nr - n : 0, ga };
+      let o = S[uid]; if (o && o.stary) o = zzStanK(t, z.m, o.n); S[uid] = cur;   // 1.63.0: po poprawce kodu — stan na Nr przed poprawką
       if (first || !o || o.n >= n) continue;
       const e0 = { t, uid, lab: `${ZZ[t].g}·${z.naz}`, ts: now, zz: 1 }, nowe = [];
       M.gry.forEach((g, i) => { const w = g.s <= L, r = w ? g.end : g.lim; if (r > o.n && r <= n) nowe.push(Object.assign({}, e0, w ? { nr: r, c: 'w', ci: i, s: `✔ WIN k${g.s}`, txt: `✔ WIN k${g.s} · cykl #${i + 1} → nowa gra po pustej trójce` } : { nr: r, c: 'l', ci: i, s: `✖ LOST k${L}`, txt: `✖ LOST k${L} · cykl #${i + 1} → Modele LOST` })); });
       if (M.otw && M.otw.lim > o.n && M.otw.lim <= n) nowe.push(Object.assign({}, e0, { nr: M.otw.lim, c: 'l', ci: M.gry.length, s: `✖ LOST k${L}`, txt: `✖ LOST k${L} · cykl #${M.gry.length + 1} (gra trwa za limitem) → Modele LOST` }));
       add.push(...nowe.sort((a, b) => a.nr - b.nr));
-      if (!nowe.length && ga && o.ga && cur.s > o.s && o.s) add.push(Object.assign({}, e0, { nr: n, c: 'k', s: `✗ k${o.s} → k${cur.s}`, txt: `✗ przegrana k${o.s}${cur.s > o.s + 1 ? '–k' + (cur.s - 1) : ''} → dalej k${cur.s}${cur.s > L ? ' (za limitem)' : ''}` }));
+      const nrK = st => { if (M.at) for (const [x, a] of M.at) if (a[0] === M.gry.length && a[1] === st) return x; return n; };   // 1.63.0: Nr, na którym przegrał krok (nie ostatni kod)
+      if (!nowe.length && ga && o.ga && cur.s > o.s && o.s) for (let st = o.s; st < cur.s && st < o.s + 12; st++) add.push(Object.assign({}, e0, { nr: Math.max(o.n + 1, Math.min(n, nrK(st))), c: 'k', s: `✗ k${st} → k${st + 1}`, txt: `✗ przegrana k${st} → dalej k${st + 1}${st + 1 > L ? ' (za limitem)' : ''}` }));   // 1.63.0: każdy przegrany krok na swoim Nr
       if (ga && (!o.ga || nowe.length) && cur.s === 1) add.push(Object.assign({}, e0, { nr: n, zn: T.nr, c: 's', s: `🟣 pusta trójka → k1`, txt: `🟣 pusta trójka (trigger) → gra od k1 na Nr ${fmtN(T.nr)}` }));
       if (ga && cur.d === 1 && o.d !== 1 && cur.s <= L) add.push(Object.assign({}, e0, { nr: n, zn: T.nr, c: 'n', s: `🟧 GRAJ k${cur.s}`, txt: `→ 🟧 GRAJ TERAZ · Nr ${fmtN(T.nr)} · k${cur.s}` }));
     }
@@ -1380,9 +1419,11 @@ function rpScan() {
   const ks = Object.keys(S); if (ks.length > 600) ks.slice(0, ks.length - 600).forEach(k => delete S[k]);
   lsSet(RPS, JSON.stringify(S));
   { let od = {}; try { od = JSON.parse(lsGet(RPOD, '{}')) || {}; } catch (e) {} let ch = 0;   // od kiedy raport śledzi tabelę (1.50.1)
-    for (const t in TABS) { if (!od[t] && (all.some(it => it.t === t) || [...seen].some(u => u.startsWith(`Z~${t}~`)))) { od[t] = { n: D[t].n, ts: now }; ch = 1; } if (od[t] && od[t].last !== D[t].n) { od[t].last = D[t].n; od[t].lts = now; ch = 1; } }
+    for (const t in TABS) { if (!od[t] && (all.some(it => it.t === t) || [...seen].some(u => u.startsWith(`Z~${t}~`)))) { od[t] = { n: D[t].n, ts: now }; ch = 1; } if (od[t] && od[t].last !== D[t].n) { od[t].last = D[t].n; od[t].lts = now; ch = 1; }
+      if (od[t]) { const fp = rpFp(t), f0 = od[t].fp || {}; if (fp.n !== f0.n || fp.m !== f0.m || (fp.z && fp.z !== f0.z)) { od[t].fp = fp.z ? fp : { ...fp, z: f0.z || '' }; ch = 1; } }   // 1.63.0: odcisk kodów
+      if (od[t] && przel[t] < Infinity) { od[t].przel = { nr: przel[t], ts: now }; ch = 1; } }
     if (ch) lsSet(RPOD, JSON.stringify(od)); }
-  if (add.length || L.length !== L0.length) { add.forEach((x, i) => { x.id = now.toString(36) + i; }); lsSet(RPK, JSON.stringify([...L, ...add].slice(-600))); }
+  if (add.length || L.length !== L0.length || Object.keys(przel).length) { add.forEach((x, i) => { x.id = now.toString(36) + i; }); lsSet(RPK, JSON.stringify([...L, ...add].slice(-600))); }
 }
 const RPOD = 'moje_v1_raport_od', RPSEEN = 'moje_v1_raport_seen', rpSeen = t => { try { return (JSON.parse(lsGet(RPSEEN, '{}')) || {})[t] || 0; } catch (e) { return 0; } };
 const RPC = { w: 'rw-w', l: 'rw-l', k: 'rw-k', n: 'rw-n', s: 'rw-s' };
@@ -1425,6 +1466,7 @@ function rpSec(t) {
     const kol = u.waga === 0 ? 'rw-l' : u.waga === 1 ? 'rw-w' : u.waga === 2 ? 'rw-n' : u.waga === 3 ? 'rw-s' : '';
     return `<div class="rpe ${kol}" data-rpu="${esc(u.uid)}"><div style="flex:1;min-width:0"><b>${esc(u.lab)}</b>${u.nowe ? ' <span class="rpnew">NOWE</span>' : ''}<div class="rpd">${u.A.length > A.length ? `<span class="mu">+${u.A.length - A.length} wcześniej · </span>` : ''}${droga}</div><div class="rpt">teraz: <b>${rpTeraz(u.uid)}</b></div></div><button class="ub" data-rpx="${esc(u.uid)}">✕</button></div>`; };
   return `<details class="sec srap" ${foldAt('T-rap', 1)}><summary class="sh"><span>📰 RAPORT · ${U.length}${ileN ? ` <b class="rpnew">${ileN} NOWE</b>` : ''}</span><span class="m">zmiany po kodach</span></summary>
+    ${(p => p && Date.now() - p.ts < 3 * 864e5 ? `<div class="hint" style="margin:0 0 6px;color:var(--or2)">✎ Raport przeliczony od <b>Nr ${fmtN(p.nr)}</b> — poprawiony kod (wpisy liczone na starym kodzie usunięte, ${ago(p.ts)}).</div>` : '')((() => { try { return (JSON.parse(lsGet(RPOD, '{}')) || {})[t].przel; } catch (e) { return null; } })())}
     <div class="hint" style="margin:0 0 6px">Jedna karta = jeden model: zmiany po kolei (Nr kodu → co się stało), na końcu stan teraz. Na górze WIN / LOST, potem GRAJ TERAZ i ZA CHWILĘ. <b>Dotknij</b> — statystyki (podświetlony kwadracik cyklu, zakłady postawione i nie). <b>Przytrzymaj</b> — model w jego zakładce. ✕ — usuń kartę.</div>
     ${U.map(karta).join('')}
     <div style="display:flex;gap:8px;margin-top:8px">${ileN ? `<button class="btn" style="flex:1" data-rpseen="${t}">✓ Przejrzane</button>` : ''}<button class="btn" style="flex:1" data-rpclr="${t}">🧹 Wyczyść raport ${TABS[t].name}</button></div></details>`;
