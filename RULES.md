@@ -483,6 +483,14 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   seria do k8, ocena ważona, trafienie na kroku, kwota planu i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
   „↔ zamiast” (ten sam cel na tym meczu, wybrany wyżej) i „nie spełniają zasad” — dotknięcie 🧭 → dymek „dlaczego”. Mecz bez zakładu
   spełniającego zasady: „na tym meczu nie grasz”.
+- **🧭 SKARBEK w ZAKŁADACH** (1.65.0, prośba użytkownika: „sam hierarchizuje rozsądniejsze do grania, gdy kilka gra na jednym kroku — wybiera
+  na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”): wybór Skarbka na najbliższe 3 mecze (GRAJ po
+  wszystkich zasadach; domyślnie **jeden zakład na cały mecz** — z kilku zostaje ten z najwyższą oceną ważoną; „na cel na mecz” w ⚙) zapisuje
+  się w `moje_v1_trprop` (jedzie w stan.json) i stoi na górze ZAKŁADÓW (każda tabela, każda podzakładka) jako **🧭 SKARBEK — do zagrania**.
+  Propozycja to **nie zakład**: do bilansu / oceny wchodzi dopiero po **✓ zagrałem** (pytanie o prawdziwą kwotę → zwykły zapis zakładu;
+  ZESZYT — zakład ZESZYTU); **✕ nie gram** — odrzucona. Przyszłe propozycje, których Skarbek już nie proponuje (zmiana po kodzie), znikają;
+  po meczu zostaje **historia propozycji**: czy trafiłaby, wynik wg planu (WIN +2× / przegrana −1× kwoty planu), zagrana / odrzucona / nie
+  zagrana — żeby było widać, jak wybory Skarbka wypadają naprawdę. Stan propozycji: `p` proponowana, `z` zagrana, `x` odrzucona.
 - **Gdzie**: TERAZ → ramka **🧭 SKARBEK** (pod polem kodu; działa sam po otwarciu MOJE, nie trzeba go uruchamiać): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
   werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
   model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
