@@ -453,7 +453,9 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   otwarcie 1.64.0; „↺ licz od teraz” w ⚙).
 - **Zasady** (ustalone z użytkownikiem; progi w ⚙ — `moje_v1_tr`: `p`, `r`, `baza`, `max5`, `wej`, `mecz`):
   1. jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙); gdy kilka modeli gra na tym samym meczu, GRAJ dostaje jeden:
-     już postawiony, potem seria w toku, potem lepsza historia;
+     już postawiony, potem seria w toku, potem lepsza historia — pozostałe dostają **INNY** (1.64.4: znaczek 🧭INNY / „GRA INNY”, nie
+     „NIE”: model może być w porządku, tylko ten sam cel na tym meczu gra już inny; OCENY oceniają każdy model osobno, więc mogą dawać GRAĆ
+     przy 🧭INNY). Dotknięcie znaczka 🧭 → dymek z powodem werdyktu;
   2. tylko na wierszu zakładu modelu (SZUKAJ / BANK — z oznaczeń wierszy, ZESZYT — z silnika; RAZEM — krok z zapisu appki RAZEM);
   3. od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ `p`% zamkniętych serii przy ≥ `r` seriach (95% / 20) — **przy wejściu w serię**
      (pierwszy mój zakład w bieżącym cyklu modelu; potem kontynuacja do k8 bez sprawdzania) albo przed każdym krokiem (⚙). Wejście
