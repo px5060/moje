@@ -457,7 +457,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   2. tylko na wierszu zakładu modelu (SZUKAJ / BANK — z oznaczeń wierszy, ZESZYT — z silnika; RAZEM — krok z zapisu appki RAZEM);
   3. od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ `p`% zamkniętych serii przy ≥ `r` seriach (95% / 20) — **przy wejściu w serię**
      (pierwszy mój zakład w bieżącym cyklu modelu; potem kontynuacja do k8 bez sprawdzania) albo przed każdym krokiem (⚙). Wejście
-     niezgodne z kryterium → każdy krok sprawdzany osobno. Pominięty krok modelu = wyszedłem z serii (powrót oceniany jak nowe wejście);
+     niezgodne z kryterium → każdy krok sprawdzany osobno. **Pominięty krok modelu nie zamyka serii** (1.64.2, prośba użytkownika: „pominięcie
+     kroku nie zamyka serii … jak jest kolejny krok zagrany, to seria jest kontynuowana, ale brak zagrania jej nie wydłuża”): seria trwa
+     do końca cyklu modelu (WIN / LOST k8 / limit), kolejny zakład to dalej ta sama seria (kontynuacja wg wejścia), krok i stawkę planu liczy
+     model (po pominiętym k3 gram k4 ze stawką k4), limit k8 / limit banku / ZESZYTU się nie przesuwa; seria z pominiętym krokiem dalej
+     liczy się do zasady 6;
   4. stawka planu przy stałej bazie: k1 = `baza` zł (8), dalej jak progresja modelu (SZUKAJ / BANK 8·8·16…, ZESZYT 8·8·16…, TRÓJKA 8·16·32…);
      odchyłka > 10% (min. 1 zł) — „dołożone” albo „żeton”;
   5. po przegranej dalej wg 3;

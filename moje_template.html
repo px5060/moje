@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.64.1';
+const APP_VER = '1.64.2';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2600,7 +2600,7 @@ function nxtBtnUpd() { const b = $('nxtBtn'); if (!b || !D[only]) return; let s 
 // 1 jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙) · 2 tylko na wierszu zakładu modelu
 // 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ p% zamkniętych serii przy ≥ r seriach (95% / 20) — sprawdzane przy wejściu w serię
 //   (pierwszy Twój zakład w cyklu modelu; potem grasz do k8) albo przed każdym krokiem (⚙) · 4 stawka planu (stała baza: k1 = baza zł, dalej
-//   jak progresja) — więcej = „dołożone”, mniej = „żeton” · 5 po przegranej: dalej wg 3 · 6 nowej serii (k1) nie zaczynasz, gdy max (5) Twoich
+//   jak progresja) — więcej = „dołożone”, mniej = „żeton” · pominięty krok nie zamyka serii (gra dalej na kroku modelu, limit bez zmian) · 5 po przegranej: dalej wg 3 · 6 nowej serii (k1) nie zaczynasz, gdy max (5) Twoich
 //   serii tej tabeli (T50 / T60 osobno) jest na k5+ (ZESZYT się nie liczy i go to nie dotyczy) · BANK: twardy limit kroku — +3 do k9, +5 do k10.
 const TRK = 'moje_v1_tr', TRUK = 'moje_v1_trukr', TRBL = { 3: 9, 5: 10 };
 function trCfg() {
@@ -2736,12 +2736,12 @@ function trNext(e) {   // następny zakład modelu: Nr, krok, kwota planu (stał
     if (e.kind === 'S' && y && y.res !== 'pend') {
       const ev = r.ev.find(v => v[0] >= y.row);
       if (ev) nx.po.push(ev[0] === y.row ? (ev[1] === 1 ? WC(`✔ trafiony — seria zakończona WIN k${ev[2]}`) : LC('✖ LOST k8 — seria przegrana')) : ev[1] === 1 ? WC(`✔ model wygrał bez Ciebie: Nr ${fmtN(ev[0] + 1)} k${ev[2]}`) : LC(`✖ model przegrał serię bez Ciebie (LOST k8 · Nr ${fmtN(ev[0] + 1)})`));
-      else { const L = labOf(it), P = []; for (let i = y.row + 1; i < n; i++) if (L.K[i] === 7) P.push(`k${L.A[i]} Nr ${fmtN(i + 1)}`); if (P.length) { nx.skip = 1; nx.po.push(`⚠ pominięte kroki modelu: ${P.join(', ')} — z tej serii wyszedłeś`); } }
+      else { const L = labOf(it), P = []; for (let i = y.row + 1; i < n; i++) if (L.K[i] === 7) P.push(`k${L.A[i]} Nr ${fmtN(i + 1)}`); if (P.length) nx.po.push(`ℹ pominięte kroki modelu: ${P.join(', ')} — seria trwa dalej, ale się nie wydłuża: krok liczy model (następny k${nx.k}), limit k${trLim(e)} bez zmian`); }
     }
   }
   if (y && y.res === 'pend' && nx.row === y.row) nx.set = 1;
   const y0 = cur >= 0 ? e.L.find(z => z.sid === cur && z.plan) : null;   // Twój pierwszy zakład w bieżącym cyklu modelu = wejście w serię
-  if (y0 && !nx.koniec && !nx.skip) nx.cont = { k0: y0.plan.k, ok0: !!(y0.base && y0.base.ok) };   // pominięty krok = wyszedłeś z serii (powrót oceniam jak nowe wejście)
+  if (y0 && !nx.koniec) nx.cont = { k0: y0.plan.k, ok0: !!(y0.base && y0.base.ok) };   // pominięty krok NIE zamyka serii (1.64.2): seria trwa do końca cyklu modelu (WIN / k8 / limit), kroki liczy model — brak zakładu jej nie wydłuża
   if (!nx.koniec) nx.c = { kind: e.kind, it: e.it, zi: e.zi, w: e.w, k: nx.k, key: e.key, label: e.label, t: e.t, row: nx.row };
 }
 // ---- widok ----
