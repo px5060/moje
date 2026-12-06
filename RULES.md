@@ -483,6 +483,12 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   seria do k8, ocena ważona, trafienie na kroku, kwota planu, „jeśli nie trafi, seria idzie dalej: k… zł” (kolejne kroki do k8 / limitu) i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
   „↔ zamiast” (ten sam cel na tym meczu, wybrany wyżej) i „nie spełniają zasad” — dotknięcie 🧭 → dymek „dlaczego”. Mecz bez zakładu
   spełniającego zasady: „na tym meczu nie grasz”.
+- **Wygląd propozycji** (1.65.2, prośba użytkownika: „trochę nieczytelne … od podpunktu … nie wymieniaj tych nie grać, interesują nas tylko do
+  grania; kliknięcie w model → od razu model”): w „Skarbek proponuje” i w ZAKŁADACH tylko zakłady do zagrania (bez NIE, bez „zamiast”, bez
+  meczów bez zakładu), jedna numeracja 1, 2, 3… od najbliższego meczu; każdy punkt: Nr i kiedy (TERAZ / za n w., ▶ Twoja seria), model · cel ·
+  krok · kwota planu, „historia: x z y serii wygranych do k8 · ocena …%”, „jeśli nie trafi: k… zł”; z prawej 💰 zapisz (ZAKŁADY: ✓ zagrałem /
+  ✕ nie gram) i ⓘ dlaczego. Dotknięcie punktu → ekran modelu (bank / ZESZYT — ich ekran). Odrzucone i NIE widać dalej po dotknięciu 🧭 przy
+  modelach (TERAZ, 💰) i w dymku „dlaczego”.
 - **🧭 SKARBEK w ZAKŁADACH** (1.65.0, prośba użytkownika: „sam hierarchizuje rozsądniejsze do grania, gdy kilka gra na jednym kroku — wybiera
   na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”): wybór Skarbka na meczach ze znanym zakładem (TERAZ i dalej — 1.65.1; GRAJ po
   wszystkich zasadach; domyślnie **jeden zakład na cały mecz** — z kilku zostaje ten z najwyższą oceną ważoną; „na cel na mecz” w ⚙) zapisuje
