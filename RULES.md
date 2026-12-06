@@ -447,13 +447,21 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - ZESZYT: przegrane kroki pokazywane każdy na swoim Nr (✗ k4 → k5 @ Nr A, ✗ k5 → k6 @ Nr B …), nie zbiorczo na ostatnim kodzie.
 - Model usunięty z listy ZESZYTU — jego stare wpisy po poprawionym Nr znikają, nowych już nie ma (model nie jest liczony).
 
-## 🧭 TRENER (1.64.0)
+## 🧭 SKARBEK — trener zakładów (1.64.0; nazwa „Skarbek” od 1.64.3, prośba użytkownika)
 - Prośba użytkownika: „będę wpisywał wszystko, co gram, w kwotach rzeczywistych — poddawaj to pod ocenę i pisz: zagrałeś zakład, zbliża się
-  następny dla tego modelu, werdykt”. Zakłady zapisane wcześniej (niepewne) trener pomija: liczy od startu `moje_v1_tr.od` (pierwsze
+  następny dla tego modelu, werdykt”. Zakłady zapisane wcześniej (niepewne) Skarbek pomija: liczy od startu `moje_v1_tr.od` (pierwsze
   otwarcie 1.64.0; „↺ licz od teraz” w ⚙).
 - **Zasady** (ustalone z użytkownikiem; progi w ⚙ — `moje_v1_tr`: `p`, `r`, `baza`, `max5`, `wej`, `mecz`):
   1. jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙); gdy kilka modeli gra na tym samym meczu, GRAJ dostaje jeden:
-     już postawiony, potem seria w toku, potem lepsza historia;
+     już postawiony, potem seria w toku, potem lepsza historia — pozostałe dostają **INNY** (1.64.4: znaczek 🧭INNY / „GRA INNY”, nie
+     „NIE”: model może być w porządku, tylko ten sam cel na tym meczu gra już inny; OCENY oceniają każdy model osobno, więc mogą dawać GRAĆ
+     przy 🧭INNY). Dotknięcie znaczka 🧭 (albo werdyktu na karcie Skarbka) → dymek „dlaczego” (1.64.5): każda zasada osobno
+     ✔ / ✖ / ↔ (wiersz modelu, historia od kroku do k8 z progiem, serie na k5+, kto jeszcze gra ten cel na tym meczu, stawka planu) i dla
+     porównania punkty OCEN. Skarbek OCEN nie używa — model z OCENAMI „NIE GRAĆ” dostaje GRAJ, gdy spełnia zasady (i odwrotnie);
+  - **Ocena ważona** (1.64.6): % serii zamkniętych w historii, które od tego kroku wygrały do k8 / limitu, liczony ostrożnie — dolna granica
+    przedziału 95% (Wilson): im mniej serii, tym niżej (119/123 = 97% → 92%, 53/54 = 98% → 90%). Zasada 1 wybiera: postawiony zakład →
+    Twoja seria w toku → najwyższa ocena ważona → więcej serii. W dymku i propozycjach także „trafienie na kroku k” (seria wygrana dokładnie
+    na tym kroku / serie, które do niego doszły).
   2. tylko na wierszu zakładu modelu (SZUKAJ / BANK — z oznaczeń wierszy, ZESZYT — z silnika; RAZEM — krok z zapisu appki RAZEM);
   3. od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ `p`% zamkniętych serii przy ≥ `r` seriach (95% / 20) — **przy wejściu w serię**
      (pierwszy mój zakład w bieżącym cyklu modelu; potem kontynuacja do k8 bez sprawdzania) albo przed każdym krokiem (⚙). Wejście
@@ -469,7 +477,21 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
      użytkownika); liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
      (ZESZYTU ta zasada nie dotyczy);
   - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
-- **Gdzie**: TERAZ → ramka **🧭 TRENER** (pod polem kodu): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
+- **🧭 Skarbek proponuje** (1.64.6, prośba użytkownika: „żeby sam proponował zakłady do gry spełniające warunki … z modeli, które mam w MOJE,
+  i ustalał hierarchię, który zakład historycznie ma większe szanse”): na górze ramki — każdy mecz, na którym zakład modelu jest już znany (TERAZ i dalej: po TRIGGERZE, także dalej niż 3 mecze — 1.65.1), na każdym
+  zakłady z modeli w MOJE (SZUKAJ / S+ / LOST / RAZEM / BANK / ZESZYT), które spełniają zasady, od najwyższej oceny ważonej; przy każdym
+  seria do k8, ocena ważona, trafienie na kroku, kwota planu, „jeśli nie trafi, seria idzie dalej: k… zł” (kolejne kroki do k8 / limitu) i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
+  „↔ zamiast” (ten sam cel na tym meczu, wybrany wyżej) i „nie spełniają zasad” — dotknięcie 🧭 → dymek „dlaczego”. Mecz bez zakładu
+  spełniającego zasady: „na tym meczu nie grasz”.
+- **🧭 SKARBEK w ZAKŁADACH** (1.65.0, prośba użytkownika: „sam hierarchizuje rozsądniejsze do grania, gdy kilka gra na jednym kroku — wybiera
+  na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”): wybór Skarbka na meczach ze znanym zakładem (TERAZ i dalej — 1.65.1; GRAJ po
+  wszystkich zasadach; domyślnie **jeden zakład na cały mecz** — z kilku zostaje ten z najwyższą oceną ważoną; „na cel na mecz” w ⚙) zapisuje
+  się w `moje_v1_trprop` (jedzie w stan.json) i stoi na górze ZAKŁADÓW (każda tabela, każda podzakładka) jako **🧭 SKARBEK — do zagrania**.
+  Propozycja to **nie zakład**: do bilansu / oceny wchodzi dopiero po **✓ zagrałem** (pytanie o prawdziwą kwotę → zwykły zapis zakładu;
+  ZESZYT — zakład ZESZYTU); **✕ nie gram** — odrzucona. Przyszłe propozycje, których Skarbek już nie proponuje (zmiana po kodzie), znikają;
+  po meczu zostaje **historia propozycji**: czy trafiłaby, wynik wg planu (WIN +2× / przegrana −1× kwoty planu), zagrana / odrzucona / nie
+  zagrana — żeby było widać, jak wybory Skarbka wypadają naprawdę. Stan propozycji: `p` proponowana, `z` zagrana, `x` odrzucona.
+- **Gdzie**: TERAZ → ramka **🧭 SKARBEK** (pod polem kodu; działa sam po otwarciu MOJE, nie trzeba go uruchamiać): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
   werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
   model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
   na zapas), „Twoje zakłady od …” (postawione, bilans, ile wg zasad, ostatnie 40 z oceną), ⚙ zasady. ✕ chowa model do kolejnego zakładu
@@ -478,4 +500,4 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   1, 3, 6 dla wszystkiego, co gra na tym meczu (moje modele, banki, ZESZYT).
 - Okienko po kodzie: moje zakłady na tym wierszu (wynik) i werdykty najbliższych zakładów modeli, na których gram. Dymek po zapisaniu
   zakładu (MOJE, BANK, RAZEM, ZESZYT): „🧭 zgodnie z zasadami” albo lista ⚠.
-- Uczciwie: trener pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
+- Uczciwie: Skarbek pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
