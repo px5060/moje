@@ -478,13 +478,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
      (ZESZYTU ta zasada nie dotyczy);
   - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
 - **🧭 Skarbek proponuje** (1.64.6, prośba użytkownika: „żeby sam proponował zakłady do gry spełniające warunki … z modeli, które mam w MOJE,
-  i ustalał hierarchię, który zakład historycznie ma większe szanse”): na górze ramki — najbliższe 3 mecze (TERAZ, za 2, za 3), na każdym
+  i ustalał hierarchię, który zakład historycznie ma większe szanse”): na górze ramki — każdy mecz, na którym zakład modelu jest już znany (TERAZ i dalej: po TRIGGERZE, także dalej niż 3 mecze — 1.65.1), na każdym
   zakłady z modeli w MOJE (SZUKAJ / S+ / LOST / RAZEM / BANK / ZESZYT), które spełniają zasady, od najwyższej oceny ważonej; przy każdym
-  seria do k8, ocena ważona, trafienie na kroku, kwota planu i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
+  seria do k8, ocena ważona, trafienie na kroku, kwota planu, „jeśli nie trafi, seria idzie dalej: k… zł” (kolejne kroki do k8 / limitu) i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
   „↔ zamiast” (ten sam cel na tym meczu, wybrany wyżej) i „nie spełniają zasad” — dotknięcie 🧭 → dymek „dlaczego”. Mecz bez zakładu
   spełniającego zasady: „na tym meczu nie grasz”.
 - **🧭 SKARBEK w ZAKŁADACH** (1.65.0, prośba użytkownika: „sam hierarchizuje rozsądniejsze do grania, gdy kilka gra na jednym kroku — wybiera
-  na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”): wybór Skarbka na najbliższe 3 mecze (GRAJ po
+  na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”): wybór Skarbka na meczach ze znanym zakładem (TERAZ i dalej — 1.65.1; GRAJ po
   wszystkich zasadach; domyślnie **jeden zakład na cały mecz** — z kilku zostaje ten z najwyższą oceną ważoną; „na cel na mecz” w ⚙) zapisuje
   się w `moje_v1_trprop` (jedzie w stan.json) i stoi na górze ZAKŁADÓW (każda tabela, każda podzakładka) jako **🧭 SKARBEK — do zagrania**.
   Propozycja to **nie zakład**: do bilansu / oceny wchodzi dopiero po **✓ zagrałem** (pytanie o prawdziwą kwotę → zwykły zapis zakładu;

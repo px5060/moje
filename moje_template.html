@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.65.0';
+const APP_VER = '1.65.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2770,33 +2770,45 @@ function trCard(e) {
     ${nx.set ? '' : `<div class="trl"><b>Dlaczego:</b> ${(nx.why || []).join(' · ')}</div>`}${(m => m ? `<div class="trl trn">${m}</div>` : '')(trMoney(e))}</div>`;
 }
 const trUkr = () => new Set(jget(TRUK));
-function trProp(t) {   // 🧭 Skarbek proponuje (1.64.6, prośba użytkownika): zakłady z modeli w MOJE na najbliższe 3 wiersze, które spełniają zasady — ranking wg oceny ważonej historii
+function trAhead(t) {   // wiersze od następnego, na których zakład modelu jest już znany (TRIGGER był — też dalej niż 3 mecze; okno banku; ZESZYT) — 1.65.1
+  const n = D[t].n, S = new Set([n]);
+  vitems.forEach(it => { if (it.t === t && it.grp !== 'done' && it.r.ph === 2 && it.r.wz >= n) S.add(it.r.wz); });
+  bitems.forEach(it => { if (it.t === t && it.r.ph === 2 && it.r.wz >= n) S.add(it.r.wz); });
+  zitems.forEach(zi => { if (zi.t === t && zi.krok && zi.nr - 1 >= n) S.add(zi.nr - 1); });
+  return [...S].sort((a, b) => a - b).slice(0, 15);
+}
+function trDalej(c) {   // co dalej w serii, jeśli ten krok nie trafi: kolejne kroki do k8 / limitu z kwotą planu
+  const pr = trProg(c), lim = trLim(c), f = TR.C.baza / 8, A = [];
+  for (let k = c.k + 1; k <= lim; k++) A.push(`k${k} ${fmtN(Math.max(1, Math.round(pr(k) * f)))}`);
+  return A.length ? `jeśli nie trafi, seria idzie dalej: ${A.join(' · ')} zł — każdy kolejny krok Skarbek pokaże, gdy będzie znany jego mecz` : `ostatni krok serii (k${lim}) — jeśli nie trafi, seria przegrana (LOST)`;
+}
+function trProp(t) {   // 🧭 Skarbek proponuje (1.64.6, prośba użytkownika): zakłady z modeli w MOJE na wierszach ze znanym zakładem (trAhead, 1.65.1), które spełniają zasady — ranking wg oceny ważonej historii
   const n = D[t].n, C = TR.C, rows = [], zlOf = c => Math.max(1, Math.round(trProg(c)(c.k) * C.baza / 8));
-  for (let row = n; row < n + 3; row++) {
+  for (const row of trAhead(t)) {
     let V; try { V = trRowM(t, row); } catch (e) { continue; }
     const A = [...V.values()]; if (!A.length) continue;
     rows.push({ row, d: row - n + 1, P: A.filter(v => v.ok === true || v.set).sort((a, b) => !!b.set - !!a.set || (b.h.lb || 0) - (a.h.lb || 0) || b.h.r - a.h.r), X: A.filter(v => !(v.ok === true || v.set)) });
   }
   const line = (v, i) => { const c = v.c, h = v.h, lim = trLim(c);
     const hist = c.kind === 'B' ? `bank +${c.w}: k${c.k} w twardym limicie k${lim}` : h.r ? `seria wygrana do k${lim}: ${h.w}/${h.r} (${trP(h.pct)}) · <b>ważone ${trP(h.lb)}</b> · trafienie na k${c.k}: ${h.hw}/${h.r} (${trP(h.hw / h.r)})` : 'brak historii';
-    return `<div class="trpi${v.set ? ' s' : ''}"><span class="trpn">${v.set ? '✓' : i}</span><div class="trpb">${trChip(v)} <b>${esc(c.label)}</b> <span class="tgt">${esc(v.cel)}</span> · k${c.k} · <b>${fmtN(zlOf(c))} zł</b>${v.own ? ' · Twoja seria' : ''}<div class="trn">${hist}</div></div>${v.set ? '' : c.kind === 'Z' ? '<span class="trn">📓 zapisz w ZESZYCIE</span>' : `<button class="btn sm trsv" data-trsv="${esc(c.key)}" data-trt="${t}" data-trr="${v.row}" title="zapisz zakład (kwota planu)">💰</button>`}</div>`; };
+    return `<div class="trpi${v.set ? ' s' : ''}"><span class="trpn">${v.set ? '✓' : i}</span><div class="trpb">${trChip(v)} <b>${esc(c.label)}</b> <span class="tgt">${esc(v.cel)}</span> · k${c.k} · <b>${fmtN(zlOf(c))} zł</b>${v.own ? ' · Twoja seria' : ''}<div class="trn">${hist}</div><div class="trn">${trDalej(c)}</div></div>${v.set ? '' : c.kind === 'Z' ? '<span class="trn">📓 zapisz w ZESZYCIE</span>' : `<button class="btn sm trsv" data-trsv="${esc(c.key)}" data-trt="${t}" data-trr="${v.row}" title="zapisz zakład (kwota planu)">💰</button>`}</div>`; };
   const body = rows.map(r => { let i = 0; const s = r.P.filter(v => !v.set).reduce((a, v) => a + zlOf(v.c), 0);
     return `<div class="trpr"><div class="trprh">Nr ${fmtN(r.row + 1)} · ${r.d === 1 ? '<span class="dd n">TERAZ</span>' : `za ${r.d} w.`}${r.P.length ? ` · ${r.P.length} ${pl(r.P.length, ['zakład', 'zakłady', 'zakładów'])}${s ? ` · ${fmtN(s)} zł` : ''}` : ''}</div>
       ${r.P.length ? r.P.map(v => line(v, v.set ? 0 : ++i)).join('') : '<div class="trn">żaden zakład nie spełnia zasad — na tym meczu nie grasz</div>'}
       ${(Z => Z.length ? `<div class="trn trpx">↔ zamiast (ten sam cel na tym meczu — wybrany wyżej): ${Z.map(v => `${trChip(v)} ${esc(v.c.label)}${v.h.r ? ` · ważone ${trP(v.h.lb)}` : ''}`).join(' · ')}</div>` : '')(r.X.filter(v => v.z1))}
       ${(N => N.length ? `<div class="trn trpx">nie spełniają zasad: ${N.map(v => `${trChip(v)} ${esc(v.c.label)}`).join(' · ')}</div>` : '')(r.X.filter(v => !v.z1))}</div>`; }).join('');
-  return `<div class="trp"><div class="trph">🧭 Skarbek proponuje</div><div class="trn">Twoje modele z MOJE, które na najbliższych 3 meczach spełniają zasady — na górze ten z najwyższą oceną ważoną: % serii wygranych do k8 w historii, obniżony tym mocniej, im mniej było serii. Wybrane (🧭GRAJ) są też w ZAKŁADY → 🧭 SKARBEK (✓ zagrałem / ✕ nie gram). Dotknij 🧭 → dlaczego.</div>${body || '<div class="none">W najbliższych 3 wierszach żaden model z MOJE nie gra.</div>'}</div>`;
+  return `<div class="trp"><div class="trph">🧭 Skarbek proponuje</div><div class="trn">Twoje modele z MOJE, które spełniają zasady na meczach, gdzie ich zakład jest już znany (TERAZ i dalej — po TRIGGERZE) — na górze ten z najwyższą oceną ważoną: % serii wygranych do k8 w historii, obniżony tym mocniej, im mniej było serii. Wybrane (🧭GRAJ) są też w ZAKŁADY → 🧭 SKARBEK (✓ zagrałem / ✕ nie gram). Dotknij 🧭 → dlaczego.</div>${body || '<div class="none">Na razie żaden model z MOJE nie ma znanego zakładu (wszystkie czekają na TRIGGER).</div>'}</div>`;
 }
 // ===== 🧭 SKARBEK w ZAKŁADACH (1.65.0) — prośba użytkownika: „Skarbek z moich modeli w MOJE sam hierarchizuje rozsądniejsze do grania, gdy kilka
 // gra na jednym kroku — wybiera na podstawie historii — i od razu dodaje do ZAKŁADÓW z oznaczeniem GRAJ i że to Skarbek”. Propozycje (wybór Skarbka
-// na najbliższe 3 mecze: GRAJ po wszystkich zasadach, jeden na mecz wg oceny ważonej) → moje_v1_trprop (jedzie w stan.json). Propozycja to NIE
+// na meczach ze znanym zakładem (trAhead): GRAJ po wszystkich zasadach, jeden na mecz wg oceny ważonej) → moje_v1_trprop (jedzie w stan.json). Propozycja to NIE
 // zakład: liczy się do bilansu / oceny dopiero po „✓ zagrałem” (zapis zakładu z prawdziwą kwotą); „✕ nie gram” — odrzucona. Przyszłe propozycje,
 // których Skarbek już nie proponuje (zmiana po kodzie), znikają; po meczu zostaje historia: czy trafiłaby, zagrana / nie.
 const TRPK = 'moje_v1_trprop';
 function trPropSync() {
   const L = jget(TRPK), byId = new Map(L.map(p => [p.id, p])), now = Date.now(), zl0 = c => Math.max(1, Math.round(trProg(c)(c.k) * TR.C.baza / 8)); let ch = false;
   Object.keys(TABS).forEach(t => { if (!D[t]) return; const n = D[t].n, live = new Set();
-    for (let row = n; row < n + 3; row++) { let V; try { V = trRowM(t, row); } catch (e) { continue; }
+    for (const row of trAhead(t)) { let V; try { V = trRowM(t, row); } catch (e) { continue; }
       V.forEach(v => { const id = `${t}|${row}|${v.c.key}`, p = byId.get(id);
         if (v.set) { if (p && p.st !== 'z') { p.st = 'z'; p.zt = now; ch = true; } return; }
         if (v.ok !== true) return; live.add(id);
@@ -2817,13 +2829,13 @@ function trZak(t) {   // ZAKŁADY → 🧭 SKARBEK: propozycje do zagrania (✓ 
   const nh = roz.filter(hit).length, zg = roz.filter(p => p.st === 'z'), bil = roz.reduce((a, p) => a + (hit(p) ? 2 * p.zl : -p.zl), 0);
   const kiedy = p => p.row === n ? '<span class="dd n">TERAZ</span>' : `za ${p.row - n + 1} w.`;
   const card = p => { let v = null; try { v = trRowM(t, p.row).get(p.key); } catch (e) {}
-    return `<div class="trzi"><div class="trzt">${v ? trChip(v) : '<span class="trt g">🧭GRAJ</span>'} <b>${esc(p.label)}</b> <span class="tgt">${esc(p.cel)}</span><br>Nr ${fmtN(p.row + 1)} ${kiedy(p)} · k${p.k} · <b>${fmtN(p.zl)} zł</b>${p.r ? `<div class="trn">ważone ${trP(p.lb)} · seria do k8 w historii ${p.w}/${p.r}</div>` : ''}</div>
+    return `<div class="trzi"><div class="trzt">${v ? trChip(v) : '<span class="trt g">🧭GRAJ</span>'} <b>${esc(p.label)}</b> <span class="tgt">${esc(p.cel)}</span><br>Nr ${fmtN(p.row + 1)} ${kiedy(p)} · k${p.k} · <b>${fmtN(p.zl)} zł</b>${p.r ? `<div class="trn">ważone ${trP(p.lb)} · seria do k8 w historii ${p.w}/${p.r}</div>` : ''}${v && v.c ? `<div class="trn">${trDalej(v.c)}</div>` : ''}</div>
       <div class="trzb"><button class="btn sm ok" data-trzok="${esc(p.id)}">✓ zagrałem</button><button class="btn sm" data-trzx="${esc(p.id)}">✕ nie gram</button></div></div>`; };
   const st = p => p.st === 'z' ? '<b style="color:var(--bl)">✓ zagrany</b>' : p.st === 'x' ? '✕ odrzucony' : 'nie zagrany';
   const hist = past.slice(0, 40).map(p => { const h = hit(p); return `<div class="trl trz">Nr ${fmtN(p.row + 1)} · <b>${esc(p.label)}</b> ${esc(p.cel)} · k${p.k} · ${fmtN(p.zl)} zł → ${h === true ? WC('✔ trafiłaby') : h === false ? '✗ nie trafiłaby' : '?'} · ${st(p)}</div>`; }).join('');
   return `<details class="sec str trzk" ${foldAt('Z-tr', 1)}><summary class="sh"><span>🧭 SKARBEK — do zagrania${fut.length ? ` <i class="trb g">GRAJ ${fut.length}</i>` : ''}</span><span class="m">${C.mecz === 'm' ? 'jeden na mecz' : 'jeden na cel na mecz'}</span></summary>
     <div class="trn">Skarbek wybrał z Twoich modeli w MOJE zakłady, które spełniają zasady — gdy na meczu gra kilka, zostaje ten z najwyższą oceną ważoną historii. To propozycje, nie zakłady: dotknij <b>✓ zagrałem</b> (podasz kwotę), a zapisze się zakład; <b>✕ nie gram</b> — odrzucasz. 🧭 → dlaczego.</div>
-    ${fut.length ? fut.map(card).join('') : '<div class="none">Na najbliższe 3 mecze Skarbek nic nie proponuje — żaden zakład z Twoich modeli nie spełnia zasad.</div>'}
+    ${fut.length ? fut.map(card).join('') : '<div class="none">Na razie Skarbek nic nie proponuje — tam, gdzie zakład Twoich modeli jest już znany, żaden nie spełnia zasad. Modele czekające na TRIGGER pojawią się, gdy będzie znany ich mecz.</div>'}
     ${past.length ? `<details class="trsub" ${foldAt('Z-tr-h', 0)}><summary>Historia propozycji · ${roz.length} · trafiłyby ${nh}/${roz.length}${roz.length ? ` (${trP(nh / roz.length)})` : ''} · wg planu ${zl(bil)} · zagrane ${zg.length} (trafione ${zg.filter(hit).length})</summary>${hist}</details>` : ''}</details>`;
 }
 function trSec(t) {
