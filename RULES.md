@@ -458,6 +458,10 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
      przy 🧭INNY). Dotknięcie znaczka 🧭 (albo werdyktu na karcie Skarbka) → dymek „dlaczego” (1.64.5): każda zasada osobno
      ✔ / ✖ / ↔ (wiersz modelu, historia od kroku do k8 z progiem, serie na k5+, kto jeszcze gra ten cel na tym meczu, stawka planu) i dla
      porównania punkty OCEN. Skarbek OCEN nie używa — model z OCENAMI „NIE GRAĆ” dostaje GRAJ, gdy spełnia zasady (i odwrotnie);
+  - **Ocena ważona** (1.64.6): % serii zamkniętych w historii, które od tego kroku wygrały do k8 / limitu, liczony ostrożnie — dolna granica
+    przedziału 95% (Wilson): im mniej serii, tym niżej (119/123 = 97% → 92%, 53/54 = 98% → 90%). Zasada 1 wybiera: postawiony zakład →
+    Twoja seria w toku → najwyższa ocena ważona → więcej serii. W dymku i propozycjach także „trafienie na kroku k” (seria wygrana dokładnie
+    na tym kroku / serie, które do niego doszły).
   2. tylko na wierszu zakładu modelu (SZUKAJ / BANK — z oznaczeń wierszy, ZESZYT — z silnika; RAZEM — krok z zapisu appki RAZEM);
   3. od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ `p`% zamkniętych serii przy ≥ `r` seriach (95% / 20) — **przy wejściu w serię**
      (pierwszy mój zakład w bieżącym cyklu modelu; potem kontynuacja do k8 bez sprawdzania) albo przed każdym krokiem (⚙). Wejście
@@ -473,6 +477,12 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
      użytkownika); liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
      (ZESZYTU ta zasada nie dotyczy);
   - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
+- **🧭 Skarbek proponuje** (1.64.6, prośba użytkownika: „żeby sam proponował zakłady do gry spełniające warunki … z modeli, które mam w MOJE,
+  i ustalał hierarchię, który zakład historycznie ma większe szanse”): na górze ramki — najbliższe 3 mecze (TERAZ, za 2, za 3), na każdym
+  zakłady z modeli w MOJE (SZUKAJ / S+ / LOST / RAZEM / BANK / ZESZYT), które spełniają zasady, od najwyższej oceny ważonej; przy każdym
+  seria do k8, ocena ważona, trafienie na kroku, kwota planu i 💰 (zapis zakładu z kwotą planu; ZESZYT — zapis w ZESZYCIE); niżej
+  „↔ zamiast” (ten sam cel na tym meczu, wybrany wyżej) i „nie spełniają zasad” — dotknięcie 🧭 → dymek „dlaczego”. Mecz bez zakładu
+  spełniającego zasady: „na tym meczu nie grasz”.
 - **Gdzie**: TERAZ → ramka **🧭 SKARBEK** (pod polem kodu; działa sam po otwarciu MOJE, nie trzeba go uruchamiać): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
   werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
   model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
