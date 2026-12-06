@@ -461,7 +461,8 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   4. stawka planu przy stałej bazie: k1 = `baza` zł (8), dalej jak progresja modelu (SZUKAJ / BANK 8·8·16…, ZESZYT 8·8·16…, TRÓJKA 8·16·32…);
      odchyłka > 10% (min. 1 zł) — „dołożone” albo „żeton”;
   5. po przegranej dalej wg 3;
-  6. nowej serii (k1) nie zaczynam, gdy `max5` (5) moich serii jest na k5+ — liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
+  6. nowej serii (k1) nie zaczynam, gdy `max5` (5) moich serii **tej tabeli** jest na k5+ — T50 i T60 liczone osobno (1.64.1, prośba
+     użytkownika); liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
      (ZESZYTU ta zasada nie dotyczy);
   - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
 - **Gdzie**: TERAZ → ramka **🧭 TRENER** (pod polem kodu): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —

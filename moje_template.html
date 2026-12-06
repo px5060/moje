@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.64.0';
+const APP_VER = '1.64.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2601,7 +2601,7 @@ function nxtBtnUpd() { const b = $('nxtBtn'); if (!b || !D[only]) return; let s 
 // 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ p% zamkniętych serii przy ≥ r seriach (95% / 20) — sprawdzane przy wejściu w serię
 //   (pierwszy Twój zakład w cyklu modelu; potem grasz do k8) albo przed każdym krokiem (⚙) · 4 stawka planu (stała baza: k1 = baza zł, dalej
 //   jak progresja) — więcej = „dołożone”, mniej = „żeton” · 5 po przegranej: dalej wg 3 · 6 nowej serii (k1) nie zaczynasz, gdy max (5) Twoich
-//   serii jest na k5+ (ZESZYT się nie liczy i go to nie dotyczy) · BANK: twardy limit kroku — +3 do k9, +5 do k10.
+//   serii tej tabeli (T50 / T60 osobno) jest na k5+ (ZESZYT się nie liczy i go to nie dotyczy) · BANK: twardy limit kroku — +3 do k9, +5 do k10.
 const TRK = 'moje_v1_tr', TRUK = 'moje_v1_trukr', TRBL = { 3: 9, 5: 10 };
 function trCfg() {
   const c = jobj(TRK) || {};
@@ -2645,16 +2645,16 @@ function trCands(t, row) {   // wszystko, co gra na tym meczu (Nr = row + 1): mo
   zitems.forEach(zi => { if (zi.t === t && zi.nr === row + 1 && zi.krok && !zi.set && (zi.st !== 'done' || zi.now)) A.push({ kind: 'Z', zi, k: zi.krok, key: zi.uid, label: `📓 ${ZZ[t].g} ${zi.nazwa}` }); });
   return A;
 }
-const trDeep = () => TR.E.filter(e => e.kind !== 'Z' && e.nx && !e.nx.koniec && e.nx.cont && e.nx.k >= 5).length;   // zasada 6: serie, w których jestem (mój zakład w bieżącym cyklu), na k5+ (bez ZESZYTU)
+const trDeep = t => TR.E.filter(e => e.t === t && e.kind !== 'Z' && e.nx && !e.nx.koniec && e.nx.cont && e.nx.k >= 5).length;   // zasada 6: serie tej tabeli (T50 / T60 osobno), w których jestem (mój zakład w bieżącym cyklu), na k5+ (bez ZESZYTU)
 function trRow(t, row, extra) {   // werdykty dla wszystkich na tym meczu (zasady 1, 3, 6) → Map key → {ok, why[], …}
   const C = TR.C, A = trCands(t, row), seen = new Set(A.map(c => c.key)); (extra || []).forEach(c => { if (!seen.has(c.key)) { seen.add(c.key); A.push(c); } });
-  const deep = trDeep(), E = new Map(TR.E.map(e => [e.key, e])), saved = TR.B.filter(y => y.t === t && y.row === row), out = new Map();
+  const deep = trDeep(t), E = new Map(TR.E.map(e => [e.key, e])), saved = TR.B.filter(y => y.t === t && y.row === row), out = new Map();
   A.forEach(c => { const h = trBase(c, C), e = E.get(c.key), ct = e && e.nx && e.nx.cont; let ok = h.ok; const why = [];
     if (ct && C.wej === 'w' && c.kind !== 'B') {   // zasada 3 przy wejściu: seria w toku, w którą wszedłeś zgodnie z kryterium → grasz do k8 / limitu
       if (ct.ok0) { ok = true; why.push(`kontynuacja serii: wszedłeś na k${ct.k0} zgodnie z kryterium → grasz do k${trLim(c)}`, `(teraz ${h.txt.replace(/ ✔$| — .*$/, '')})`); }
       else { why.push(h.txt, `przy wejściu (k${ct.k0}) kryterium nie było spełnione — sprawdzam każdy krok`); }
     } else why.push(h.txt);
-    if (ok && c.k === 1 && c.kind !== 'Z' && deep >= C.max5) { ok = false; why.push(`nie zaczynaj nowej serii — ${deep} Twoich serii jest na k5+ (max ${C.max5}, zasada 6)`); }
+    if (ok && c.k === 1 && c.kind !== 'Z' && deep >= C.max5) { ok = false; why.push(`nie zaczynaj nowej serii — ${deep} Twoich serii ${TABS[t].name} jest na k5+ (max ${C.max5}, zasada 6)`); }
     out.set(c.key, { c, ok, why, h, cel: trCel(c), own: ct ? 1 : 0, sv: saved.some(y => y.e.key === c.key) }); });
   const V = [...out.values()];
   V.forEach(v => { if (v.sv) { v.ok = true; v.set = 1; } });
@@ -2769,10 +2769,10 @@ function trSec(t) {
   const C = TR.C, U = trUkr(), E = TR.E.filter(e => e.t === t && !U.has(`${e.key}@${e.last ? e.last.tm : 0}`)), B = TR.B.filter(y => y.t === t);
   const near = E.filter(e => e.nx && !e.nx.koniec && e.nx.row != null && e.nx.d >= 1 && e.nx.d <= 3).sort((a, b) => a.nx.d - b.nx.d || (b.nx.ok === true) - (a.nx.ok === true));
   const rest = E.filter(e => !near.includes(e)), roz = B.filter(y => y.res !== 'pend'), put = roz.reduce((a, y) => a + y.zl, 0), bil = roz.reduce((a, y) => a + (y.res === 'win' ? 2 * y.zl : -y.zl), 0);
-  const nG = near.filter(e => e.nx.ok === true && !e.nx.set).length, nX = near.filter(e => e.nx.ok === false && !e.nx.set).length, dp = trDeep();
+  const nG = near.filter(e => e.nx.ok === true && !e.nx.set).length, nX = near.filter(e => e.nx.ok === false && !e.nx.set).length, dp = trDeep(t);
   const hint = `<div class="trn">Zapisuj każdy zagrany zakład (💰: Nr, krok, kwota, którą naprawdę postawiłeś). Trener oceni go wg zasad i przed kolejnym krokiem tego modelu (2–3 wiersze wcześniej) da werdykt GRAJ / NIE GRAJ.</div>`;
   const sel = (id, v, O) => `<select id="${id}">${O.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-  const ust = `<details class="trset"><summary>⚙ Zasady trenera</summary><div class="trn">1 jeden zakład ${C.mecz === 'm' ? 'na cały mecz' : 'na cel (x1x / xx1 …) na mecz'} · 2 tylko na wierszu zakładu modelu · 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ ${C.p}% serii przy min. ${C.r} seriach — ${C.wej === 'w' ? 'przy wejściu w serię (pierwszy Twój zakład w cyklu modelu), potem grasz do k8' : 'przed każdym krokiem'} · 4 stawka planu: k1 = ${C.baza} zł, dalej jak progresja · 5 po przegranej dalej wg 3 · 6 nowej serii nie zaczynasz, gdy ${C.max5} Twoich serii jest na k5+ (ZESZYT się nie liczy) · BANK: +3 do k${TRBL[3]}, +5 do k${TRBL[5]}.</div>
+  const ust = `<details class="trset"><summary>⚙ Zasady trenera</summary><div class="trn">1 jeden zakład ${C.mecz === 'm' ? 'na cały mecz' : 'na cel (x1x / xx1 …) na mecz'} · 2 tylko na wierszu zakładu modelu · 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ ${C.p}% serii przy min. ${C.r} seriach — ${C.wej === 'w' ? 'przy wejściu w serię (pierwszy Twój zakład w cyklu modelu), potem grasz do k8' : 'przed każdym krokiem'} · 4 stawka planu: k1 = ${C.baza} zł, dalej jak progresja · 5 po przegranej dalej wg 3 · 6 nowej serii nie zaczynasz, gdy ${C.max5} Twoich serii w tej tabeli jest na k5+ (T50 i T60 osobno, ZESZYT się nie liczy) · BANK: +3 do k${TRBL[3]}, +5 do k${TRBL[5]}.</div>
     <div class="btf trf"><label>próg %<input id="tr_p" type="number" inputmode="numeric" min="50" max="100" value="${C.p}"></label><label>min. serii<input id="tr_r" type="number" inputmode="numeric" min="1" value="${C.r}"></label><label>baza k1 zł<input id="tr_b" type="number" inputmode="numeric" min="1" value="${C.baza}"></label><label>max serii k5+<input id="tr_m" type="number" inputmode="numeric" min="1" value="${C.max5}"></label>
     <label>kryterium 3${sel('tr_w', C.wej, [['w', 'przy wejściu w serię'], ['k', 'przed każdym krokiem']])}</label><label>jeden zakład${sel('tr_c', C.mecz, [['c', 'na cel na mecz'], ['m', 'na cały mecz']])}</label><button class="btn sm ok" data-trset="1">Zapisz</button></div>
     <div class="trn">Liczę zakłady zapisane od ${when(C.od)} — starsze pomijam. <button class="btn sm" data-trod="1">↺ licz od teraz</button>${U.size ? ` <button class="btn sm" data-trshow="1">↶ pokaż schowane</button>` : ''}</div></details>`;
