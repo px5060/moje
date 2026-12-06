@@ -446,3 +446,36 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   nowa od tego Nr. RAZEM — bez tego sprawdzenia (cykle liczy appka RAZEM).
 - ZESZYT: przegrane kroki pokazywane każdy na swoim Nr (✗ k4 → k5 @ Nr A, ✗ k5 → k6 @ Nr B …), nie zbiorczo na ostatnim kodzie.
 - Model usunięty z listy ZESZYTU — jego stare wpisy po poprawionym Nr znikają, nowych już nie ma (model nie jest liczony).
+
+## 🧭 TRENER (1.64.0)
+- Prośba użytkownika: „będę wpisywał wszystko, co gram, w kwotach rzeczywistych — poddawaj to pod ocenę i pisz: zagrałeś zakład, zbliża się
+  następny dla tego modelu, werdykt”. Zakłady zapisane wcześniej (niepewne) trener pomija: liczy od startu `moje_v1_tr.od` (pierwsze
+  otwarcie 1.64.0; „↺ licz od teraz” w ⚙).
+- **Zasady** (ustalone z użytkownikiem; progi w ⚙ — `moje_v1_tr`: `p`, `r`, `baza`, `max5`, `wej`, `mecz`):
+  1. jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙); gdy kilka modeli gra na tym samym meczu, GRAJ dostaje jeden:
+     już postawiony, potem seria w toku, potem lepsza historia;
+  2. tylko na wierszu zakładu modelu (SZUKAJ / BANK — z oznaczeń wierszy, ZESZYT — z silnika; RAZEM — krok z zapisu appki RAZEM);
+  3. od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ `p`% zamkniętych serii przy ≥ `r` seriach (95% / 20) — **przy wejściu w serię**
+     (pierwszy mój zakład w bieżącym cyklu modelu; potem kontynuacja do k8 bez sprawdzania) albo przed każdym krokiem (⚙). Wejście
+     niezgodne z kryterium → każdy krok sprawdzany osobno. **Pominięty krok modelu nie zamyka serii** (1.64.2, prośba użytkownika: „pominięcie
+     kroku nie zamyka serii … jak jest kolejny krok zagrany, to seria jest kontynuowana, ale brak zagrania jej nie wydłuża”): seria trwa
+     do końca cyklu modelu (WIN / LOST k8 / limit), kolejny zakład to dalej ta sama seria (kontynuacja wg wejścia), krok i stawkę planu liczy
+     model (po pominiętym k3 gram k4 ze stawką k4), limit k8 / limit banku / ZESZYTU się nie przesuwa; seria z pominiętym krokiem dalej
+     liczy się do zasady 6;
+  4. stawka planu przy stałej bazie: k1 = `baza` zł (8), dalej jak progresja modelu (SZUKAJ / BANK 8·8·16…, ZESZYT 8·8·16…, TRÓJKA 8·16·32…);
+     odchyłka > 10% (min. 1 zł) — „dołożone” albo „żeton”;
+  5. po przegranej dalej wg 3;
+  6. nowej serii (k1) nie zaczynam, gdy `max5` (5) moich serii **tej tabeli** jest na k5+ — T50 i T60 liczone osobno (1.64.1, prośba
+     użytkownika); liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
+     (ZESZYTU ta zasada nie dotyczy);
+  - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
+- **Gdzie**: TERAZ → ramka **🧭 TRENER** (pod polem kodu): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
+  werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
+  model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
+  na zapas), „Twoje zakłady od …” (postawione, bilans, ile wg zasad, ostatnie 40 z oceną), ⚙ zasady. ✕ chowa model do kolejnego zakładu
+  (`moje_v1_trukr`).
+- Znaczek **🧭GRAJ / 🧭NIE / 🧭✓** przy każdym modelu w GRAJ TERAZ / ZA CHWILĘ / PO LOST i w liście 💰 (następny wiersz) — te same zasady
+  1, 3, 6 dla wszystkiego, co gra na tym meczu (moje modele, banki, ZESZYT).
+- Okienko po kodzie: moje zakłady na tym wierszu (wynik) i werdykty najbliższych zakładów modeli, na których gram. Dymek po zapisaniu
+  zakładu (MOJE, BANK, RAZEM, ZESZYT): „🧭 zgodnie z zasadami” albo lista ⚠.
+- Uczciwie: trener pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
