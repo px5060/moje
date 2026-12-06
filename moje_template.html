@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.64.2';
+const APP_VER = '1.64.3';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -901,7 +901,7 @@ function resultPop(t, row, c, list, zb) {   // okienko wyniku: moje modele, któ
   const res = list.map(it => { const w = D[t].Y[it.tg][D[t].X[row]] === 1, k = it.r.bs + 1; return { it, w, k, v: w ? 2 * ST[k - 1] : -ST[k - 1] }; });
   const Z = zzPop(t, row, zb || []), zr = Z.filter(x => !x.nx), zn = Z.filter(x => x.nx);
   const sum = res.reduce((a, x) => a + x.v, 0) + zr.reduce((a, x) => a + x.v, 0), d = document.createElement('div'), any = res.length + zr.length;
-  let tp = []; try { tp = trPop(t, row); } catch (e) {}   // 🧭 TRENER (1.64.0): Twoje zakłady na tym wierszu i werdykty najbliższych
+  let tp = []; try { tp = trPop(t, row); } catch (e) {}   // 🧭 SKARBEK (1.64.0): Twoje zakłady na tym wierszu i werdykty najbliższych
   d.id = 'respop'; d.className = 'respop ' + (!any ? (zn.length ? 'zgo' : 'nil') : sum >= 0 && (res.some(x => x.w) || zr.some(x => x.w)) ? 'win' : 'loss');
   d.innerHTML = `<div class="h">${TABS[t].name} Nr ${fmtN(row + 1)} = ${c}</div>` +
     (res.length ? res.map(x => `<div class="i">${x.w ? WC('✔ WIN') : x.k === 8 ? LC('✖ BUST') : '✗ przegrana'} · ${esc(x.it.label)} · k${x.k} ${ST[x.k - 1]} zł → ${x.w ? '+' + 2 * ST[x.k - 1] : '−' + ST[x.k - 1]} zł</div>`).join('') : '') + zr.map(x => `<div class="i">${x.tx}</div>`).join('') +
@@ -1012,7 +1012,7 @@ function gather() {
   bitems = bankItems(); BKMAP = new Map(bitems.map(b => [b.uid, b]));
   items.forEach(it => { it.hid = !it.rz && !it.gone && BKMAP.has(it.uid); }); vitems = items.filter(it => !it.hid);   // model w BANK nie jest na TERAZ / LOST
   zzGather();   // 📓 zakłady ZESZYTU (1.45.0)
-  try { trGather(); } catch (e) { console.error(e); }   // 🧭 TRENER (1.64.0)
+  try { trGather(); } catch (e) { console.error(e); }   // 🧭 SKARBEK (1.64.0)
   try { rpScan(); } catch (e) {}   // 📰 RAPORT (1.50.0)
 }
 // ===== RAZEM (etap 2): MOJE GRY i MOJE ZAKŁADY z T50 / T60 RAZEM =====
@@ -1498,7 +1498,7 @@ function rpFlash() {
 function rpBar(it) { return RPF && RPF.uid === it.uid ? `<div class="rpb ${({ w: 'rw-w', l: 'rw-l', k: 'rw-k', n: 'rw-n', s: 'rw-s' })[RPF.c] || ''}">📰 Z raportu · Nr ${fmtN(RPF.nr)}: <b>${esc(RPF.txt)}</b></div>` : ''; }
 function teraz() {
   const t = only, n = D[t].n;
-  let h = tabSwitch(null, 1) + ocBanner() + plikBanner() + kodBox(t) + trSec(t);   // 🧭 TRENER (1.64.0)
+  let h = tabSwitch(null, 1) + ocBanner() + plikBanner() + kodBox(t) + trSec(t);   // 🧭 SKARBEK (1.64.0)
   if (rzSt[t] === 'wczytuję') h += `<div class="hint" style="margin:-2px 0 8px">⏳ Wczytuję modele z RAZEM ${TABS[t].name}…</div>`;
   if (rzSt[t] === 'błąd') h += `<div class="hint neg" style="margin:-2px 0 8px">Nie udało się wczytać RAZEM ${TABS[t].name} — otwórz MOJE ponownie.</div>`;
   const L = vitems.filter(it => it.t === t);
@@ -2589,12 +2589,12 @@ function nxtFill() {
     <div class="nx-s">${out.length ? `${out.length} zakład(y) · wszystkie razem <b>${fmtN(sum)} zł</b> · trafi: <b>+${fmtN(2 * sum)} zł</b> · nie: <b>−${fmtN(sum)} zł</b>` : `na Nr ${fmtN(n + 1)} nie gra żaden mój model ani bank`}</div>
     ${(w => w ? `<div class="nx-fw">${w}</div>` : '')(famGet().filter(F => F.t === only).map(F => { const N = famNow(F).now.filter(it => out.some(x => x.it.uid === it.uid)); return N.length >= 2 ? `👪 ${esc(F.id)} ×${N.length} — ${fmtN(N.reduce((a, it) => a + ST[it.r.bs], 0))} zł to <b>jeden kod</b> (${N.map(it => esc(it.g.id)).join(', ')})` : ''; }).filter(Boolean).join('<br>'))}
     ${RS.length ? `<div class="nx-rh">🔗 spokrewnione (≥90% wspólnych wierszy zakładu w historii — grają prawie zawsze to samo): ${RS.join(' · ')}</div>` : ''}
-    ${out.length ? `<div class="nx-l">${G.map(grp).join('')}</div>` : ''}<div class="nx-x">💰 = zapisz zakład (→ ZAKŁADY) · ocena: zwykła progresja, przy banku ocena BANK +3 / +5 · niebieskie 🔗 = spokrewnione · 🧭 werdykt trenera (GRAJ / NIE — dlaczego: TERAZ → 🧭 TRENER) · dotknij model → powiększ, jeszcze raz → statystyki · poza listą → zamknij</div>`;
+    ${out.length ? `<div class="nx-l">${G.map(grp).join('')}</div>` : ''}<div class="nx-x">💰 = zapisz zakład (→ ZAKŁADY) · ocena: zwykła progresja, przy banku ocena BANK +3 / +5 · niebieskie 🔗 = spokrewnione · 🧭 werdykt Skarbka (GRAJ / NIE — dlaczego: TERAZ → 🧭 SKARBEK) · dotknij model → powiększ, jeszcze raz → statystyki · poza listą → zamknij</div>`;
   if (d._big != null) { const r = d.querySelector(`.nx-i[data-nk="${d._big}"]`); if (r) r.classList.add('big'); }   // powiększony model zostaje po odświeżeniu listy
 }
 function nxtBtnUpd() { const b = $('nxtBtn'); if (!b || !D[only]) return; let s = 0; try { s = nxtList().out.reduce((a, x) => a + x.stake, 0); } catch (e) {} b.textContent = s ? `💰 ${fmtN(s)}` : '💰'; b.classList.toggle('on', s > 0); }
 { const el = $('appbar'); if (el) { const b = document.createElement('button'); b.id = 'nxtBtn'; b.className = 'thm nxb'; b.title = 'ile postawić na następnym wierszu'; b.textContent = '💰'; b.onclick = nxtPop; el.insertBefore(b, el.querySelector('.thm')); } }
-// ===== 🧭 TRENER (1.64.0) — prośba użytkownika: „wpisuję wszystko, co gram, w kwotach rzeczywistych — poddawaj to pod ocenę i pisz: zagrałeś
+// ===== 🧭 SKARBEK (trener; 1.64.0, nazwa „Skarbek” od 1.64.3) — prośba użytkownika: „wpisuję wszystko, co gram, w kwotach rzeczywistych — poddawaj to pod ocenę i pisz: zagrałeś
 // zakład, zbliża się następny dla tego modelu, werdykt”. Liczy tylko zakłady zapisane od startu trenera (moje_v1_tr.od); starsze pomija.
 // Zasady (ustalone z użytkownikiem; progi w ⚙ — moje_v1_tr):
 // 1 jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙) · 2 tylko na wierszu zakładu modelu
@@ -2770,14 +2770,14 @@ function trSec(t) {
   const near = E.filter(e => e.nx && !e.nx.koniec && e.nx.row != null && e.nx.d >= 1 && e.nx.d <= 3).sort((a, b) => a.nx.d - b.nx.d || (b.nx.ok === true) - (a.nx.ok === true));
   const rest = E.filter(e => !near.includes(e)), roz = B.filter(y => y.res !== 'pend'), put = roz.reduce((a, y) => a + y.zl, 0), bil = roz.reduce((a, y) => a + (y.res === 'win' ? 2 * y.zl : -y.zl), 0);
   const nG = near.filter(e => e.nx.ok === true && !e.nx.set).length, nX = near.filter(e => e.nx.ok === false && !e.nx.set).length, dp = trDeep(t);
-  const hint = `<div class="trn">Zapisuj każdy zagrany zakład (💰: Nr, krok, kwota, którą naprawdę postawiłeś). Trener oceni go wg zasad i przed kolejnym krokiem tego modelu (2–3 wiersze wcześniej) da werdykt GRAJ / NIE GRAJ.</div>`;
+  const hint = `<div class="trn">Zapisuj każdy zagrany zakład (💰: Nr, krok, kwota, którą naprawdę postawiłeś). Skarbek oceni go wg zasad i przed kolejnym krokiem tego modelu (2–3 wiersze wcześniej) da werdykt GRAJ / NIE GRAJ.</div>`;
   const sel = (id, v, O) => `<select id="${id}">${O.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-  const ust = `<details class="trset"><summary>⚙ Zasady trenera</summary><div class="trn">1 jeden zakład ${C.mecz === 'm' ? 'na cały mecz' : 'na cel (x1x / xx1 …) na mecz'} · 2 tylko na wierszu zakładu modelu · 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ ${C.p}% serii przy min. ${C.r} seriach — ${C.wej === 'w' ? 'przy wejściu w serię (pierwszy Twój zakład w cyklu modelu), potem grasz do k8' : 'przed każdym krokiem'} · 4 stawka planu: k1 = ${C.baza} zł, dalej jak progresja · 5 po przegranej dalej wg 3 · 6 nowej serii nie zaczynasz, gdy ${C.max5} Twoich serii w tej tabeli jest na k5+ (T50 i T60 osobno, ZESZYT się nie liczy) · BANK: +3 do k${TRBL[3]}, +5 do k${TRBL[5]}.</div>
+  const ust = `<details class="trset"><summary>⚙ Zasady Skarbka</summary><div class="trn">1 jeden zakład ${C.mecz === 'm' ? 'na cały mecz' : 'na cel (x1x / xx1 …) na mecz'} · 2 tylko na wierszu zakładu modelu · 3 od kroku do k8 (ZESZYT: do limitu) w historii modelu ≥ ${C.p}% serii przy min. ${C.r} seriach — ${C.wej === 'w' ? 'przy wejściu w serię (pierwszy Twój zakład w cyklu modelu), potem grasz do k8' : 'przed każdym krokiem'} · 4 stawka planu: k1 = ${C.baza} zł, dalej jak progresja · 5 po przegranej dalej wg 3 · 6 nowej serii nie zaczynasz, gdy ${C.max5} Twoich serii w tej tabeli jest na k5+ (T50 i T60 osobno, ZESZYT się nie liczy) · BANK: +3 do k${TRBL[3]}, +5 do k${TRBL[5]}.</div>
     <div class="btf trf"><label>próg %<input id="tr_p" type="number" inputmode="numeric" min="50" max="100" value="${C.p}"></label><label>min. serii<input id="tr_r" type="number" inputmode="numeric" min="1" value="${C.r}"></label><label>baza k1 zł<input id="tr_b" type="number" inputmode="numeric" min="1" value="${C.baza}"></label><label>max serii k5+<input id="tr_m" type="number" inputmode="numeric" min="1" value="${C.max5}"></label>
     <label>kryterium 3${sel('tr_w', C.wej, [['w', 'przy wejściu w serię'], ['k', 'przed każdym krokiem']])}</label><label>jeden zakład${sel('tr_c', C.mecz, [['c', 'na cel na mecz'], ['m', 'na cały mecz']])}</label><button class="btn sm ok" data-trset="1">Zapisz</button></div>
     <div class="trn">Liczę zakłady zapisane od ${when(C.od)} — starsze pomijam. <button class="btn sm" data-trod="1">↺ licz od teraz</button>${U.size ? ` <button class="btn sm" data-trshow="1">↶ pokaż schowane</button>` : ''}</div></details>`;
-  return `<details class="sec str" ${foldAt('T-tr', 1)}><summary class="sh"><span>🧭 TRENER${nG ? ` <i class="trb g">GRAJ ${nG}</i>` : ''}${nX ? ` <i class="trb x">NIE ${nX}</i>` : ''}</span><span class="m">od ${when(C.od)} · ${B.length} ${pl(B.length, ['zakład', 'zakłady', 'zakładów'])}${dp ? ` · na k5+: ${dp}/${C.max5}` : ''}</span></summary>
-    ${near.length ? near.map(trCard).join('') : `<div class="none">${E.length ? 'W najbliższych 3 wierszach żaden model, na którym grasz, nie ma zakładu.' : 'Od startu trenera nie ma jeszcze zapisanych zakładów.'}</div>`}
+  return `<details class="sec str" ${foldAt('T-tr', 1)}><summary class="sh"><span>🧭 SKARBEK${nG ? ` <i class="trb g">GRAJ ${nG}</i>` : ''}${nX ? ` <i class="trb x">NIE ${nX}</i>` : ''}</span><span class="m">od ${when(C.od)} · ${B.length} ${pl(B.length, ['zakład', 'zakłady', 'zakładów'])}${dp ? ` · na k5+: ${dp}/${C.max5}` : ''}</span></summary>
+    ${near.length ? near.map(trCard).join('') : `<div class="none">${E.length ? 'W najbliższych 3 wierszach żaden model, na którym grasz, nie ma zakładu.' : 'Od startu Skarbka nie ma jeszcze zapisanych zakładów.'}</div>`}
     ${rest.length ? `<details class="trsub" ${foldAt('T-tr-r', 0)}><summary>Twoje pozostałe modele · ${rest.length}</summary>${rest.map(e => e.nx && !e.nx.koniec ? trCard(e) : `<div class="trc q" ${trGo(e)}><div class="trh"><b>${esc(e.label)}</b><button class="trxb" data-trx="${esc(e.key)}@${e.last ? e.last.tm : 0}">✕</button></div>${e.last ? `<div class="trl">Zagrałeś: ${trBet(e.last)}</div>` : ''}${(e.nx ? e.nx.po : []).map(p => `<div class="trl">${p}</div>`).join('')}</div>`).join('')}</details>` : ''}
     ${B.length ? `<details class="trsub" ${foldAt('T-tr-b', 0)}><summary>Twoje zakłady od ${when(C.od)} · ${B.length} · postawione ${fmtN(put)} zł · ${zl(bil)} · wg zasad ${B.filter(y => y.ok).length}/${B.length}</summary>${B.slice().sort((a, b) => b.row - a.row || b.tm - a.tm).slice(0, 40).map(y => `<div class="trl trz">${trBet(y, 1)}</div>`).join('')}</details>` : hint}
     ${ust}</details>`;
@@ -2878,13 +2878,13 @@ document.addEventListener('click', e => {
   const q = s => e.target.closest(s);
   let b;
   if ((b = q('nav button'))) return go(b.dataset.v);
-  if ((b = q('[data-trx]'))) { e.stopPropagation(); const a = jget(TRUK); a.push(b.dataset.trx); lsSet(TRUK, JSON.stringify(a.slice(-200))); toast('🧭 Schowane — wróci przy kolejnym zapisanym zakładzie tego modelu'); return render(); }   // 🧭 TRENER (1.64.0)
+  if ((b = q('[data-trx]'))) { e.stopPropagation(); const a = jget(TRUK); a.push(b.dataset.trx); lsSet(TRUK, JSON.stringify(a.slice(-200))); toast('🧭 Schowane — wróci przy kolejnym zapisanym zakładzie tego modelu'); return render(); }   // 🧭 SKARBEK (1.64.0)
   if ((b = q('[data-trshow]'))) { lsSet(TRUK, '[]'); return render(); }
   if ((b = q('[data-trset]'))) { const c = jobj(TRK) || {}, v = id => +($(id) || {}).value, p = v('tr_p'), r = v('tr_r'), bz = v('tr_b'), mx = v('tr_m');
     if (!(p >= 50 && p <= 100) || !(r >= 1 && r <= 500) || !(bz >= 1 && bz <= 1000) || !(mx >= 1 && mx <= 50)) { toast('Próg 50–100 %, min. serii 1–500, baza 1–1000 zł, max serii 1–50'); return; }
     Object.assign(c, { p, r: Math.round(r), baza: Math.round(bz), max5: Math.round(mx), wej: ($('tr_w') || {}).value === 'k' ? 'k' : 'w', mecz: ($('tr_c') || {}).value === 'm' ? 'm' : 'c' });
-    lsSet(TRK, JSON.stringify(c)); toast('🧭 Zasady trenera zapisane'); return reload(); }
-  if ((b = q('[data-trod]'))) { if (!confirm('Trener ma liczyć zakłady zapisane od teraz? Wcześniejsze pominie (zostają w ZAKŁADACH).')) return; const c = jobj(TRK) || {}; c.od = Date.now(); lsSet(TRK, JSON.stringify(c)); return reload(); }
+    lsSet(TRK, JSON.stringify(c)); toast('🧭 Zasady Skarbka zapisane'); return reload(); }
+  if ((b = q('[data-trod]'))) { if (!confirm('Skarbek ma liczyć zakłady zapisane od teraz? Wcześniejsze pominie (zostają w ZAKŁADACH).')) return; const c = jobj(TRK) || {}; c.od = Date.now(); lsSet(TRK, JSON.stringify(c)); return reload(); }
   if ((b = q('[data-add]'))) { const t = b.dataset.add, i = $('in_' + t); addCode(t, i.value.trim()); return; }
   if ((b = q('[data-lostok]'))) { lsSet(MAXK(b.dataset.lostok), String(D[b.dataset.lostok].n)); return render(); }
   if ((b = q('[data-undo]'))) return undoCode(b.dataset.undo);

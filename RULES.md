@@ -447,9 +447,9 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - ZESZYT: przegrane kroki pokazywane każdy na swoim Nr (✗ k4 → k5 @ Nr A, ✗ k5 → k6 @ Nr B …), nie zbiorczo na ostatnim kodzie.
 - Model usunięty z listy ZESZYTU — jego stare wpisy po poprawionym Nr znikają, nowych już nie ma (model nie jest liczony).
 
-## 🧭 TRENER (1.64.0)
+## 🧭 SKARBEK — trener zakładów (1.64.0; nazwa „Skarbek” od 1.64.3, prośba użytkownika)
 - Prośba użytkownika: „będę wpisywał wszystko, co gram, w kwotach rzeczywistych — poddawaj to pod ocenę i pisz: zagrałeś zakład, zbliża się
-  następny dla tego modelu, werdykt”. Zakłady zapisane wcześniej (niepewne) trener pomija: liczy od startu `moje_v1_tr.od` (pierwsze
+  następny dla tego modelu, werdykt”. Zakłady zapisane wcześniej (niepewne) Skarbek pomija: liczy od startu `moje_v1_tr.od` (pierwsze
   otwarcie 1.64.0; „↺ licz od teraz” w ⚙).
 - **Zasady** (ustalone z użytkownikiem; progi w ⚙ — `moje_v1_tr`: `p`, `r`, `baza`, `max5`, `wej`, `mecz`):
   1. jeden zakład na cel (x1x / xx1 …) na mecz (Nr) — albo na cały mecz (⚙); gdy kilka modeli gra na tym samym meczu, GRAJ dostaje jeden:
@@ -469,7 +469,7 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
      użytkownika); liczą się serie z moim zakładem w bieżącym cyklu, bez ZESZYTU
      (ZESZYTU ta zasada nie dotyczy);
   - BANK: twardy limit kroku banku — **+3 do k9, +5 do k10**; wyżej NIE GRAJ.
-- **Gdzie**: TERAZ → ramka **🧭 TRENER** (pod polem kodu): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
+- **Gdzie**: TERAZ → ramka **🧭 SKARBEK** (pod polem kodu; działa sam po otwarciu MOJE, nie trzeba go uruchamiać): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
   werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
   model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
   na zapas), „Twoje zakłady od …” (postawione, bilans, ile wg zasad, ostatnie 40 z oceną), ⚙ zasady. ✕ chowa model do kolejnego zakładu
@@ -478,4 +478,4 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   1, 3, 6 dla wszystkiego, co gra na tym meczu (moje modele, banki, ZESZYT).
 - Okienko po kodzie: moje zakłady na tym wierszu (wynik) i werdykty najbliższych zakładów modeli, na których gram. Dymek po zapisaniu
   zakładu (MOJE, BANK, RAZEM, ZESZYT): „🧭 zgodnie z zasadami” albo lista ⚠.
-- Uczciwie: trener pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
+- Uczciwie: Skarbek pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
