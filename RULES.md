@@ -557,7 +557,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   danych. Dla modelu, który gra w 1–3 wierszach — werdykt na wierszu zakładu; dla czekającego — werdykt „na zapas” (te same zasady, krok
   obecny). Dotknięcie litery → dymek „dlaczego” (każda zasada ✔ / ✖).
 - **Nazwa**: czerwona — model z SZUKAJ LOST (L50 / L60), niebieska — BANK, biała — reszta (SZUKAJ, SZUKAJ+, RAZEM, ZESZYT).
-- **Dotknięcie** modelu → statystyki (bank → ekran banku).
+- **Dotknięcie** (szybkie) modelu → statystyki (bank → ekran banku). **Przytrzymanie** (0,55 s, prośba użytkownika) → okienko
+  „Usunąć … z MOJE?” z dużymi przyciskami **Nie** / **Tak, usuń** (dotknięcie obok = Nie; klik w ciągu 0,35 s po puszczeniu palca
+  nie liczy się — puszczenie palca nie naciśnie „Tak”). Tak → jak 🗑 (`untrack`, bez drugiego pytania) i komunikat „↶ Przywróć”;
+  bank → „Usunąć … z BANK? zniknie też z MOJE” (`bankDel`); RAZEM — usuwa z MOJE GRY RAZEM; model ZESZYTU — „usuwasz w ZESZYCIE”.
+  Także wiersze ✔ ✖ ROZSTRZYGNIĘTE (model, który jest jeszcze w MOJE / BANK). Przesunięcie palca (przewijanie) nie pyta.
 - **Legenda** zwinięta pod tabelą: jedna linijka „ℹ️ legenda” (prośba użytkownika — „usuń legendę albo zwiń”); rozwinięcie
   zapamiętane (`mtleg` w `moje_v1_fold`). Skrót T / H / C jest też w nagłówku ramki.
 - **✔ ✖ ROZSTRZYGNIĘTE od ostatniego przejrzenia** (pod listą, żółta ramka): WIN i LOST z danych RAPORTU (`moje_v1_raport`) nowsze niż
