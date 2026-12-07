@@ -90,8 +90,10 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Bank +3** gra w każdym cyklu tylko pierwsze 3 zakłady modelu, **bank +5** — pierwsze 5.
 - Model trafi w tych zakładach → **WIN banku na kroku = przeniesione kroki + W**, bank wraca na k1.
 - Model nie trafi → bank przegrywa swoje 3 (5) kroki i **czeka** (dalszych zakładów modelu w tym cyklu nie gramy); w następnym cyklu gra dalej (+3 / +5). Przeniesienia się sumują.
-- **Bez limitu** (ustalone: interesuje nas gra do k4–k6). Przykłady: W7, W1 → +3: WIN k4, +5: WIN k6 · W5, W3 → +3: W6 · W4, W5, W2 → +3: W8 · W6, W7, W1 → +3: W7, +5: W11.
-- Stawki banku stałe: **8 · 8 · 16 · 32 · 64 · 128 · 256 · 512** (jak progresja modelu), bez limitu dalej ×2 (k9 1024, k10 2048 …). Ramki zmiany stawek już nie ma. WIN zakładu = +2 × stawka; „seria” = wynik od k1 banku z przegranymi krokami.
+- **Limit banku (1.69.0, prośba użytkownika; wcześniej bez limitu): +3 do k9, +5 do k10.** Przegrany krok limitu (+3: trzecie okno k7–k9, +5: drugie
+  okno k6–k10) = **✖ LOST banku od razu** — kroków wyżej nie gramy i nie liczymy; bank czeka na koniec cyklu modelu i w następnym cyklu gra od **k1**.
+  Przykłady: W7, W1 → +3: WIN k4, +5: WIN k6 · W5, W3 → +3: W6 · W4, W5, W2 → +3: W8 · W6, W7, W1 → +3: WIN k7, +5: LOST k10 (W6, W7), potem WIN k1.
+- Stawki banku stałe: **8 · 8 · 16 · 32 · 64 · 128 · 256 · 512** (jak progresja modelu), k9 1024, k10 2048 (limit). Ramki zmiany stawek już nie ma. WIN zakładu = +2 × stawka; „seria” = wynik od k1 banku z przegranymi krokami.
 - Szanse: z historii modelu; w bieżącym cyklu tylko cykle, w których model też przegrał już tyle zakładów (np. +5 po 3 przegranych: W4–W5 wśród cykli z W ≥ 4). „Do k…” = to okno albo następne.
 - Wyników banku po kolei (kafelki W / L) nie pokazujemy — zostają okna z szansami i „Gdzie bank się zamykał” w %.
 - Tabela szans: tylko okna, nie każdy krok — od obecnego okna banku: bank +3 3 okna (np. k4–6 · k7–9 · k10–12), bank +5 2 okna (np. k1–5 · k6–10); przy oknie stawki (od–do), szansa zamknięcia w tym oknie i łącznie, który to cykl modelu (ten / następny / za 2 cykle). „Gdzie bank się zamykał” = % WIN-ów banku w oknach k1–3 · k4–6 · k7–9 … (dla +5: k1–5 · k6–10 …). Przy szansie w nawiasie, jasnoniebieskim, **(od k1)** = od początku gry: % serii banku zamkniętych na krokach k1 do końca tego okna (suma okien, np. k1–6 = k1–3 + k4–6).
@@ -583,6 +585,22 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   📰 HISTORIA ZMIAN, przewinięta do karty modelu, karta miga), **Zamknij** (też dotknięcie obok).
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
+
+## 📊 Tabela BANK: wiersz +3 / +5, „C czeka” na kroku okna, LOST banku przy limicie (1.69.0)
+- Prośba użytkownika (zrzut BANK +5): modele banku mają dwie gry, więc każdy wiersz jest przedzielony — **u góry wynik +3, na dole +5**;
+  gdy bank +3 stoi (okno przegrane), a następny krok to k4 / k7 / k10, gra zatrzymuje się na k3 / k6 / k9 ze znakiem „czeka”;
+  przegrana na limicie od razu = LOST, nie czekamy na krok wyżej i go nie liczymy.
+- Tabela w zakładce BANK pokazuje **oba banki naraz** (tytuł „📊 BANK +3 / +5”, niezależnie od przełącznika +3 / +5 listy): jeden model = nazwa
+  (na dwie połówki, pod nią ocena `G/O/X` i dwie litery Skarbka: +3, +5) i dwie połówki wiersza z kolumną **+3** (niebieska) / **+5** (fioletowa).
+  Każda połówka ma swoje kroki, ramki zakładów, dotknięcie (📰 historia tego banku) i przytrzymanie kratki (zakład tego banku).
+- **⏸ bank czeka** (okno przegrane w tym cyklu, `bState = held`): `C` w obwódce na **ostatnim przegranym kroku okna** — +3: k3 / k6, +5: k5 —
+  a nie na następnym kroku; dalsze kratki puste. Przytrzymanie tej kratki = dopisanie zakładu na ten krok (Nr z oznaczeń modelu:
+  krok banku − przeniesione kroki = krok modelu w tym cyklu).
+- **✖ LOST banku** (`bankOf`: `BKL = {3: 9, 5: 10}`, pola `lost`, `bust`, `lo`): przegrany k9 / k10 → połówka ✗ do limitu i **LOST**, w liście BANK
+  „✖ LOST banku k9 (limit) … po końcu cyklu modelu bank od k1”, w 📰 RAPORCIE wpis `🏦+3 ✖ LOST k9` (też w ✔ ✖ ROZSTRZYGNIĘTE). Po końcu cyklu
+  modelu bank od k1 (CZEKAJĄ). Szanse banku liczone tylko do limitu; „Gdzie bank się zamykał” z udziałem LOST; bilans od Nr 1 z LOST-ami.
+  Ocena BANK (9 pkt) bez zmian (liczy przekroczenia k9 / k10 jak dotąd). Skarbek: limit +3 k9, +5 k10 jak wcześniej (`TRBL = BKL`).
+- Rozstrzygnięte w tabeli BANK: WIN / LOST obu banków, w kolumnie +3 / +5. TERAZ: bank, który gra teraz / za chwilę — jeden wiersz z 🏦+3 / +5 (jak dotąd).
 
 ## 📊 Tabela: ramki na krokach z zakładem, przytrzymanie kratki → zakład (1.68.0; zastępuje ramkę przy nazwie z 1.67.2)
 - Prośba użytkownika: ramki na **krokach, które naprawdę dostały zakład**, plus ramka na kroku, który jest teraz do grania, gdy zapisałem
