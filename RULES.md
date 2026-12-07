@@ -558,6 +558,8 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   obecny). Dotknięcie litery → dymek „dlaczego” (każda zasada ✔ / ✖).
 - **Nazwa**: czerwona — model z SZUKAJ LOST (L50 / L60), niebieska — BANK, biała — reszta (SZUKAJ, SZUKAJ+, RAZEM, ZESZYT).
 - **Dotknięcie** modelu → statystyki (bank → ekran banku).
+- **Legenda** zwinięta pod tabelą: jedna linijka „ℹ️ legenda” (prośba użytkownika — „usuń legendę albo zwiń”); rozwinięcie
+  zapamiętane (`mtleg` w `moje_v1_fold`). Skrót T / H / C jest też w nagłówku ramki.
 - **✔ ✖ ROZSTRZYGNIĘTE od ostatniego przejrzenia** (pod listą, żółta ramka): WIN i LOST z danych RAPORTU (`moje_v1_raport`) nowsze niż
   „✓ Przejrzane” (`moje_v1_raport_seen`, na tabelę T50 / T60 — jedno przejrzenie czyści we wszystkich zakładkach). TERAZ: wszystkie oprócz
   banków; LOST: LOST-y modeli podzakładki i WIN-y zaraz po LOST-cie; BANK: WIN-y wybranego banku. Dotknięcie → statystyki z podświetlonym
