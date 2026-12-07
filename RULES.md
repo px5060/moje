@@ -507,3 +507,31 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Okienko po kodzie: moje zakłady na tym wierszu (wynik) i werdykty najbliższych zakładów modeli, na których gram. Dymek po zapisaniu
   zakładu (MOJE, BANK, RAZEM, ZESZYT): „🧭 zgodnie z zasadami” albo lista ⚠.
 - Uczciwie: Skarbek pilnuje planu i ogranicza straty głównie tym, że każe grać mniej — nie zmienia szans pojedynczego zakładu (kody bez pamięci).
+
+## 📈 Licznik użycia i 💬 Uwagi do appki (1.66.0)
+- Prośba użytkownika: „agent, który podgląda, jak gram w appce, z czego korzystam, a z czego nie, i na bieżąco ją optymalizuje, żeby była jak
+  najczytelniejsza do grania” — zaczynamy od MOJE („tam najczęściej teraz zaglądam”); uwagi do appki „żeby można było wprowadzać treść głosowo”.
+  Szukanie modeli użytkownik często zleca Claude w rozmowie (albo robi w appce) — małe użycie 🔎 / OCEN w MOJE nie znaczy, że są zbędne.
+- **Licznik** (`moje_v1_uz`, jedzie w `stan.json`): na urządzenie (`ghDev().id`) — dni (ostatnie 28) → `e` dotknięcia `ekran|akcja`
+  (najwyżej 200 różnych na dzień, reszta `(inne)`), `s` sekundy na ekranie (co 10 s, gdy MOJE na wierzchu; `uwagi` = okno 💬), `n` otwarcia;
+  `ost` = ostatni dzień każdej akcji (najwyżej 800). Akcja: zakładka dolnego paska `nav:…`, pasek aplikacji `app:…`, nazwa `data-…`
+  (wartość tylko gdy to słowo, np. `go:zak`), przycisk / grupa po napisie (cyfry → `#`), przytrzymanie `przytrz:…`. **Bez kodów, kwot i modeli.**
+  Z pamięci w MOJE do telefonu tylko przy wyjściu z MOJE i przed wysyłką (zapis budzi inne otwarte appki px5060.github.io). Każde urządzenie
+  pisze tylko swój wpis — łączenie kilku urządzeń (klucz po kluczu) ich nie gubi.
+- **Wysyłka**: zmiana samego licznika nie wywołuje wysyłki `stan.json` częściej niż co 6 h (`UZ_SEND`; skrót `h` i porównanie z GitHub bez
+  `moje_v1_uz`, w `moje_v1_gh.last`: `uh` skrót wysłanego licznika, `uzt` czas) — licznik jedzie przy okazji innych zmian (kody, zakłady,
+  listy). „Wyślij teraz” wysyła zawsze.
+- **💬 Uwagi do appki**: przycisk 💬 na górnym pasku (obok ☀️ / 🌙) na każdym ekranie, też „💬 Dodaj uwagę” w POMOC. Okno od dołu: ekran
+  i kontekst (tabela, model), pole tekstu, **🎤 Mów** (rozpoznawanie mowy przeglądarki, `pl-PL`, Chrome na Androidzie — usługa Google, potrzebny
+  internet; jedno dotknięcie = jedna wypowiedź, wpisuje się po chwili ciszy, kolejna wypowiedź = nowe zdanie; bez obsługi mowy / bez zgody na
+  mikrofon — podpowiedź „🎤 na klawiaturze telefonu”), **💾 Zapisz uwagę** (→ wysyłka do GitHub po 1 s), lista uwag z odpowiedziami, ✕ usuwa uwagę.
+  Zapis: `moje_v1_uwagi` = `[{id, t, ekr, kon, tx, ver}]` (najwyżej 200; jedzie w `stan.json`).
+- **Odpowiedzi Claude**: `uwagi.json` w repo z kodami (format w `OPTYMALIZATOR.md`): `przeglad` (podsumowanie przeglądu, link do PR)
+  i `odpowiedzi[id]` (`st`: przeczytana · w planie · zrobione · nie teraz · pytanie; `tx`, `ver`, `t`). MOJE pobiera plik co najmniej co 30 min
+  (przy `reload`) i od razu przy otwarciu okna 💬; kopia w `moje_v1_uwodp`, „przeczytane do” w `moje_v1_uwseen` (oba tylko w tym telefonie).
+  Żółta liczba na 💬 = odpowiedzi / przegląd nowsze niż ostatnie zamknięcie okna; nowe mają żółtą ramkę.
+- **POMOC**: na górze „💬 Uwagi do appki” i „📈 Licznik użycia” (co zebrał na tym telefonie w ostatnich 7 dniach: dotknięcia, czas na
+  ekranach, najczęstsze akcje) — żeby było widać, co jest zapisywane.
+- **Przegląd** (agent): `OPTYMALIZATOR.md` (zasady: tylko wygląd i wygoda, nic nie usuwać, najwyżej 3 zmiany, uwagi przed licznikiem,
+  PR scalany po „scal”), zestawienie `python3 uzycie.py --stan ../kody/stan.json`, dziennik `OPTYMALIZATOR_DZIENNIK.md`,
+  subagent `.claude/agents/optymalizator.md`.

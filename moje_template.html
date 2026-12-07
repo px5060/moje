@@ -170,6 +170,16 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 .respop .h{font-size:20px;font-weight:900}.respop .i{padding:3px 0;border-top:1px solid #ffffff33;font-size:13px}.respop .x{font-size:11px;opacity:.75;margin-top:5px;text-align:right}
 #appbar{display:flex;gap:2px;flex-wrap:wrap;padding:3px 0;min-width:0}#appbar::-webkit-scrollbar{display:none}#appbar a,#appbar b{flex:none;font:700 10.5px/1 system-ui,sans-serif;border-radius:6px;padding:5px 3px;text-decoration:none;color:#e8ebf2;border:1.5px solid;background:transparent}#appbar b{color:#fff;border-color:transparent}#appbar a{transition:transform .15s}#appbar a.big{transform:scale(1.45);background:#2b3245;position:relative;z-index:5;box-shadow:0 0 0 2px #fff6}header .t #appbar{flex:1}
 :root[data-theme=day]{--bg:#eef1f6;--pan:#ffffff;--card:#e3e7ef;--bd:#c3cad8;--tx:#161a22;--mu:#566074;--gr:#1a7f45;--rd:#c62828;--bl:#1f5fbf;--or2:#a0521a;color-scheme:light}[data-theme=day] #appbar a{color:#161a22}[data-theme=day] input,[data-theme=day] textarea,[data-theme=day] select{background:#fff;color:#161a22}[data-theme=day] .mini,[data-theme=day] .note{color:#3a4152}[data-theme=day] .hlinfo,[data-theme=day] .expl{background:#e8ecf4;border-color:#c3cad8;color:#3a4152}[data-theme=day] .last b.h,[data-theme=day] .kod .last .c,[data-theme=day] .last .c,[data-theme=day] .cyc b:not(.x):not(.hi):not(.hh){background:#bfe6cc;color:#0f3d22}[data-theme=day] .kk{background:#cfd6e4}[data-theme=day] .btn.back,[data-theme=day] .btn.playing,[data-theme=day] .mbar{background:#e3e7ef;border-color:#c3cad8;color:#161a22}[data-theme=day] #appbar a.big{background:#fff}[data-theme=day] .respop.nil{background:#e3e7ef}[data-theme=day] .kod[style*="2a1418"]{background:#fdeaea!important}[data-theme=day] .rw.now,[data-theme=day] .mc.now,[data-theme=day] table.rows tr.k4 td,[data-theme=day] table.rows tr.k5 td{background:#fbe6d6}[data-theme=day] .rw.now .l2{color:#8a4a1a}[data-theme=day] .rw.bnow{background:#f6dcdc}[data-theme=day] table.rows tr.k7 td{background:#f6dcdc}[data-theme=day] .tsw.sub.zs button.on{background:#cfe0f5;color:#161a22}#appbar .thm{flex:none;border:1.5px solid #888;border-radius:6px;background:transparent;padding:2px 4px;font-size:13px;line-height:1;cursor:pointer}
+/* 💬 uwagi do appki (1.66.0) */
+.uwS{position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.uwB{background:var(--pan);border:1px solid var(--bd);border-radius:14px 14px 0 0;width:min(100%,600px);max-height:88vh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--tx)}
+.uwH{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:16px}.uwH .btn{padding:4px 11px}
+.uwB textarea{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:8px;font-size:15px;font-family:inherit;resize:vertical}
+.uwI{min-height:17px;color:var(--mu);font-style:italic;font-size:13px;margin:3px 0}
+.uwR{display:flex;gap:8px}.uwR .btn{flex:1;padding:12px 8px;font-size:15px}#uwM.rec{background:#b3261e;color:#fff;border-color:#b3261e;animation:uwp 1.2s infinite}@keyframes uwp{50%{opacity:.7}}
+.uwE{border-top:1px solid var(--bd);padding:7px 0;font-size:14px}.uwA{margin-top:4px;padding:5px 8px;border-radius:7px;background:#1f3d2a;font-size:13px}.uwP{margin-top:10px;padding:7px 9px;border-radius:8px;background:#1e2a44;font-size:13px}
+.uwA.nw,.uwP.nw{box-shadow:0 0 0 2px var(--ye)}#uwBtn{position:relative}#uwBtn i{position:absolute;top:-7px;right:-7px;min-width:15px;height:15px;border-radius:8px;background:var(--ye);color:#000;font:700 10px/15px system-ui;font-style:normal;padding:0 3px}
+[data-theme=day] .uwA{background:#d6f0de}[data-theme=day] .uwP{background:#dde6f6}
 </style>
 </head>
 <body>
@@ -210,7 +220,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.65.2';
+const APP_VER = '1.66.0';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -360,7 +370,7 @@ function autoBackup(t) {
 // dziennik moje_v1_kodzm i opis zapisu w GitHub. Urządzenie ze starszymi kodami nie nadpisze samo poprawki z innego urządzenia.
 const GHK = 'moje_v1_gh', GH_FILE = 'stan.json', GHZK = 'moje_v1_kodzm', GH_TAIL = 600;   // GHZK: dziennik poprawek kodów (jedzie w stan.json)
 const GH_SKIP = k => /^moje_v1_gh/.test(k) || /^oc_v1\//.test(k) ||   // oc_v1/…: zapamiętane oceny SZUKAJ (appka sama je przelicza) — ok. 1/4 pliku
-   /token|haslo|password/i.test(k) || /^moje_v1_(octag|fold|only|bkw|bsrc|bsub|zsrc|famshut|autobk|szn)$/.test(k) || k === 'px_theme';
+   /token|haslo|password/i.test(k) || /^moje_v1_(octag|fold|only|bkw|bsrc|bsub|zsrc|famshut|autobk|szn|uwodp|uwseen)$/.test(k) || k === 'px_theme';
 const GH_ZP = t => 'zeszyt_v1_poprawki_' + t;   // poprawki kodów z bazy zrobione w ZESZYCIE (MOJE i RAZEM liczą starym kodem)
 const ghCfg = () => jobj(GHK) || {}, ghPut = c => lsSet(GHK, JSON.stringify(c));
 const ghOn = () => { const c = ghCfg(); return !!(c.repo && c.tok && c.auto !== false); };
@@ -371,6 +381,7 @@ function ghDev() {   // to urządzenie (id nie jedzie w storage i nie wraca przy
   const u = navigator.userAgent; return { id, nazwa: /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '?' };
 }
 function ghSnap() {
+  try { uzFlush(); } catch (e) {}   // 📈 licznik użycia (1.66.0) — najnowszy stan jedzie w tej samej wysyłce
   const storage = {}, keys = [];
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !GH_SKIP(k)) keys.push(k); }
   keys.sort().forEach(k => { const v = localStorage.getItem(k); if (v != null && v.length < 250000) storage[k] = v; });
@@ -495,10 +506,13 @@ async function ghSend(manual, raz) {   // synchronizacja: sprawdź GitHub (mały
     const snap = ghSnap(), Z = ghZmiany(d && d.t50 ? ghBase(d) : c.base, snap);
     if (Z.length) { const L = jget(GHZK), now = Date.now(); Z.forEach(z => L.push({ ...z, czas: now }));   // do pamięci dopiero po wysłaniu
       snap.storage = Object.fromEntries(Object.entries({ ...snap.storage, [GHZK]: JSON.stringify(L.slice(-100)) }).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)); }   // kolejność jak w ghSnap
-    const h = ghHash(JSON.stringify(snap)), same = d && d.storage && JSON.stringify(d.storage) === JSON.stringify(snap.storage) && d.t50.kody === snap.t50.kody && d.t60.kody === snap.t60.kody;
+    // 📈 licznik użycia (1.66.0) sam nie wywołuje wysyłki częściej niż co 6 h (UZ_SEND) — jedzie przy okazji innych zmian (kody, zakłady, listy)
+    const bezUz = st => { const o = { ...st }; delete o[UZK]; return o; }, uzS = snap.storage[UZK] || '', uh = ghHash(uzS), L0 = c.last || {};
+    const uzCzeka = !manual && (L0.uh === uh || Date.now() - (L0.uzt || 0) < UZ_SEND);   // licznik bez zmian albo wysłany niedawno
+    const h = ghHash(JSON.stringify({ ...snap, storage: bezUz(snap.storage) })), same = d && d.storage && JSON.stringify(bezUz(d.storage)) === JSON.stringify(bezUz(snap.storage)) && d.t50.kody === snap.t50.kody && d.t60.kody === snap.t60.kody && ((d.storage[UZK] || '') === uzS || uzCzeka);
     const c2 = ghCfg(); if (top) c2.commit = top;
-    if (same || (!manual && c.last && c.last.h === h && top === c.commit)) {   // GitHub = tutaj
-      if (d && d.storage) { c2.sha = rsha; c2.base = ghBase(d); c2.last = { t: Date.now(), h, n50: snap.t50.n, n60: snap.t60.n }; lsSet(GHB, JSON.stringify({ storage: d.storage })); }
+    if (same || (!manual && c.last && c.last.h === h && top === c.commit && uzCzeka)) {   // GitHub = tutaj
+      if (d && d.storage) { c2.sha = rsha; c2.base = ghBase(d); c2.last = { t: Date.now(), h, n50: snap.t50.n, n60: snap.t60.n, uh: ghHash(d.storage[UZK] || ''), uzt: L0.uzt || 0 }; lsSet(GHB, JSON.stringify({ storage: d.storage })); }
       c2.err = ''; delete c2.plik; ghPut(c2);
       if (zt.length) toast(`☁ Z ${esc((d.urzadzenie && d.urzadzenie.nazwa) || 'innego urządzenia')}: ${zt.join(' · ')}`, 6000); else if (manual) toast('☁ Wszystko zgodne z GitHub');
       return;
@@ -509,7 +523,7 @@ async function ghSend(manual, raz) {   // synchronizacja: sprawdź GitHub (mały
     if ((r.status === 409 || r.status === 422) && !raz) { again = true; return; }   // ktoś zapisał w międzyczasie → jeszcze raz (pobierz, połącz)
     if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 140)}`);
     const j = await r.json(), c3 = ghCfg();
-    c3.sha = j.content && j.content.sha; c3.commit = j.commit && j.commit.sha; c3.last = { t: Date.now(), h, n50: snap.t50.n, n60: snap.t60.n }; c3.base = ghBase(snap); c3.err = ''; delete c3.plik; ghPut(c3);
+    c3.sha = j.content && j.content.sha; c3.commit = j.commit && j.commit.sha; c3.last = { t: Date.now(), h, n50: snap.t50.n, n60: snap.t60.n, uh, uzt: Date.now() }; c3.base = ghBase(snap); c3.err = ''; delete c3.plik; ghPut(c3);
     if (!lsSet(GHB, JSON.stringify({ storage: snap.storage }))) lsSet(GHB, 'null');   // brak miejsca → bez bazy (następne łączenie = suma list)
     if (Z.length) lsSet(GHZK, snap.storage[GHZK]);
     const zz = zt.length ? `<br>z ${esc((d.urzadzenie && d.urzadzenie.nazwa) || 'innego urządzenia')}: ${zt.join(' · ')}` : '';
@@ -1192,7 +1206,7 @@ function phaseTxt(it) {
 
 // ===== EKRANY =====
 let view = 'teraz', sel = null, only = lsGet('moje_v1_only', 't50'); if (!TABS[only]) only = 't50';   // wybrana tabela (T50 / T60) — każda ma swój ekran
-function reload() { Object.keys(TABS).forEach(loadCodes); _lab.clear(); _ocC = null; gather(); render(); rzLoad(); zzLoad(); ghSchedule(); inFetch(); }
+function reload() { Object.keys(TABS).forEach(loadCodes); _lab.clear(); _ocC = null; gather(); render(); rzLoad(); zzLoad(); ghSchedule(); inFetch(); uwFetch(); }
 // zgubione kody: tylko baza (brak dopisanych) albo mniej kodów niż ostatnio widziane → podpowiedź „wczytaj kopię”
 const MAXK = t => 'moje_v1_maxn_' + t;
 function lostBox(t) {
@@ -2506,7 +2520,7 @@ function bankBox(it) {
     ${BKW.map(w => bankDet(it, bankOf(it, w))).join('')}</div>`;
 }
 function pomoc() {
-  return `<div class="box"><h4>Co tu jest</h4>MOJE zbiera modele, które grasz, ze wszystkich aplikacji: <span class="bdg R">R</span>RAZEM (modele dodane w RAZEM 50 i 60 przyciskiem „▶ Gram — dodaj do aplikacji MOJE” — stan liczy sama appka RAZEM, wczytuje się kilka sekund), <span class="bdg S">S</span>SZUKAJ, <span class="bdg Sp">S+</span>SZUKAJ+, <span class="bdg B">L</span>SZUKAJ BUST — dla T50 i T60. Liczba przy znaczku = tabela (S50, S+60…).</div>
+  return uwPomoc() + uzOpis() + `<div class="box"><h4>Co tu jest</h4>MOJE zbiera modele, które grasz, ze wszystkich aplikacji: <span class="bdg R">R</span>RAZEM (modele dodane w RAZEM 50 i 60 przyciskiem „▶ Gram — dodaj do aplikacji MOJE” — stan liczy sama appka RAZEM, wczytuje się kilka sekund), <span class="bdg S">S</span>SZUKAJ, <span class="bdg Sp">S+</span>SZUKAJ+, <span class="bdg B">L</span>SZUKAJ BUST — dla T50 i T60. Liczba przy znaczku = tabela (S50, S+60…).</div>
     <div class="box"><h4>Grupy na ekranie TERAZ</h4>🟧 <b>GRAJ TERAZ</b> — zakład na następnym wierszu (kwota i krok na karcie).<br>🟨 <b>ZA 2–3 WIERSZE</b> — TRIGGER już był, zakład za chwilę.<br>🟥 <b>BUST</b> — model przegrał krok 8 (512 zł); znika po pierwszym WIN.<br>🟦 <b>W GRZE</b> — czeka na STEP albo TRIGGER.<br>✅ <b>ZAKOŃCZONE</b> — po WIN (rozwiń na dole).</div>
     <div class="box"><h4>Zakładka BUST</h4>BUST-y moich modeli od dodania do MOJE (przegrany krok 8), dopóki po nich nie było WIN — także po usunięciu modelu z MOJE. Filtr <b>krok:</b> = krok, na którym model gra teraz po BUST-cie (można wybrać kilka). Przy każdym widać, ile cykli wcześniej był poprzedni BUST. Na dole <b>Historia</b>: wszystkie BUST-y moich modeli i co było potem (WIN na kroku / znowu BUST / trwa).</div>
     <div class="box"><h4>Znaczki na TERAZ</h4><b style="background:#c97a45;color:#fff;border-radius:8px;padding:0 5px">2</b> pomarańczowy = ile modeli gra na następnym wierszu.<br><b style="background:#FFD700;color:#000;border-radius:8px;padding:0 5px">2,3</b> żółty = za ile wierszy grają kolejne.</div>
@@ -3121,12 +3135,167 @@ document.addEventListener('change', e => {
 let lpT = null, lpOn = false, lpUp = 0, lpXY = null;   // lpOn = przytrzymanie zadziałało, palec jeszcze na ekranie
 const lpStop = () => { clearTimeout(lpT); lpT = null; };
 document.addEventListener('pointerdown', e => { const c = e.target.closest ? x => e.target.closest(x) : () => null, s = c('[data-lp]'), rp = !s && !c('button') && c('.rpe[data-rpu]'), u = !s && !rp && !c('button,input,select,a,label') && c('.mc[data-u],.rw[data-u]'); if (!s && !u && !rp) return; lpXY = [e.clientX, e.clientY]; lpStop();
-  lpT = setTimeout(() => { lpT = null; lpOn = true; try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} if (s) return go(s.dataset.lp); if (rp) return rpTam(rp.dataset.rpu);
+  lpT = setTimeout(() => { lpT = null; lpOn = true; uzHit(s ? 'przytrz:' + s.dataset.lp : rp ? 'przytrz:raport' : 'przytrz:kafelek'); try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} if (s) return go(s.dataset.lp); if (rp) return rpTam(rp.dataset.rpu);
     go('model', u.dataset.u); setTimeout(() => { const t = $('mtab'); if (t) t.scrollIntoView({ block: 'start' }); }, 30); }, 550); });
 document.addEventListener('pointerup', () => { lpStop(); if (lpOn) { lpOn = false; lpUp = Date.now(); } }); document.addEventListener('pointercancel', () => { lpStop(); lpOn = false; });
 document.addEventListener('pointermove', e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 12) lpStop(); });
 document.addEventListener('click', e => { if (lpOn || Date.now() - lpUp < 350) { e.preventDefault(); e.stopPropagation(); lpUp = 0; } }, true);   // „klik” z puszczenia palca po przytrzymaniu — nie zwijaj i nie klikaj w nowym ekranie
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-lp],.mc[data-u],.rw[data-u],.rpe')) e.preventDefault(); });
+// ===== 📈 Licznik użycia i 💬 Uwagi do appki (1.66.0, prośba użytkownika: agent, który widzi, z czego w MOJE korzystam, a z czego nie, i na bieżąco
+// poprawia appkę, żeby była jak najczytelniejsza do grania; uwagi — także głosem). Licznik zapisuje TYLKO, co dotykasz (nazwa akcji / przycisku
+// i ekran) oraz czas na każdym ekranie — bez kodów, kwot i wartości (np. id modelu). moje_v1_uz = { <id urządzenia>: { od, ver, nazwa,
+// d: { 'RRRR-MM-DD': { n: otwarcia, e: { 'ekran|akcja': ile }, s: { ekran: sekundy } } }, ost: { 'ekran|akcja': ostatni dzień } } } — dni: ostatnie 28.
+// Jedzie w stan.json (repo z kodami), ale sam nie wywołuje wysyłki częściej niż co 6 h (ghSend). Do pamięci telefonu: przed każdą wysyłką
+// i przy wyjściu z MOJE (rzadko — zapis budzi inne otwarte aplikacje px5060.github.io).
+// Uwagi: moje_v1_uwagi = [{ id, t, ekr, kon, tx, ver }] (jedzie w stan.json). Odpowiedzi Claude: uwagi.json w repo z kodami (jak oceny.json):
+// { odpowiedzi: { <id uwagi>: { st: przeczytana | w planie | zrobione | nie teraz | pytanie, tx, ver, t } }, przeglad: { t, tx, pr } }.
+// Agent przeglądu: OPTYMALIZATOR.md (zasady), uzycie.py (zestawienie z stan.json).
+const UZK = 'moje_v1_uz', UWK = 'moje_v1_uwagi', UWOK = 'moje_v1_uwodp', UWSK = 'moje_v1_uwseen', GH_UW = 'uwagi.json', UZ_DNI = 28, UZ_SEND = 6 * 3600e3;
+const UZ_EKR = { teraz: 'TERAZ', bust: 'LOST', zak: 'ZAKŁADY', bank: 'BANK', ocen: 'OCENY', dane: 'KODY', pom: 'POMOC', model: 'ekran modelu', bankm: 'model BANK',
+  ocm: 'ocena modelu', zakm: 'ZAKŁADY · model', zzm: 'model ZESZYTU', uwagi: '💬 uwagi' };
+const uzDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const uzTxt = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/\d+([.,]\d+)*/g, '#').slice(0, 24);
+const uwT = x => { const v = typeof x === 'number' ? x : Date.parse(x || ''); return isNaN(v) ? 0 : v; };
+let UZ = null, uzDirty = false, uwOpenNow = false, uwRec = null, uwBusy = false, uzTick = Date.now();
+function uzMe() {   // wpis tego urządzenia (w pamięci)
+  if (UZ) return UZ;
+  const all = jobj(UZK) || {}, dv = ghDev(), m = all[dv.id] && typeof all[dv.id] === 'object' ? all[dv.id] : { od: uzDay(), d: {}, ost: {} };
+  m.d = m.d && typeof m.d === 'object' ? m.d : {}; m.ost = m.ost && typeof m.ost === 'object' ? m.ost : {}; m.nazwa = dv.nazwa; m.ver = APP_VER; UZ = m; return m;
+}
+function uzToday() { const m = uzMe(), k = uzDay(); return m.d[k] || (m.d[k] = { n: 0, e: {}, s: {} }); }
+function uzHit(what) {
+  if (!what) return;
+  try {
+    const d = uzToday(), k0 = `${view}|${what}`.slice(0, 60), k = d.e[k0] != null || Object.keys(d.e).length < 200 ? k0 : `${view}|(inne)`;
+    d.e[k] = (d.e[k] || 0) + 1; uzMe().ost[k] = uzDay(); uzDirty = true;
+  } catch (e) {}
+}
+function uzFlush() {
+  if (!uzDirty || !UZ) return; uzDirty = false;
+  const m = UZ, dni = Object.keys(m.d).sort(); dni.slice(0, Math.max(0, dni.length - UZ_DNI)).forEach(k => delete m.d[k]);
+  const ost = Object.entries(m.ost); if (ost.length > 800) { ost.sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); ost.slice(0, ost.length - 800).forEach(([k]) => delete m.ost[k]); }
+  const all = jobj(UZK) || {}; all[ghDev().id] = m; lsSet(UZK, JSON.stringify(all));
+}
+function uzWhat(t) {   // co dotknięto: pasek dolny (zakładka), pasek aplikacji, akcja z data-… (sama nazwa, wartość tylko gdy to słowo, np. ekran), przycisk / grupa po napisie
+  for (let el = t, i = 0; el && el.nodeType === 1 && el !== document.body && i < 10; el = el.parentElement, i++) {
+    const p = el.parentElement, tg = el.tagName;
+    if (p && p.tagName === 'NAV') return 'nav:' + (el.dataset.v || uzTxt(el.textContent));
+    if (p && p.id === 'appbar') return 'app:' + (el.id || uzTxt(el.textContent || el.title));
+    const ds = el.dataset ? Object.keys(el.dataset).filter(k => k !== 'fold') : [];
+    if (ds.length) { const k = ds[0], v = String(el.dataset[k]); return k + (/^[a-z]{1,10}$/i.test(v) || /^t[56]0$/.test(v) ? ':' + v : ''); }
+    if (/^(BUTTON|A|SUMMARY|LABEL|SELECT|INPUT|TEXTAREA)$/.test(tg)) return el.id ? '#' + el.id.replace(/\d+/g, '#') : tg.toLowerCase() + ':' + uzTxt(el.textContent || el.value || el.placeholder || el.title);
+  }
+  return null;
+}
+document.addEventListener('click', e => { if (lpOn || Date.now() - lpUp < 350) return; uzHit(uzWhat(e.target)); }, true);
+setInterval(() => {   // czas na ekranie (co 10 s, tylko gdy MOJE jest na wierzchu)
+  const now = Date.now(), dt = Math.round((now - uzTick) / 1000); uzTick = now; if (document.hidden || dt <= 0 || dt > 30) return;
+  try { const d = uzToday(), v = uwOpenNow ? 'uwagi' : view; d.s[v] = (d.s[v] || 0) + dt; uzDirty = true; } catch (e) {}
+}, 10000);
+document.addEventListener('visibilitychange', () => { uzTick = Date.now(); if (document.hidden) uzFlush(); else { uzToday().n++; uzDirty = true; } });
+window.addEventListener('pagehide', uzFlush);
+uzToday().n++; uzDirty = true;   // otwarcie MOJE
+function uzOpis() {   // POMOC: co zebrał licznik (to urządzenie, ostatnie 7 dni) — żeby było widać, co jest zapisywane
+  const m = uzMe(), dni = Object.keys(m.d).sort().slice(-7), E = {}, S = {}; let n = 0;
+  dni.forEach(k => { const d = m.d[k] || {}; for (const [a, c] of Object.entries(d.e || {})) { E[a] = (E[a] || 0) + c; n += c; } for (const [a, c] of Object.entries(d.s || {})) S[a] = (S[a] || 0) + c; });
+  const nm = k => { const i = k.indexOf('|'), v = k.slice(0, i), w = k.slice(i + 1); return `${UZ_EKR[v] || v}: ${w.startsWith('nav:') ? '→ ' + (UZ_EKR[w.slice(4)] || w.slice(4)) : w}`; };
+  const czas = x => x >= 3600 ? `${Math.floor(x / 3600)} h ${Math.round(x % 3600 / 60)} min` : `${Math.max(1, Math.round(x / 60))} min`;
+  const top = Object.entries(E).sort((a, b) => b[1] - a[1]).slice(0, 12), ekr = Object.entries(S).sort((a, b) => b[1] - a[1]);
+  return `<div class="box"><h4>📈 Licznik użycia (ten telefon, od ${esc(m.od)})</h4>Zapisuje tylko, <b>co dotykasz</b> (nazwa przycisku albo akcji i ekran) i <b>ile czasu</b> jesteś na każdym ekranie — bez kodów, kwot i modeli. Jedzie w <b>stan.json</b> do Twojego prywatnego repo z kodami. Claude raz na jakiś czas przegląda licznik i Twoje uwagi i proponuje zmiany w wyglądzie (co na wierzch, co schować głębiej) — każda zmiana wchodzi dopiero po Twoim „scal”.
+    ${n ? `<div class="hint" style="margin-top:6px">${dni.length === 1 ? (dni[0] === uzDay() ? 'Dziś' : dni[0]) : `Ostatnie ${dni.length} dni`}: ${fmtN(n)} ${pl(n, ['dotknięcie', 'dotknięcia', 'dotknięć'])} · czas: ${ekr.map(([a, x]) => `${esc(UZ_EKR[a] || a)} ${czas(x)}`).join(' · ')}</div>
+    <div class="hint">Najczęściej: ${top.map(([a, c]) => `${esc(nm(a))} ×${c}`).join(' · ')}</div>` : '<div class="hint" style="margin-top:6px">Jeszcze nic nie zebrał.</div>'}</div>`;
+}
+function uwPomoc() {
+  const n = jget(UWK).length;
+  return `<div class="box"><h4>💬 Uwagi do appki</h4>Przycisk <b>💬</b> na górnym pasku (obok ☀️ / 🌙) — na każdym ekranie. Powiedz (🎤) albo napisz, co przeszkadza, czego szukasz, co chcesz mieć pod ręką. Uwaga zapisuje się z ekranem, na którym jesteś, i jedzie do GitHub razem z kodami. Claude czyta uwagi przy przeglądzie appki i odpowiada w tym samym oknie (👀 przeczytana · 🛠 w planie · ✅ zrobione · ⏸ nie teraz · ❓ pytanie); żółta liczba na 💬 = nowe odpowiedzi.
+    <button class="btn wide" data-uwopen="1">💬 Dodaj uwagę${n ? ` · Twoje uwagi: ${n}` : ''}</button></div>`;
+}
+function uwNew() { const X = jobj(UWOK) || {}, s = +lsGet(UWSK, '0') || 0; let n = Object.values(X.o || {}).filter(a => a && uwT(a.t) > s).length; if (X.p && uwT(X.p.t) > s) n++; return n; }
+function uwBadge() { const b = $('uwBtn'); if (b) { const n = uwNew(); b.innerHTML = `💬${n ? `<i>${n}</i>` : ''}`; } }
+async function uwFetch(force) {   // odpowiedzi Claude: uwagi.json w repo z kodami — co najmniej 30 min między sprawdzeniami, przy otwarciu okna uwag od razu
+  const c = ghCfg(), x = jobj(UWOK) || {}; if (!c.repo || !c.tok || uwBusy || (!force && x.t && Date.now() - x.t < 1800e3)) return;
+  uwBusy = true;
+  try {
+    const g = await ghGet(c, GH_UW), d = g.d && typeof g.d === 'object' ? g.d : {};
+    const o = d.odpowiedzi && typeof d.odpowiedzi === 'object' && !Array.isArray(d.odpowiedzi) ? d.odpowiedzi : {}, p = d.przeglad && typeof d.przeglad === 'object' ? d.przeglad : null;
+    const zm = JSON.stringify(o) !== JSON.stringify(x.o || {}) || JSON.stringify(p) !== JSON.stringify(x.p || null);
+    lsSet(UWOK, JSON.stringify({ t: Date.now(), o, p })); if (zm) { uwBadge(); if (uwOpenNow) uwList(); }
+  } catch (e) { lsSet(UWOK, JSON.stringify({ ...x, t: Date.now(), err: String(e.message || e).slice(0, 120) })); }
+  finally { uwBusy = false; }
+}
+const UW_ST = { przeczytana: '👀 przeczytana', 'w planie': '🛠 w planie', zrobione: '✅ zrobione', 'nie teraz': '⏸ nie teraz', pytanie: '❓ pytanie od Claude' };
+function uwList() {
+  const el = $('uwL'); if (!el) return;
+  const L = jget(UWK).slice().reverse(), X = jobj(UWOK) || {}, O = X.o || {}, seen = +lsGet(UWSK, '0') || 0, p = X.p;
+  const pr = p && p.tx ? `<div class="uwP${uwT(p.t) > seen ? ' nw' : ''}"><b>🤖 Przegląd od Claude</b>${uwT(p.t) ? ' · ' + esc(ago(uwT(p.t))) : ''}<br>${esc(p.tx)}${p.pr ? `<br><span class="hint">zmiany: ${esc(p.pr)}</span>` : ''}</div>` : '';
+  el.innerHTML = pr + `<h4 style="margin:12px 0 4px">Twoje uwagi (${L.length})</h4>` + (L.length ? L.map(u => { const a = O[u.id];
+    return `<div class="uwE"><div class="hint" style="margin:0">${esc(ago(u.t))} · ${esc(UZ_EKR[u.ekr] || u.ekr || '')}${u.kon ? ' · ' + esc(u.kon) : ''}<button class="btn mini" data-uwdel="${esc(u.id)}" style="float:right;margin:0" aria-label="usuń uwagę">✕</button></div>
+      <div style="white-space:pre-wrap">${esc(u.tx)}</div>
+      ${a && typeof a === 'object' ? `<div class="uwA${uwT(a.t) > seen ? ' nw' : ''}"><b>${esc(UW_ST[a.st] || a.st || 'Claude')}</b>${a.ver ? ' · wersja ' + esc(a.ver) : ''}${a.tx ? '<br>' + esc(a.tx) : ''}</div>` : '<div class="hint" style="margin:2px 0 0">czeka na Claude</div>'}</div>`; }).join('')
+    : '<div class="hint">Jeszcze nic. Pierwsza uwaga może być krótka, np. „na TERAZ za dużo przewijania” albo „chcę mieć ZAKŁADY od razu po wpisaniu kodu”.</div>');
+}
+function uwKon() {   // gdzie jestem: ekran, tabela, model
+  let it = null; try { it = sel ? items.find(x => x.uid === sel) || bitems.find(x => x.uid === sel) : null; } catch (e) {}
+  return { ekr: view, kon: [TABS[only] ? TABS[only].name : '', it && it.label ? it.label : ''].filter(Boolean).join(' · ') };
+}
+function uwOpen() {
+  if (uwOpenNow || $('uwS')) return; uwOpenNow = true;
+  const k = uwKon(), o = document.createElement('div'); o.id = 'uwS'; o.className = 'uwS';
+  o.innerHTML = `<div class="uwB" role="dialog" aria-label="Uwaga do appki">
+    <div class="uwH"><b>💬 Uwaga do appki</b><button class="btn" id="uwX" aria-label="zamknij">✕</button></div>
+    <div class="hint" style="margin:0 0 6px">Ekran: <b>${esc(UZ_EKR[k.ekr] || k.ekr)}</b>${k.kon ? ' · ' + esc(k.kon) : ''} — zapisze się razem z uwagą.</div>
+    <textarea id="uwT" rows="4" placeholder="Powiedz albo napisz: co przeszkadza, czego szukasz, co chcesz mieć pod ręką…"></textarea>
+    <div id="uwI" class="uwI"></div>
+    <div class="uwR"><button class="btn" id="uwM">🎤 Mów</button><button class="btn" id="uwZ">💾 Zapisz uwagę</button></div>
+    <div class="hint">🎤: dotknij i mów — po chwili ciszy tekst wpisze się sam (dotknij jeszcze raz, żeby dopowiedzieć). Potrzebny internet. Gdyby mikrofon nie ruszył — 🎤 na klawiaturze telefonu też działa.</div>
+    <div id="uwL"></div></div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e => {   // kliknięcia w oknie nie idą do reszty MOJE
+    e.stopPropagation();
+    const b = e.target.closest('button'), id = b && b.id, del = e.target.closest('[data-uwdel]');
+    if (e.target === o || id === 'uwX') return uwClose();
+    if (id === 'uwM') return uwMic();
+    if (id === 'uwZ') return uwSave(k);
+    if (del) { if (!confirm('Usunąć tę uwagę?')) return; lsSet(UWK, JSON.stringify(jget(UWK).filter(u => u.id !== del.dataset.uwdel))); uwList(); ghSchedule(1000); }
+  });
+  uwList(); uwFetch(true);
+}
+function uwClose() {
+  const o = $('uwS'), tx = $('uwT') ? $('uwT').value.trim() : '';
+  if (tx && !confirm('Uwaga nie jest zapisana. Zamknąć bez zapisu?')) return;
+  if (uwRec) { try { uwRec.abort(); } catch (e) {} uwRec = null; }
+  if (o) o.remove(); uwOpenNow = false; lsSet(UWSK, String(Date.now())); uwBadge();
+}
+function uwSave(k) {
+  const ta = $('uwT'), tx = ta ? ta.value.trim() : ''; if (!tx) { toast('Najpierw powiedz albo wpisz uwagę'); return; }
+  if (uwRec) { try { uwRec.stop(); } catch (e) {} }
+  const L = jget(UWK); L.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), ekr: k.ekr, kon: k.kon, tx: tx.slice(0, 2000), ver: APP_VER });
+  lsSet(UWK, JSON.stringify(L.slice(-200))); ta.value = ''; $('uwI').textContent = ''; uwList(); ghSchedule(1000);
+  toast(ghOn() ? '💬 Zapisane — pójdzie do GitHub, Claude przeczyta przy przeglądzie' : '💬 Zapisane w telefonie. ☁ Kopia w GitHub jest wyłączona (KODY) — Claude zobaczy uwagi po jej włączeniu', 4500);
+}
+function uwMic() {   // rozpoznawanie mowy w przeglądarce (Chrome na Androidzie: usługa Google, po polsku); jedno dotknięcie = jedna wypowiedź
+  if (uwRec) { try { uwRec.stop(); } catch (e) {} return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, ta = $('uwT'), btn = $('uwM'), im = $('uwI');
+  if (!SR) { toast('Ta przeglądarka nie rozpoznaje mowy — dotknij pola i użyj 🎤 na klawiaturze telefonu', 5000); if (ta) ta.focus(); return; }
+  const r = new SR(); r.lang = 'pl-PL'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => {
+    let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript; else mid += x[0].transcript; }
+    if (fin && ta) { const a = fin.trim(), cur = ta.value.replace(/\s+$/, ''); if (a) ta.value = (cur ? cur + (/[.!?,:;]$/.test(cur) ? ' ' : '. ') : '') + a.charAt(0).toUpperCase() + a.slice(1); }   // każda wypowiedź = nowe zdanie
+    if (im) im.textContent = mid;
+  };
+  r.onerror = e => { const m = { 'not-allowed': 'Brak zgody na mikrofon — zezwól MOJE na mikrofon (Chrome: ⋮ → Ustawienia → Ustawienia witryn) albo użyj 🎤 na klawiaturze',
+    'service-not-allowed': 'Rozpoznawanie mowy niedostępne — użyj 🎤 na klawiaturze telefonu', network: 'Rozpoznawanie mowy potrzebuje internetu',
+    'no-speech': 'Nic nie usłyszałem — dotknij 🎤 i mów', 'audio-capture': 'Nie widzę mikrofonu' }[e.error]; if (m) toast(m, 5000); };
+  r.onend = () => { uwRec = null; if (btn) { btn.textContent = '🎤 Mów'; btn.classList.remove('rec'); } if (im) im.textContent = ''; };
+  try { r.start(); uwRec = r; btn.textContent = '⏹ Słucham… (dotknij — koniec)'; btn.classList.add('rec'); }
+  catch (e) { uwRec = null; toast('Mikrofon nie ruszył: ' + esc(e.message || e) + ' — użyj 🎤 na klawiaturze', 5000); }
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-uwopen]')) uwOpen(); });
+(() => {   // 💬 na górnym pasku (obok ☀️ / 🌙)
+  const ab = $('appbar'); if (!ab) return;
+  const b = document.createElement('button'); b.id = 'uwBtn'; b.className = 'thm'; b.title = 'Uwaga do appki (też głosem)'; b.setAttribute('aria-label', 'Uwaga do appki');
+  ab.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); uwOpen(); }); uwBadge();
+})();
 window.addEventListener('storage', () => reload());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { reload(); ghSchedule(2000); } else ghFlush(); });   // otwarte → szybko sprawdź zmiany z innych urządzeń
 setInterval(() => { if (!document.hidden && !ghT && !ghBusy) ghSchedule(1000); }, 180000);   // co 3 min, gdy MOJE jest na ekranie
