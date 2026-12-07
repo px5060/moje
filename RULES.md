@@ -583,3 +583,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   📰 HISTORIA ZMIAN, przewinięta do karty modelu, karta miga), **Zamknij** (też dotknięcie obok).
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
+
+## 📊 Tabela: ramka przy modelu z zakładem (1.67.2)
+- Prośba użytkownika: ramki na modelach, które już miały zakład, i na tych, na które zapisałem zakład, ale go jeszcze nie zagrałem;
+  zakład zapisany w Skarbku — ramka niebieska, poza Skarbkiem — biała.
+- Ramka wokół kratki z nazwą, gdy model ma **zakład w bieżącym cyklu**: rozegrany (przegrany krok — cykl trwa) albo zapisany i czeka na wynik.
+  Po WIN / LOST cykl się kończy i ramka znika. Cykl: zwykły model — od ostatniego zamkniętego cyklu (`r.ev`); model po LOST — od LOST-u;
+  RAZEM — od ostatniego cyklu z historii RAZEM (gdy wczytana; inaczej od startu gry w MOJE); bank — od ostatniego WIN banku (zakłady tego banku).
+- Kolor wg ostatniego zakładu w cyklu: **niebieska** — zapisany w 🧭 Skarbku (ZAKŁADY → 🧭 SKARBEK: „✓ zagrałem” albo 💰 przy propozycji),
+  **biała** — zapisany poza Skarbkiem (💰 na TERAZ / LOST / BANK, ekran modelu, lista na następny wiersz, RAZEM). Motyw dzienny: ciemna.
+  Z czerwonym paskiem „po LOST” łączy się (pasek z lewej + ramka).
+- Zakład nie ma pola „skąd”, a te same zakłady czytają appki SZUKAJ — więc MOJE zapamiętuje zapisy Skarbka osobno: `moje_v1_trzap` =
+  `['t|wiersz|klucz']` (klucz = uid modelu, bank: `uid#b3` / `uid#b5`; najwyżej 500; jedzie w `stan.json`), dopisywane tylko, gdy zakład
+  naprawdę się zapisał (`trzSave`). Zakłady zapisane przed 1.67.2 — biała ramka.
