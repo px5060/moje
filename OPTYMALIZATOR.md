@@ -4,8 +4,10 @@ Prośba użytkownika (1.66.0): „agent, który podgląda, jak gram w appce, z c
 żeby była jak najczytelniejsza do grania”. Zaczynamy od MOJE (tam użytkownik zagląda najczęściej); później ten sam sposób można
 przenieść do RAZEM 50 / 60, ZESZYTU i SZUKAJ.
 
-Agent nie patrzy na ekran na żywo. Appka sama zbiera dane w telefonie, a przegląd robi się **raz w tygodniu** (zadanie cykliczne)
-albo na prośbę („przegląd appki”, „co poprawić w MOJE”, „odpowiedz na uwagi”). Zmiany wchodzą do appki dopiero po słowie **„scal”**.
+Agent nie patrzy na ekran na żywo. Appka sama zbiera dane w telefonie, a przegląd robi się **na prośbę użytkownika** w Claude Code
+(„przegląd appki”, „co poprawić w MOJE”, „odpowiedz na uwagi”) — decyzja użytkownika z 2026-12-07: bez zadania cyklicznego, przegląd
+w rozmowie, pod jego okiem. Zmiany wchodzą do appki dopiero po słowie **„scal”**. Zapis `uwagi.json` prosto na `main` repo `kody`
+— za zgodą użytkownika (2026-12-07), w sesji, w której o przegląd poprosił.
 
 ## Skąd dane
 
