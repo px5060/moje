@@ -500,18 +500,28 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **📊 Podsumowanie dnia** (1.66.0, prośba użytkownika: „na koniec dnia: ile zaproponował, ile dałem do gry, ile wygrałem, ile przegrałem,
   ile z przegranych czeka na następny krok, a ile jest na BUST-cie; to samo z niezagranych” + „dopiero jak wpiszę ostatni mecz dnia
   (skrót w ZESZYCIE, np. DAL) — daj przycisk” + „powrót w formie kalendarzyka”): ZAKŁADY → 🧭 SKARBEK → 📊 Podsumowanie dnia.
+  **1.66.1 — bez kwot** (prośba: „kwoty z progresji codziennie nie mają sensu, to proces — pokaż, jakie zakłady zagrałem, na którym kroku,
+  ile cykli się zamknęło, ile zostaje w grze i który krok teraz do zagrania — z możliwością zaznaczenia, że go gram”). W podsumowaniu i
+  kalendarzyku **nie ma żadnych kwot** (wynik dnia, bilans, plan, maks. zł — usunięte).
   - **📊 Zamknij dzień i podsumuj** (przycisk; pod nim ostatni wpisany mecz T50 / T60 ze skrótem z ZESZYTU — `zeszyt_v1_notes_t50/t60`).
     Dzień = mecze od poprzedniego zamknięcia do ostatniego wpisanego kodu (obie tabele) — nie zegar telefonu. Dzień meczowy: zamknięcie
-    przed 6:00 rano liczy się do poprzedniego dnia. Zdjęcie stanu z chwili zamknięcia → `moje_v1_trdz` {dzień: {t, od, do, S}} (jedzie w
-    stan.json); „🔄 przelicz od nowa” w dymku (ostatni dzień — do teraz).
-  - Treść: 💰 wynik dnia (wszystkie Twoje zakłady: od Skarbka + poza nim) · 🧭 zaproponował (T50 / T60) · ✓ zagrałeś: postawione, bilans,
-    wygrane (+zł), przegrane (−zł) → czeka na następny krok / na BUST-cie (LOST) / seria wygrała później, czeka na wynik · ✕ nie zagrałeś
-    (w tym odrzucone): trafiłyby / nie trafiłyby → ten sam podział · 📐 gdybyś zagrał wszystkie propozycje wg planu · ➕ poza propozycjami
-    Skarbka · 📏 zgodnie z zasadami x z y · 🔜 na następny dzień: Twoje serie w toku (na k5+), dokończenie do k8 / limitu maks. zł.
-  - Stan serii po meczu: z historii modelu — następny zamknięty cykl po meczu propozycji: WIN → „wygrała później”, LOST → BUST; brak →
-    trwa (czeka na następny krok). Bank: WIN banku po meczu → wygrała; następny krok ponad twardy limit → BUST.
-  - **📅 Kalendarzyk** miesiąca (‹ ›): zielony dzień = wynik dnia na plus (kwota), czerwony = na minus, niebieski = nic nie zagrane,
-    przerywana ramka = dziś, niezamknięty. Dotknięcie dnia → podsumowanie (dziś niezamknięty → pytanie o zamknięcie).
+    przed 6:00 rano liczy się do poprzedniego dnia. Zapis: `moje_v1_trdz` {dzień: {t, od, do}} (jedzie w stan.json) — tylko zakres meczów;
+    treść liczy się **na żywo** przy każdym otwarciu (stan cykli na teraz). „🔄 dolicz mecze wpisane po zamknięciu” (ostatni dzień — do teraz).
+  - Treść: **✓ Zagrałeś: N zakładów w M cyklach** · cykle zamknięte X (✔ WIN a · ✖ LOST b) · w grze Y · czeka na wynik · nie wiem.
+    Lista cykli (zakłady jednego cyklu modelu razem — `y.sid`), ponumerowana, w grupach: **▶ W GRZE** (najbliższy następny krok pierwszy) →
+    **⏳ CZEKA NA WYNIK** → **✔ ✖ ZAMKNIĘTE** → **❓ NIE WIEM** (modelu nie ma już w MOJE albo RAZEM się wczytuje). Przy cyklu: model, cel,
+    Twoje kroki z wynikiem (np. „k3 ✗, k4 ✔”), 🧭 = zakład z propozycji Skarbka, stan: ✔ WIN k (też „bez Twojego zakładu”) / ✖ LOST /
+    ▶ w grze — następny **k** · Nr · TERAZ / za n w. (albo „czeka na TRIGGER”), „🧭 Skarbek: nie graj”, gdy następny krok nie spełnia zasad.
+  - **✓ gram ten krok** (przy cyklu w grze, gdy znany jest mecz następnego kroku): pytanie o kwotę (domyślnie plan) → zwykły zapis zakładu
+    (`saveBet`; ZESZYT — `zzSave`; bank z oknem) → w ZAKŁADACH jako zagrany, czeka na wynik; w podsumowaniu „✓ zapisany, czeka na wynik”.
+  - 🧭 Skarbek zaproponował (T50 / T60) · zagrałeś z nich · ✕ niezagrane (w tym odrzucone): trafiłyby / nie trafiłyby → czeka na następny
+    krok / seria przegrana (LOST) / seria wygrała później — **tylko liczby** · 📏 zgodnie z zasadami x z y.
+  - Stan cyklu po meczu (`trCycAfter`): pierwszy zamknięty cykl modelu od meczu (WIN / LOST), brak → w grze. Bank: WIN banku po meczu →
+    WIN; następny krok ponad twardy limit → LOST. ZESZYT: gra po limicie, która jeszcze trwa → LOST.
+  - **📅 Kalendarzyk** miesiąca (‹ ›), kolory wg cykli z tego dnia (bez kwot): żółty **▶n** = n cykli jeszcze w grze, zielony ✔ = wszystkie
+    zamknięte WIN, czerwony ✖n = wszystkie zamknięte, był LOST, niebieski = nic nie zagrane, przerywana ramka = dziś, niezamknięty.
+    Dotknięcie dnia → podsumowanie (dziś niezamknięty → pytanie o zamknięcie).
+  - Historia propozycji (ZAKŁADY → 🧭 SKARBEK) też bez kwoty „wg planu”: trafiłyby x/y, zagrane (trafione).
 - **Gdzie**: TERAZ → ramka **🧭 SKARBEK** (pod polem kodu; działa sam po otwarciu MOJE, nie trzeba go uruchamiać): modele, na których grałem od startu, z zakładem w najbliższych 3 wierszach —
   werdykt GRAJ / NIE GRAJ / ✓ POSTAWIONY, Nr, krok, kwota planu, „Zagrałeś: …” (ostatni zakład z oceną), co się stało potem (trafiony,
   model wygrał bez Ciebie, pominięte kroki, LOST), „Dlaczego”, ile do k8 / limitu; „Twoje pozostałe modele” (czekają na TRIGGER — werdykt
