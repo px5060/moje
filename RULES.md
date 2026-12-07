@@ -535,3 +535,32 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przegląd** (agent): `OPTYMALIZATOR.md` (zasady: tylko wygląd i wygoda, nic nie usuwać, najwyżej 3 zmiany, uwagi przed licznikiem,
   PR scalany po „scal”), zestawienie `python3 uzycie.py --stan ../kody/stan.json`, dziennik `OPTYMALIZATOR_DZIENNIK.md`,
   subagent `.claude/agents/optymalizator.md`.
+
+## 📊 Tabela modeli zamiast RAPORTU (1.67.0)
+- Prośba użytkownika: w miejscu RAPORTU tabela — w wierszach modele, w kolumnach kroki progresji, „✗ w miejscu przegranych kroków,
+  podświetlony krok, na którym model jest teraz, WIN zaznaczony, ostatnia kolumna LOST” — „wtedy nie trzeba by czytać za każdym razem, co się
+  dzieje z danym modelem, tylko by było wizualnie pokazane”; taka tabelka w TERAZ, LOST i BANK. Wygląd uzgodniony na makiecie (v4).
+- **Gdzie**: TERAZ — na dole (tam, gdzie był RAPORT), pod ZAKOŃCZONE; LOST i BANK — też na dole. Ramka zwijana (`mt-T`, `mt-L`, `mt-B`).
+- **Wiersze**: jedna lista bez podziału na grupy — T (gra na następnym wierszu), potem H (za chwilę: TRIGGER już był, od najbliższego),
+  potem C (czeka na STEP / TRIGGER, od najwyższego kroku); BANK na końcu ⏸ (C w obwódce: bank przegrał swoje kroki w tym cyklu, czeka na
+  koniec cyklu modelu). Więcej niż 3 modele C na k1 → widać 2, reszta „+ N modeli na k1 (rozwiń)” (do zamknięcia appki). „⤢ tylko grające”
+  — same T i H (`moje_v1_mtgra`, tylko ten telefon).
+  - TERAZ: moje modele (bez LOST) + modele z LOST i z BANK, które grają teraz albo za 2–3 wiersze (jak paski PO LOST / BANK na TERAZ);
+    model po LOST ma czerwony pasek z lewej, bank — „🏦+3 / +5” i krok banku. ZESZYT — w ZAKŁADACH (w tabeli tylko w „rozstrzygniętych”).
+  - LOST: modele wybranej podzakładki (MOJE MODELE / SZUKAJ LOST). BANK: modele wybranego banku (+3 albo +5) — krok banku.
+- **Kolumny**: k1…k8 (bank +3 do k9, +5 do k10, ZESZYT do limitu; najwyżej 12 kolumn — dalszy krok w ostatniej z numerem), LOST.
+  Kratki za limitem modelu puste (przezroczyste). ✗ = przegrany krok bieżącego cyklu (kroki przed obecnym). Litera na obecnym kroku:
+  **T** pomarańczowa, **H** żółta (mała cyfra = za ile wierszy), **C** niebieska. ✔ zielone = WIN, czerwone **LOST** = przegrany cykl.
+- **Pod nazwą**: ocena appki jak na kafelkach `G/O/X` (zwykła progresja / BANK +3 / BANK +5; 9 pkt: G ≥ 7, O 5–6, X ≤ 4). RAZEM — jedna
+  litera z oceny RAZEM (GRAĆ / REZERWA / ODRZUĆ, karta statystyk RAZEM; liczona w tle raz na nowy kod, przy okazji historia cykli dla Skarbka).
+  Obok litera **Skarbka**: G zielona (grać), I żółta (gra inny — zasada 1), NG czerwona (nie grać), ✓ zielona (zakład postawiony), ? — brak
+  danych. Dla modelu, który gra w 1–3 wierszach — werdykt na wierszu zakładu; dla czekającego — werdykt „na zapas” (te same zasady, krok
+  obecny). Dotknięcie litery → dymek „dlaczego” (każda zasada ✔ / ✖).
+- **Nazwa**: czerwona — model z SZUKAJ LOST (L50 / L60), niebieska — BANK, biała — reszta (SZUKAJ, SZUKAJ+, RAZEM, ZESZYT).
+- **Dotknięcie** modelu → statystyki (bank → ekran banku).
+- **✔ ✖ ROZSTRZYGNIĘTE od ostatniego przejrzenia** (pod listą, żółta ramka): WIN i LOST z danych RAPORTU (`moje_v1_raport`) nowsze niż
+  „✓ Przejrzane” (`moje_v1_raport_seen`, na tabelę T50 / T60 — jedno przejrzenie czyści we wszystkich zakładkach). TERAZ: wszystkie oprócz
+  banków; LOST: LOST-y modeli podzakładki i WIN-y zaraz po LOST-cie; BANK: WIN-y wybranego banku. Dotknięcie → statystyki z podświetlonym
+  cyklem (jak w RAPORCIE); model usunięty z MOJE — dopisek „usunięty”. Przycisk „✓ Przejrzane — wyczyść „rozstrzygnięte””.
+- **RAPORT zostaje** (silnik bez zmian: `rpScan`, poprawki kodów 1.63.0) jako zwinięta ramka **📰 HISTORIA ZMIAN** pod tabelą na TERAZ
+  (`T-rap2`, domyślnie zwinięta) — szczegóły kod po kodzie, przytrzymanie karty → model w jego zakładce, 🧹 wyczyść.
