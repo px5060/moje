@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.66.2';
+const APP_VER = '1.66.3';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2677,23 +2677,23 @@ function trRow(t, row, extra) {   // werdykty dla wszystkich na tym meczu (zasad
   });
   return out;
 }
+const trBankIt = x => { let it = BKMAP.get(x.uid); if (!it) { it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: 0, s0: 1 }); classify(it); it.bk = {}; BKW.forEach(w => { it.bk[w] = bankOf(it, w); }); } return it; };
+function trBetY(x) {   // zapisany zakład (MOJE / SZUKAJ / RAZEM / bank) → { y: zakład Skarbka, key, o: opis modelu }
+  const y = { x, t: x.t, row: x.b.row, k: x.b.step, zl: x.b.stake, tm: x.b.t }; let key, o;
+  if (x.rz) { const it = x.it || vitems.find(i => i.uid === x.uid); key = x.uid; o = { kind: 'R', t: x.t, it, uid: x.uid, label: it ? it.label : `R${x.t.slice(1)}·${x.b.id}` }; }
+  else { const w = x.b.bank || 0; let it = w ? trBankIt(x) : x.it; if (!it) { it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: 0 }); classify(it); }
+    key = x.uid + (w ? '#b' + w : ''); o = { kind: w ? 'B' : 'S', w, t: x.t, it, uid: x.uid, label: (w ? `🏦+${w} ` : '') + (it.label || x.b.id) }; }
+  const tg = o.it ? o.it.tg : x.tg; y.res = y.row >= D[x.t].n ? 'pend' : D[x.t].Y[tg] ? (D[x.t].Y[tg][D[x.t].X[y.row]] === 1 ? 'win' : 'lost') : (x.res === 'win' ? 'win' : 'lost');
+  return { y, key, o };
+}
+const trZBetY = x => ({ y: { x, t: x.t, row: x.z.nr - 1, k: x.z.krok, zl: x.z.zl, tm: x.z.t, res: x.res === 'pend' ? 'pend' : x.res === 'win' ? 'win' : 'lost' }, key: x.zi.uid,
+  o: { kind: 'Z', t: x.t, zi: x.zi, uid: x.zi.uid, label: `📓 ${ZZ[x.t].g} ${x.zi.nazwa}` } });   // zakład ZESZYTU → to samo
 function trGather() {
   const C = trCfg(), E = new Map(), B = [];
   TR = { E: [], B: [], C }; _trR.clear();
   const ent = (key, o) => { if (!E.has(key)) E.set(key, Object.assign({ key, L: [] }, o)); return E.get(key); };
-  const bankIt = x => { let it = BKMAP.get(x.uid); if (!it) { it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: 0, s0: 1 }); classify(it); it.bk = {}; BKW.forEach(w => { it.bk[w] = bankOf(it, w); }); } return it; };
-  bets.forEach(x => {
-    if (!(x.b.t >= C.od)) return;
-    const y = { x, t: x.t, row: x.b.row, k: x.b.step, zl: x.b.stake, tm: x.b.t };
-    if (x.rz) { const it = x.it || vitems.find(i => i.uid === x.uid); y.e = ent(x.uid, { kind: 'R', t: x.t, it, uid: x.uid, label: it ? it.label : `R${x.t.slice(1)}·${x.b.id}` }); }
-    else { const w = x.b.bank || 0; let it = w ? bankIt(x) : x.it; if (!it) { it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: 0 }); classify(it); }
-      y.e = ent(x.uid + (w ? '#b' + w : ''), { kind: w ? 'B' : 'S', w, t: x.t, it, uid: x.uid, label: (w ? `🏦+${w} ` : '') + (it.label || x.b.id) }); }
-    const tg = y.e.it ? y.e.it.tg : x.tg; y.res = y.row >= D[x.t].n ? 'pend' : D[x.t].Y[tg] ? (D[x.t].Y[tg][D[x.t].X[y.row]] === 1 ? 'win' : 'lost') : (x.res === 'win' ? 'win' : 'lost');
-    y.e.L.push(y); B.push(y);
-  });
-  zbets.forEach(x => { if (!(x.z.t >= C.od) || !x.zi) return;
-    const y = { x, t: x.t, row: x.z.nr - 1, k: x.z.krok, zl: x.z.zl, tm: x.z.t, res: x.res === 'pend' ? 'pend' : x.res === 'win' ? 'win' : 'lost' };
-    y.e = ent(x.zi.uid, { kind: 'Z', t: x.t, zi: x.zi, uid: x.zi.uid, label: `📓 ${ZZ[x.t].g} ${x.zi.nazwa}` }); y.e.L.push(y); B.push(y); });
+  bets.forEach(x => { if (!(x.b.t >= C.od)) return; const { y, key, o } = trBetY(x); y.e = ent(key, o); y.e.L.push(y); B.push(y); });
+  zbets.forEach(x => { if (!(x.z.t >= C.od) || !x.zi) return; const { y, key, o } = trZBetY(x); y.e = ent(key, o); y.e.L.push(y); B.push(y); });
   TR.B = B; TR.E = [...E.values()];
   const cnt = new Map(), ck = y => y.t + '|' + y.row + (C.mecz === 'm' ? '' : '|' + trCel(y.e)); B.forEach(y => cnt.set(ck(y), (cnt.get(ck(y)) || 0) + 1));
   TR.E.forEach(e => { e.f = C.baza / 8; e.L.sort((a, b) => a.row - b.row || a.tm - b.tm); const F = new Map(); e.L.forEach(y => trOcen(e, y, C, cnt.get(ck(y)), F)); e.last = e.L[e.L.length - 1]; });
@@ -2815,7 +2815,9 @@ function trProp(t) {   // 🧭 Skarbek proponuje (1.64.6; 1.65.2: tylko do zagra
 // których Skarbek już nie proponuje (zmiana po kodzie), znikają; po meczu zostaje historia: czy trafiłaby, zagrana / nie.
 const TRPK = 'moje_v1_trprop';
 function trPropSync() {
-  const L = jget(TRPK), byId = new Map(L.map(p => [p.id, p])), now = Date.now(), zl0 = c => Math.max(1, Math.round(trProg(c)(c.k) * TR.C.baza / 8)); let ch = false;
+  const L0 = jget(TRPK), byId = new Map(), now = Date.now(), zl0 = c => Math.max(1, Math.round(trProg(c)(c.k) * TR.C.baza / 8)), rk = { z: 3, x: 2, p: 1 };
+  L0.forEach(p => { const q = byId.get(p.id); if (!q) byId.set(p.id, p); else { if ((rk[p.st] || 0) > (rk[q.st] || 0)) Object.assign(q, { st: p.st, zt: p.zt }); if (p.tm < q.tm) q.tm = p.tm; } });   // 1.66.3: ta sama propozycja z dwóch urządzeń (łączenie list) → jedna: z > x > p
+  const L = [...byId.values()]; let ch = L.length !== L0.length;
   Object.keys(TABS).forEach(t => { if (!D[t]) return; const n = D[t].n, live = new Set();
     for (const row of trAhead(t)) { let V; try { V = trRowM(t, row); } catch (e) { continue; }
       V.forEach(v => { const id = `${t}|${row}|${v.c.key}`, p = byId.get(id);
@@ -2847,29 +2849,44 @@ function trSerAfter(p) {   // seria modelu po meczu propozycji: 'w' wygrała (p�
   return trCycAfter(c, p.row + 1).st;
 }
 const trHitP = p => { const T = D[p.t]; if (!T) return undefined; const Y = T.Y && T.Y[p.cel]; return p.row >= T.n ? null : Y ? Y[T.X[p.row]] === 1 : undefined; };   // null = mecz jeszcze nie rozegrany
+function trSid(e, row) {   // numer cyklu modelu, w którym jest mecz row (0-based) — jak w trOcen
+  if (e.kind === 'S') return e.it ? e.it.r.ev.filter(v => v[0] < row).length : -1;
+  if (e.kind === 'B') { const B = e.it && e.it.bk && e.it.bk[e.w]; return B ? B.res.filter(s => s.row < row).length : -1; }
+  if (e.kind === 'R') { const ev = trEv(e); return ev ? ev.filter(v => v[0] < row).length : -1; }
+  return e.zi && e.zi.M ? e.zi.M.gry.filter(g => g.end < row + 1).length : -1;
+}
 function trCycAfter(e, R) {   // pierwszy zamknięty cykl modelu od meczu R (0-based): {st:'w', k, row} WIN · {st:'l', row} LOST · {st:'o'} trwa · {st:'?'}
   if (e.kind === 'B') { const B = e.it && e.it.bk && e.it.bk[e.w]; if (!B) return { st: '?' }; const s = B.res.find(r => r.row >= R); return s ? { st: 'w', k: s.k, row: s.row } : B.next > trLim(e) ? { st: 'l' } : { st: 'o' }; }
   const ev = trEv(e); if (!ev) return { st: '?' }; const v = ev.find(x => x[0] >= R); if (v) return v[1] === 1 ? { st: 'w', k: v[2], row: v[0] } : { st: 'l', row: v[0] };
   const T = e.kind === 'Z' && e.zi.M && e.zi.M.teraz; return T && T.gra && T.s > e.zi.M.limit ? { st: 'l' } : { st: 'o' };   // ZESZYT: gra po limicie (LOST) jeszcze się nie skończyła
 }
+const _trDX = new Map();   // wpisy modeli tylko z zakładami sprzed startu Skarbka (podsumowanie dnia) — dla „✓ gram ten krok”
 function trDay(od, dO) {   // dzień = mecze od Nr od[t] + 1 do Nr dO[t] (obie tabele). Bez kwot (1.66.1, prośba: „kwoty z progresji codziennie nie mają sensu —
   // pokaż, jakie zakłady zagrałem, na którym kroku, ile cykli się zamknęło, ile zostaje w grze i który krok teraz do zagrania”)
   const inR = (t, row) => od[t] != null && row >= od[t] && row < dO[t], pid = (t, row, key) => `${t}|${row}|${key}`;
-  const P = jget(TRPK).filter(p => inR(p.t, p.row)), ids = new Set(P.map(p => pid(p.t, p.row, p.key)));
-  const Y = TR.B.filter(y => inR(y.t, y.row)), GM = new Map();
-  Y.forEach(y => { const g = y.e.key + '|' + y.sid; if (!GM.has(g)) GM.set(g, { e: y.e, L: [] }); GM.get(g).L.push(y); });   // zakłady jednego cyklu modelu razem
+  const P = [...new Map(jget(TRPK).filter(p => inR(p.t, p.row)).map(p => [p.id, p])).values()], ids = new Set(P.map(p => pid(p.t, p.row, p.key)));
+  // 1.66.3 (prośba: „w kalendarzu zakłady zagrane u Skarbka, ale też te postawione poza Skarbkiem, zaznaczone bezpośrednio w modelu”): wszystkie
+  // zapisane zakłady z meczów dnia (MOJE / SZUKAJ / RAZEM / bank / ZESZYT) — także zapisane przed startem Skarbka (zły zegar telefonu)
+  const TB = new Map(TR.B.map(y => [y.x, y])), EK = new Map(TR.E.map(e => [e.key, e]));
+  const EX = new Map(), mk = r => { let e = EK.get(r.key) || EX.get(r.key); if (!e) { e = Object.assign({ key: r.key, L: [] }, r.o); EX.set(r.key, e); } r.y.e = e; return r.y; };
+  const Y = [...bets.filter(x => inR(x.t, x.b.row)).map(x => TB.get(x) || mk(trBetY(x))), ...zbets.filter(x => x.zi && inR(x.t, x.z.nr - 1)).map(x => TB.get(x) || mk(trZBetY(x)))], GM = new Map();
+  EX.forEach(e => {   // model tylko z zakładami sprzed startu Skarbka: następny krok liczony tak samo (trNext) ze wszystkich jego zakładów
+    const L = e.kind === 'Z' ? zbets.filter(x => x.zi && x.zi.uid === e.uid).map(x => trZBetY(x).y) : bets.filter(x => x.uid === e.uid && (x.b.bank || 0) === (e.w || 0)).map(x => trBetY(x).y);
+    L.forEach(y => { y.e = e; }); e.L = L.sort((a, b) => a.row - b.row || a.tm - b.tm); e.last = e.L[e.L.length - 1]; e.f = TR.C.baza / 8; try { trNext(e); } catch (er) {} _trDX.set(e.key, e); });
+  Y.forEach(y => { const g = y.e.key + '|' + trSid(y.e, y.row); if (!GM.has(g)) GM.set(g, { e: y.e, L: [] }); GM.get(g).L.push(y); });   // zakłady jednego cyklu modelu razem
   const G = [...GM.values()].map(g => { g.L.sort((a, b) => a.row - b.row); const last = g.L[g.L.length - 1];
     g.sk = g.L.some(y => ids.has(pid(y.t, y.row, y.e.key))); g.c = last.res === 'pend' ? { st: 'p' } : trCycAfter(g.e, last.row); return g; })
     .sort((a, b) => a.L[0].row - b.L[0].row);
-  const S = { n: P.length, t50: P.filter(p => p.t === 't50').length, t60: P.filter(p => p.t === 't60').length, G, nb: Y.length,
+  const yIds = new Set(Y.map(y => pid(y.t, y.row, y.e.key))), zag = p => p.st === 'z' || yIds.has(pid(p.t, p.row, p.key)), nSk = Y.filter(y => ids.has(pid(y.t, y.row, y.e.key))).length;   // zakłady z propozycji Skarbka; reszta — zapisane samemu w modelu (💰) / w ZESZYCIE
+  const S = { n: P.length, t50: P.filter(p => p.t === 't50').length, t60: P.filter(p => p.t === 't60').length, G, nb: Y.length, nSk,
     cyc: { w: G.filter(g => g.c.st === 'w').length, l: G.filter(g => g.c.st === 'l').length, o: G.filter(g => g.c.st === 'o').length, p: G.filter(g => g.c.st === 'p').length, q: G.filter(g => g.c.st === '?').length },
-    zg: P.filter(p => p.st === 'z').length, nz: { n: 0, x: 0, w: 0, l: 0, czeka: 0, o: 0, b: 0, pw: 0, q: 0 }, wz: { n: Y.length, ok: Y.filter(y => y.ok).length } };
-  P.filter(p => p.st !== 'z').forEach(p => { const h = trHitP(p), R = S.nz; R.n++; if (p.st === 'x') R.x++;
+    zg: P.filter(zag).length, nz: { n: 0, x: 0, w: 0, l: 0, czeka: 0, o: 0, b: 0, pw: 0, q: 0 }, wz: { n: Y.filter(y => y.ok !== undefined).length, ok: Y.filter(y => y.ok).length } };   // 📏 tylko zakłady ocenione przez Skarbka (od jego startu)
+  P.filter(p => !zag(p)).forEach(p => { const h = trHitP(p), R = S.nz; R.n++; if (p.st === 'x') R.x++;
     if (h === null || h === undefined) R.czeka++; else if (h) R.w++; else { R.l++; const ser = trSerAfter(p); R[ser === 'w' ? 'pw' : ser === 'l' ? 'b' : ser === 'o' ? 'o' : 'q']++; } });
   return S;
 }
 function trGrBtn(e) {   // cykl w grze: następny krok modelu teraz + „✓ gram ten krok” (zapis zakładu — w ZAKŁADACH jako zagrany, czeka na wynik)
-  const x = TR.E.find(q => q.key === e.key) || e, nx = x.nx; if (!nx || nx.koniec) return '▶ w grze';
+  const x = TR.E.find(q => q.key === e.key) || _trDX.get(e.key) || e, nx = x.nx; if (!nx || nx.koniec) return '▶ w grze';
   const gdzie = nx.row == null ? 'czeka na TRIGGER (mecz nieznany)' : `Nr ${fmtN(nx.row + 1)} ${nx.d === 1 ? '<b>TERAZ</b>' : nx.d >= 2 ? `za ${nx.d} w.` : ''}${nx.ok === false ? ' · 🧭 Skarbek: nie graj' : ''}`;
   return `▶ w grze — następny <b>k${nx.k}</b> · ${gdzie}${nx.set ? ' · <b style="color:#2e75b6">✓ zapisany, czeka na wynik</b>' : nx.row != null ? ` <button class="btn sm ok" data-trgr="${esc(x.key)}">✓ gram ten krok</button>` : ''}`;
 }
@@ -2878,8 +2895,8 @@ function trDayHtml(S) {
   const wyn = y => y.res === 'pend' ? '⏳' : y.res === 'win' ? WC('✔') : '✗';
   const st = g => g.c.st === 'p' ? '⏳ czeka na wynik' : g.c.st === 'w' ? WC(`✔ cykl zamknięty — WIN k${g.c.k}${g.L.some(y => y.row === g.c.row) ? '' : ' (bez Twojego zakładu)'}`) : g.c.st === 'l' ? LC('✖ cykl zamknięty — LOST') : g.c.st === 'o' ? trGrBtn(g.e) : 'nie wiem (model usunięty z MOJE albo się wczytuje)';
   li(`✓ Zagrałeś: <b>${S.nb}</b> ${pl(S.nb, ['zakład', 'zakłady', 'zakładów'])} w <b>${S.G.length}</b> ${pl(S.G.length, ['cyklu', 'cyklach', 'cyklach'])}`,
-    S.G.length ? `cykle zamknięte: <b>${c.w + c.l}</b> (✔ WIN ${c.w} · ✖ LOST ${c.l}) · w grze: <b>${c.o}</b>${c.p ? ` · czeka na wynik: ${c.p}` : ''}${c.q ? ` · nie wiem: ${c.q}` : ''}` : '');
-  const nd = g => { const x = TR.E.find(q => q.key === g.e.key), nx = x && x.nx; return nx && !nx.koniec && nx.row != null ? nx.d || 0 : 99; };   // kolejność: w grze (najbliższy krok pierwszy) → czeka na wynik → zamknięte
+    S.G.length ? `🧭 od Skarbka: <b>${S.nSk}</b> · 💰 sam w modelu: <b>${S.nb - S.nSk}</b><br>cykle zamknięte: <b>${c.w + c.l}</b> (✔ WIN ${c.w} · ✖ LOST ${c.l}) · w grze: <b>${c.o}</b>${c.p ? ` · czeka na wynik: ${c.p}` : ''}${c.q ? ` · nie wiem: ${c.q}` : ''}` : '');
+  const nd = g => { const x = TR.E.find(q => q.key === g.e.key) || _trDX.get(g.e.key), nx = x && x.nx; return nx && !nx.koniec && nx.row != null ? nx.d || 0 : 99; };   // kolejność: w grze (najbliższy krok pierwszy) → czeka na wynik → zamknięte
   const SEK = [['▶ W GRZE — następny krok', S.G.filter(g => g.c.st === 'o').sort((a, b) => nd(a) - nd(b))], ['⏳ CZEKA NA WYNIK', S.G.filter(g => g.c.st === 'p')],
     ['✔ ✖ ZAMKNIĘTE', S.G.filter(g => g.c.st === 'w' || g.c.st === 'l').sort((a, b) => (a.c.st === 'l') - (b.c.st === 'l'))], ['❓ NIE WIEM', S.G.filter(g => g.c.st === '?')]];
   let nr = 0; SEK.forEach(([h, A]) => { if (!A.length) return; L.push(`<div class="tdh">${h} · ${A.length}</div>`);
@@ -2893,7 +2910,7 @@ const trDayKey = ts => trDk(ts - 6 * 3600e3);   // dzień meczowy: zamknięcie d
 const trSkr = (t, nr) => { const v = (jobj('zeszyt_v1_notes_' + t) || {})[nr]; return v ? String(v).slice(0, 8) : ''; };   // skrót meczu z ZESZYTU (np. DAL)
 const trRng = x => Object.keys(TABS).filter(t => x.od && x.od[t] != null && x.do[t] > x.od[t]).map(t => { const a = x.od[t] + 1, b = x.do[t], sa = trSkr(t, a), sb = trSkr(t, b); return `${TABS[t].name} Nr ${fmtN(a)}${sa ? ' ' + esc(sa) : ''} – ${fmtN(b)}${sb ? ' ' + esc(sb) : ''}`; }).join(' · ') || 'bez nowych meczów';
 function trGrajKrok(key) {   // „✓ gram ten krok”: zakład na następny krok modelu (pytanie o kwotę) → ZAKŁADY (zagrany, czeka na wynik)
-  const E = TR.E.find(x => x.key === key); if (!E || !E.nx || E.nx.row == null || E.nx.koniec) { toast('Następny krok nie ma jeszcze meczu — czeka na TRIGGER'); return; }
+  const E = TR.E.find(x => x.key === key) || _trDX.get(key); if (!E || !E.nx || E.nx.row == null || E.nx.koniec) { toast('Następny krok nie ma jeszcze meczu — czeka na TRIGGER'); return; }
   const nx = E.nx, z0 = Math.max(1, Math.round(trProg(E)(nx.k) * TR.C.baza / 8)), a = prompt(`Ile stawiasz?\n${trTxt(E.label)} · Nr ${fmtN(nx.row + 1)} · k${nx.k} (plan: ${z0} zł)`, String(z0)); if (a == null) return;
   const zl = Math.round(+String(a).replace(',', '.')); if (!(zl > 0)) { toast('Podaj kwotę w zł'); return; }
   if (E.kind === 'Z') { if (E.zi) zzSave(E.zi, nx.row + 1, nx.k, zl); } else if (E.it) saveBet(E.it, nx.row, nx.k, zl, E.kind === 'B' ? E.w : undefined); else toast('Modelu nie ma w MOJE');

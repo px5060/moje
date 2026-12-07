@@ -519,7 +519,14 @@ sakiewką (💰) w modelach, które sam dodałem”.
     Dzień = mecze od poprzedniego zamknięcia do ostatniego wpisanego kodu (obie tabele) — nie zegar telefonu. Dzień meczowy: zamknięcie
     przed 6:00 rano liczy się do poprzedniego dnia. Zapis: `moje_v1_trdz` {dzień: {t, od, do}} (jedzie w stan.json) — tylko zakres meczów;
     treść liczy się **na żywo** przy każdym otwarciu (stan cykli na teraz). „🔄 dolicz mecze wpisane po zamknięciu” (ostatni dzień — do teraz).
-  - Treść: **✓ Zagrałeś: N zakładów w M cyklach** · cykle zamknięte X (✔ WIN a · ✖ LOST b) · w grze Y · czeka na wynik · nie wiem.
+  - **Wszystkie Twoje zakłady z meczów dnia** (1.66.3, prośba: „w kalendarzu zakłady zagrane u Skarbka, ale też te postawione poza
+    Skarbkiem, zaznaczone bezpośrednio w modelu”): 💰 w modelu (SZUKAJ / S+ / LOST / RAZEM), banki, ZESZYT i ✓ zagrałem u Skarbka — także
+    zapisane przed startem Skarbka (zły zegar telefonu: zakłady z 6.12 zapisane z datą 2.12). Model tylko z takimi zakładami — następny krok
+    liczony tak samo (`trNext` na wszystkich jego zakładach, `_trDX`), też z „✓ gram ten krok”. 📏 zgodnie z zasadami — tylko zakłady
+    ocenione przez Skarbka (od jego startu).
+  - Treść: **✓ Zagrałeś: N zakładów w M cyklach** · 🧭 od Skarbka: a · 💰 sam w modelu: b · cykle zamknięte X (✔ WIN · ✖ LOST) · w grze Y ·
+    czeka na wynik · nie wiem. Propozycja „zagrana” = ✓ zagrałem albo zapisany zakład na jej mecz i model. Ta sama propozycja zapisana dwa razy
+    (łączenie list z dwóch urządzeń) liczy się raz — `trPropSync` scala duplikaty (stan: z > x > p).
     Lista cykli (zakłady jednego cyklu modelu razem — `y.sid`), ponumerowana, w grupach: **▶ W GRZE** (najbliższy następny krok pierwszy) →
     **⏳ CZEKA NA WYNIK** → **✔ ✖ ZAMKNIĘTE** → **❓ NIE WIEM** (modelu nie ma już w MOJE albo RAZEM się wczytuje). Przy cyklu: model, cel,
     Twoje kroki z wynikiem (np. „k3 ✗, k4 ✔”), 🧭 = zakład z propozycji Skarbka, stan: ✔ WIN k (też „bez Twojego zakładu”) / ✖ LOST /
