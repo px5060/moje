@@ -584,15 +584,30 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
-## 📊 Tabela: ramka przy modelu z zakładem (1.67.2)
-- Prośba użytkownika: ramki na modelach, które już miały zakład, i na tych, na które zapisałem zakład, ale go jeszcze nie zagrałem;
-  zakład zapisany w Skarbku — ramka niebieska, poza Skarbkiem — biała.
-- Ramka wokół kratki z nazwą, gdy model ma **zakład w bieżącym cyklu**: rozegrany (przegrany krok — cykl trwa) albo zapisany i czeka na wynik.
-  Po WIN / LOST cykl się kończy i ramka znika. Cykl: zwykły model — od ostatniego zamkniętego cyklu (`r.ev`); model po LOST — od LOST-u;
-  RAZEM — od ostatniego cyklu z historii RAZEM (gdy wczytana; inaczej od startu gry w MOJE); bank — od ostatniego WIN banku (zakłady tego banku).
-- Kolor wg ostatniego zakładu w cyklu: **niebieska** — zapisany w 🧭 Skarbku (ZAKŁADY → 🧭 SKARBEK: „✓ zagrałem” albo 💰 przy propozycji),
-  **biała** — zapisany poza Skarbkiem (💰 na TERAZ / LOST / BANK, ekran modelu, lista na następny wiersz, RAZEM). Motyw dzienny: ciemna.
-  Z czerwonym paskiem „po LOST” łączy się (pasek z lewej + ramka).
-- Zakład nie ma pola „skąd”, a te same zakłady czytają appki SZUKAJ — więc MOJE zapamiętuje zapisy Skarbka osobno: `moje_v1_trzap` =
-  `['t|wiersz|klucz']` (klucz = uid modelu, bank: `uid#b3` / `uid#b5`; najwyżej 500; jedzie w `stan.json`), dopisywane tylko, gdy zakład
-  naprawdę się zapisał (`trzSave`). Zakłady zapisane przed 1.67.2 — biała ramka.
+## 📊 Tabela: ramki na krokach z zakładem, przytrzymanie kratki → zakład (1.68.0; zastępuje ramkę przy nazwie z 1.67.2)
+- Prośba użytkownika: ramki na **krokach, które naprawdę dostały zakład**, plus ramka na kroku, który jest teraz do grania, gdy zapisałem
+  na nim zakład; zapisany w 🧭 Skarbku — ramka **niebieska**, poza Skarbkiem — **biała** (motyw dzienny: ciemna). Przytrzymanie kratki kroku:
+  obecny krok → „Dodać zakład?” (Dodaj zakład / Nie dodawaj), wcześniejszy krok z zakładem → „Usunąć zakład?” (Usuń zakład / Zostaw).
+  Jedno dotknięcie kratki — 📰 historia zmian (jak w 1.67.1). Przytrzymanie **nazwy** — dalej „Usunąć z MOJE?”.
+- **Ramka na kratce kroku k** = w bieżącym cyklu modelu jest zakład z krokiem k (`b.step`): ✗ — krok przegrany z zakładem, litera T / H / C —
+  zakład zapisany i czeka na wynik, ✔ / LOST w ✔ ✖ ROZSTRZYGNIĘTE — zakład z tego zamkniętego cyklu. Kratka bez zakładu — bez ramki.
+  Kilka zakładów na ten sam krok — liczy się ostatni (kolor i opis w `title`: Nr, kwota).
+- Okno cyklu (`mtOd` / `mtBz`): zwykły model — wiersze po ostatnim zamkniętym cyklu (`r.ev`), model po LOST — po LOST-cie, RAZEM — po
+  ostatnim cyklu z historii RAZEM (gdy wczytana; inaczej od startu gry w MOJE), bank — po ostatnim WIN / LOST banku, tylko zakłady tego banku
+  (`b.bank`). Rozstrzygnięte: okno zamkniętego cyklu (`data-od` / `data-end`) — z `x.ci` (zwykły model) albo z wyników banku; ZESZYT i RAZEM
+  bez okna — bez ramek.
+- Kolor: Skarbek nie ma pola „skąd” w zakładzie (te same zakłady czytają appki SZUKAJ), więc MOJE zapamiętuje zapisy Skarbka osobno:
+  `moje_v1_trzap` = `['t|wiersz|klucz']` (klucz = uid modelu, bank: `uid#b3` / `uid#b5`; najwyżej 500; jedzie w `stan.json`), dopisywane tylko,
+  gdy zakład naprawdę się zapisał (`trzSave`: „✓ zagrałem” i 💰 w 🧭 SKARBKU). Zakłady sprzed 1.67.2 i spoza Skarbka — biała ramka.
+- **Przytrzymanie kratki** (`mtLpK`, licznik `przytrz:krok`):
+  - kratka w ramce → „Usunąć zakład …?” (Nr, krok, kwota, czy czeka na wynik, Skarbek / poza) → `delBet(x, 1)` (bez drugiego pytania;
+    w dymku ↶ Przywróć);
+  - obecny krok (T / H) bez zakładu → „Dodać zakład …?” z polem **postawione zł** (domyślnie stawka kroku: zwykły / LOST `ST[k-1]`,
+    bank `bStake(k)`, RAZEM `r.stake`) → `saveBet` na wiersz gry modelu (`r.wz`) — ten sam zapis co 💰 (zakład widać w ZAKŁADACH i w SZUKAJ);
+  - przegrany krok tego cyklu bez zakładu (SZUKAJ / S+ / LOST — Nr znany z `labOf`: `K = 7`, `A = k`) → „Dodać zakład?” z Nr tego wiersza
+    („już rozegrany”) — dopisanie zakładu, który był, a nie został zapisany;
+  - C (czeka na STEP / TRIGGER, bank czeka na koniec cyklu modelu) → dymek: Nr jeszcze nieznany; krok dalszy niż obecny → „jeszcze nie gra”;
+    przegrany krok RAZEM / banku (Nr nieznany) → dymek „dodasz na ekranie modelu (💰)”; rozstrzygnięte — tylko usuwanie zakładu z ramki;
+    ZESZYT — dymek (zakłady ZESZYTU w ZAKŁADY → 📓 ZESZYT).
+- Okienko (`mtAsk`): dwa duże przyciski, dotknięcie obok = nie. Po przytrzymaniu przez 350 ms dotknięcia są blokowane (żeby puszczenie palca
+  nie otworzyło historii).
