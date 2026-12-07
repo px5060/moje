@@ -107,7 +107,7 @@ details.sec>summary{list-style:none}[data-lp]{-webkit-user-select:none;user-sele
 .clt{font-size:11px;font-weight:800;padding:1px 5px;border-radius:7px;border:1px solid currentColor;white-space:nowrap;margin-left:3px}
 .ocg{font-size:12px;font-weight:800;padding:1px 6px;border-radius:7px;background:var(--pan);border:1px solid var(--bd);white-space:nowrap;color:var(--mu)}.ocg i{font-style:normal}.ocg .g{color:var(--gr)}.ocg .o{color:var(--ye)}.ocg .x{color:var(--rd)}
 .empty{background:var(--pan);border:1px dashed var(--bd);border-radius:10px;padding:14px;color:var(--mu);text-align:center}
-details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--mu);padding:6px 0}details.szl{margin-top:12px}.btn.mini{font-size:12px;padding:3px 8px;margin:4px 4px 0 0}details.szl .dd{display:inline-block;white-space:nowrap;font-size:11px;font-weight:800;border-radius:5px;padding:2px 5px;margin-right:4px;background:#FFD700;color:#000}details.szl .dd.n{background:var(--or);color:#fff}details.szl .dd.w{background:#2e75b6;color:#fff}details.szl .dd.c{background:transparent;border:1px solid var(--bd);color:var(--mu);font-weight:700}details.szl>summary{color:var(--tx);font-weight:800}.szw{margin:4px 0;border:1px solid var(--bd);border-radius:10px;padding:7px 8px;position:relative;cursor:pointer;font-size:13px;line-height:1.35;color:var(--tx)}.szw.zx{padding-right:44px}.szgo{color:var(--bl);font-size:12px;white-space:nowrap}.ocx{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-size:15px;line-height:1;cursor:pointer}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--mu);padding:6px 0}details.szl{margin-top:12px}.btn.mini{font-size:12px;padding:3px 8px;margin:4px 4px 0 0}details.szl .dd{display:inline-block;white-space:nowrap;font-size:11px;font-weight:800;border-radius:5px;padding:2px 5px;margin-right:4px;background:#FFD700;color:#000}details.szl .dd.n{background:var(--or);color:#fff}details.szl .dd.w{background:#2e75b6;color:#fff}details.szl .dd.c{background:transparent;border:1px solid var(--bd);color:var(--mu);font-weight:700}.dd.p{background:transparent;border:1px dashed var(--mu);color:var(--tx,#ddd)}details.szl>summary{color:var(--tx);font-weight:800}.szw{margin:4px 0;border:1px solid var(--bd);border-radius:10px;padding:7px 8px;position:relative;cursor:pointer;font-size:13px;line-height:1.35;color:var(--tx)}.szw.zx{padding-right:44px}.szgo{color:var(--bl);font-size:12px;white-space:nowrap}.ocx{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-size:15px;line-height:1;cursor:pointer}
 /* zakłady */
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .sum div{background:var(--pan);border:1px solid var(--bd);border-radius:9px;padding:7px;text-align:center;font-size:11.5px;color:var(--mu)}
@@ -210,7 +210,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.66.1';
+const APP_VER = '1.66.2';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1618,7 +1618,10 @@ function zakState(L) {
   const CHB = [...MB.values()].filter(x => x.res !== 'win' && !bw(x)).map(x => ({ x, b: BKMAP.get(x.uid), w: x.b.bank }));
   const ZKB = [...MB.values()].filter(x => x.res === 'win' || bw(x)).map(x => ({ x, b: BKMAP.get(x.uid), w: x.b.bank }));
   const again = x => !x.it.rz && (x.it.g.start || 0) > x.b.row && !x.it.first;   // ▶ graj od nowa po WIN (start po tym zakładzie, jeszcze bez wyniku)
-  return { M, CH: [...M.values()].filter(x => (x.res !== 'win' && !wonAfter(x)) || again(x)).map(x => x.it), ZK: [...M.values()].filter(x => (x.res === 'win' || wonAfter(x)) && !again(x)).sort((a, b) => b.b.row - a.b.row), CHB, ZKB };
+  // 1.66.1 (prośba użytkownika): znaczki ZAKŁADÓW (🟧 liczba / 🟨 za 2–3) tylko dla serii, w których wpisałem albo zaakceptowałem kwotę — model
+  // wznowiony „▶ do gry” po WIN (bez nowego zakładu) zostaje na liście, ale bez znaczka, dopóki nie wpiszę kwoty (💰 / ✓ zagrałem u Skarbka)
+  const AG = new Set([...M.values()].filter(x => !(x.res !== 'win' && !wonAfter(x)) && again(x)).map(x => x.it));
+  return { M, AG, CH: [...M.values()].filter(x => (x.res !== 'win' && !wonAfter(x)) || again(x)).map(x => x.it), ZK: [...M.values()].filter(x => (x.res === 'win' || wonAfter(x)) && !again(x)).sort((a, b) => b.b.row - a.b.row), CHB, ZKB };
 }
 const bkD = e => { const st = bState(e.b, e.w); return st === 'now' ? 1 : st === 'soon' ? e.b.d : 0; };   // za ile wierszy gra bank (1 = następny)
 function zukBox() {   // 🙈 ukryte modele tej tabeli (zakłady liczą się do wyniku) — „↶ Pokaż” przywraca je na listy
@@ -1626,7 +1629,7 @@ function zukBox() {   // 🙈 ukryte modele tej tabeli (zakłady liczą się do 
   return `<details class="sec" ${foldAt('zakukr', 0)}><summary class="sh"><span>🙈 UKRYTE MODELE · ${L.length}</span><span class="m">zakłady liczą się do wyniku</span></summary>` +
     L.map(x => `<div class="bt"><div>${esc(x.n || x.u)}<br><span class="hint">ukryty ${ago(x.t)} · ${bets.filter(y => y.uid === x.u).length} zakł.</span></div><div class="r"><button class="ub" data-zukpok="${esc(x.u)}">↶ Pokaż</button></div></div>`).join('') + '</details>';
 }
-function zakBadges(A, ZZA) { const Z = zakState(A), zz = ZZA || []; return bdg(Z.CH.filter(it => it.d === 1).length + Z.CHB.filter(e => bkD(e) === 1).length + zz.filter(zi => zi.d === 1).length, [...Z.CH.map(it => it.d), ...Z.CHB.map(bkD), ...zz.map(zi => zi.d)]); }   // ZZA = modele ZESZYTU z serią zakładów w toku
+function zakBadges(A, ZZA) { const Z = zakState(A), zz = ZZA || [], CH = Z.CH.filter(it => !Z.AG.has(it)); return bdg(CH.filter(it => it.d === 1).length + Z.CHB.filter(e => bkD(e) === 1).length + zz.filter(zi => zi.d === 1).length, [...CH.map(it => it.d), ...Z.CHB.map(bkD), ...zz.map(zi => zi.d)]); }   // tylko serie z wpisaną / zaakceptowaną kwotą (bez propozycji Skarbka czekających na zgodę i bez wznowionych „▶ do gry”)   // ZZA = modele ZESZYTU z serią zakładów w toku
 function zakBankRow(e, extra) {   // karta zakładu banku w ZAKŁADY: wiersz banku (+3 / +5) i ostatni zakład
   const cur = bkw; bkw = e.w; let h = bankRow(e.b).replace('<span class="kk">', `<span class="bw w${e.w}">🏦 +${e.w}</span><span class="kk">`); bkw = cur;
   return ddTag(h.replace('<div class="l2">', `<div class="l2">${extra}<br>`), bkD(e));
@@ -1979,9 +1982,9 @@ function zaklady() {
   if (zsrc === 'F') return zt + `<div class="tsw sub zs">${zb('R', '🧮 RAZEM')}${zb('S', '🔎 SZUKAJ')}${zb('L', '🔻 SZUKAJ LOST')}${zzb}<button class="on" data-zsrc="F">👪 RODZINY <small>· ${famGet().filter(F => F.t === only).length}</small>${famBadge(only)}</button></div>` + famView();
   if (zsrc === 'Z') return zt + `<div class="tsw sub zs">${zb('R', '🧮 RAZEM')}${zb('S', '🔎 SZUKAJ')}${zb('L', '🔻 SZUKAJ LOST')}${zzb}<button data-zsrc="F">👪 RODZINY <small>· ${famGet().filter(F => F.t === only).length}</small>${famBadge(only)}</button></div>` + zzView();
   // modele, których ostatni zakład przegrał albo czeka — dopóki model nie trafi WIN po tym zakładzie, gram dalej kolejny krok
-  const { M, CH, ZK, CHB, ZKB } = zakState(L);
+  const { M, AG, CH, ZK, CHB, ZKB } = zakState(L);
   if (CH.length || CHB.length) {
-    const n = D[only].n, lb = it => zakLb(M.get(it.uid));
+    const n = D[only].n, lb = it => zakLb(M.get(it.uid)) + (AG.has(it) ? '<br><span class="hint">▶ nowa seria (po WIN modelu) — bez znaczka, dopóki nie wpiszesz kwoty (💰)</span>' : '');
     const ex = it => `${it.d === 1 ? '' : shortPh(it) + '<br>'}${lb(it)}`;
     const nxt = (k, zl0) => `<br><span class="nxk">➜ następny zakład: <b>k${k} · ${fmtN(zl0)} zł</b> — gdy przyjdzie TRIGGER</span>`;   // CZEKAJĄ: ile postawię przy następnym TRIGGERZE
     const exW = it => ex(it) + (it.rz ? '' : nxt(it.r.bs + 1, ST[it.r.bs]));
@@ -2509,7 +2512,7 @@ function pomoc() {
   return `<div class="box"><h4>Co tu jest</h4>MOJE zbiera modele, które grasz, ze wszystkich aplikacji: <span class="bdg R">R</span>RAZEM (modele dodane w RAZEM 50 i 60 przyciskiem „▶ Gram — dodaj do aplikacji MOJE” — stan liczy sama appka RAZEM, wczytuje się kilka sekund), <span class="bdg S">S</span>SZUKAJ, <span class="bdg Sp">S+</span>SZUKAJ+, <span class="bdg B">L</span>SZUKAJ BUST — dla T50 i T60. Liczba przy znaczku = tabela (S50, S+60…).</div>
     <div class="box"><h4>Grupy na ekranie TERAZ</h4>🟧 <b>GRAJ TERAZ</b> — zakład na następnym wierszu (kwota i krok na karcie).<br>🟨 <b>ZA 2–3 WIERSZE</b> — TRIGGER już był, zakład za chwilę.<br>🟥 <b>BUST</b> — model przegrał krok 8 (512 zł); znika po pierwszym WIN.<br>🟦 <b>W GRZE</b> — czeka na STEP albo TRIGGER.<br>✅ <b>ZAKOŃCZONE</b> — po WIN (rozwiń na dole).</div>
     <div class="box"><h4>Zakładka BUST</h4>BUST-y moich modeli od dodania do MOJE (przegrany krok 8), dopóki po nich nie było WIN — także po usunięciu modelu z MOJE. Filtr <b>krok:</b> = krok, na którym model gra teraz po BUST-cie (można wybrać kilka). Przy każdym widać, ile cykli wcześniej był poprzedni BUST. Na dole <b>Historia</b>: wszystkie BUST-y moich modeli i co było potem (WIN na kroku / znowu BUST / trwa).</div>
-    <div class="box"><h4>Znaczki na TERAZ</h4><b style="background:#c97a45;color:#fff;border-radius:8px;padding:0 5px">2</b> pomarańczowy = ile modeli gra na następnym wierszu.<br><b style="background:#FFD700;color:#000;border-radius:8px;padding:0 5px">2,3</b> żółty = za ile wierszy grają kolejne.</div>
+    <div class="box"><h4>Znaczki na TERAZ</h4><b style="background:#c97a45;color:#fff;border-radius:8px;padding:0 5px">2</b> pomarańczowy = ile modeli gra na następnym wierszu.<br><b style="background:#FFD700;color:#000;border-radius:8px;padding:0 5px">2,3</b> żółty = za ile wierszy grają kolejne.<br>Na <b>TERAZ / LOST</b> — wszystkie Twoje modele, które grają. Na <b>ZAKŁADY</b> — tylko serie, w których wpisałeś albo zaakceptowałeś kwotę (💰 w modelu, ✓ zagrałem u Skarbka, ✓ gram ten krok); propozycje Skarbka czekające na Twoją zgodę i nowa seria po WIN (bez zakładu) — bez znaczka.</div>
     <div class="box"><h4>Kody</h4>Kody są wspólne z RAZEM i SZUKAJ — wpisany tu kod jest od razu we wszystkich aplikacjach (i odwrotnie). Przy każdej tabeli widać ostatni kod i <b>kiedy</b> go wpisano. Gdy kod wpisano w innej aplikacji, MOJE pokazuje, kiedy go tu zauważyło (przy otwarciu).<br>Zakładka <b>KODY</b>: kilka kodów naraz, import pliku (z cofnięciem całego importu) i eksport z nazwami jak w RAZEM — T50: TRÓJKA <b>v13_…kod.json</b>, T60: <b>xx1_pikoff_…json</b> i <b>trojka_xx1_v13_…kod.json</b>, żeby appki na PC je wychwyciły.</div>
     <div class="box"><h4>Kopia kodów</h4>Co 10 nowych kodów (licząc od ostatniego eksportu) MOJE samo zapisuje plik kopii (T50 TRÓJKA, T60 PIKOFF) do Pobranych — przy wpisaniu kodu tutaj. Gdy telefon wyczyści pamięć, wczytaj go w KODY → Import pliku. Wyłączysz to w KODY.</div>
     <div class="box"><h4>💾 Kopia całego stanu do pliku</h4>KODY → <b>💾 Zapisz pełną kopię do pliku</b>: kody, modele w MOJE (gry w toku z krokiem), BANK, ZAKŁADY, RAZEM, ZESZYT, oceny i decyzje — jeden plik w Pobranych. Trzymaj go też poza telefonem (Dysk Google, komputer). <b>📂 Przywróć z pliku</b> wczytuje go bez GitHuba i pod każdym adresem (np. po przenosinach appek na nowe konto). Starsza kopia nie kasuje nowszych kodów z tego urządzenia. Na TERAZ przypomnienie, gdy ostatnia kopia ma ponad 7 dni.</div>
@@ -2787,7 +2790,7 @@ function trItem(t, v, num, act) {   // jeden zakład od Skarbka (1.65.2, prośba
   const c = v.c, h = v.h, d = v.row - D[t].n + 1, lim = trLim(c);
   const hist = c.kind === 'B' ? `bank +${c.w} · k${c.k} w twardym limicie k${lim}` : h.r ? `historia: ${h.w} z ${h.r} serii wygranych do k${lim} · ocena ${trP(h.lb)}` : 'brak historii modelu';
   return `<div class="trpi" ${trGo(c)}><div class="trpn">${num}</div><div class="trpb">
-    <div class="trpw">Nr ${fmtN(v.row + 1)} · ${d === 1 ? '<span class="dd n">TERAZ</span>' : `za ${d} w.`}${v.own ? ' · ▶ Twoja seria' : ''}</div>
+    <div class="trpw">Nr ${fmtN(v.row + 1)} · ${d === 1 ? `<span class="dd ${v.own ? 'n' : 'p'}">TERAZ</span>` : `za ${d} w.`}${v.own ? ' · ▶ Twoja seria' : ' · 🧭 czeka na Twoją zgodę'}</div>
     <div class="trpm"><b>${esc(c.label)}</b> <span class="tgt">${esc(v.cel)}</span> · k${c.k} · <b>${fmtN(trZl(c))} zł</b></div>
     <div class="trn">${hist}</div><div class="trn">${trDalej(c)}</div></div>
     <div class="trpa">${act}<button class="btn sm trwb" data-trw="${esc(c.key)}" data-trt="${t}" data-trr="${v.row}">ⓘ dlaczego</button></div></div>`;
@@ -2939,7 +2942,7 @@ function trZak(t) {   // ZAKŁADY → 🧭 SKARBEK: propozycje do zagrania (✓ 
   const fut = L.filter(p => p.row >= n && p.st === 'p').sort((a, b) => a.row - b.row || b.lb - a.lb);
   const past = L.filter(p => p.row < n).sort((a, b) => b.row - a.row || b.tm - a.tm), roz = past.filter(p => hit(p) !== undefined);
   const nh = roz.filter(hit).length, zg = roz.filter(p => p.st === 'z'), bil = roz.reduce((a, p) => a + (hit(p) ? 2 * p.zl : -p.zl), 0);
-  const kiedy = p => p.row === n ? '<span class="dd n">TERAZ</span>' : `za ${p.row - n + 1} w.`;
+  const kiedy = p => p.row === n ? '<span class="dd p">TERAZ</span>' : `za ${p.row - n + 1} w.`;   // propozycja czeka na zgodę — bez pomarańczowego znaczka
   const card = (p, i) => { let v = null; try { v = trRowM(t, p.row).get(p.key); } catch (e) {}
     const act = `<button class="btn sm ok" data-trzok="${esc(p.id)}">✓ zagrałem</button><button class="btn sm" data-trzx="${esc(p.id)}">✕ nie gram</button>`;
     return v && v.c ? trItem(t, v, i + 1, act) : `<div class="trpi"><div class="trpn">${i + 1}</div><div class="trpb"><div class="trpw">Nr ${fmtN(p.row + 1)} · ${kiedy(p)}</div><div class="trpm"><b>${esc(p.label)}</b> <span class="tgt">${esc(p.cel)}</span> · k${p.k} · <b>${fmtN(p.zl)} zł</b></div></div><div class="trpa">${act}</div></div>`; };

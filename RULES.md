@@ -249,6 +249,18 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Dotknięcie zakładu → pełne statystyki modelu (jak w TERAZ: słupki kroków, kwadraciki, bank, zeszyt) — widok `zakm`, bez zapisu zakładu.
   Model RAZEM usunięty z MOJE — statystyki w RAZEM (MOJE nie ma jego karty).
 
+## ZAKŁADY: znaczki tylko dla serii z wpisaną kwotą (1.66.2)
+Prośba użytkownika: „znacznik dostają zakłady, gdzie wprowadziłem kwotę albo zaakceptowałem kwotę gry na wstępnym kroku — u Skarbka albo
+sakiewką (💰) w modelach, które sam dodałem”.
+- Znaczki ZAKŁADÓW (dolny ZAKŁADY, T50 / T60, podzakładki): **pomarańczowa liczba** = ile modeli gra na następnym wierszu, **żółte cyfry**
+  = za ile wierszy (2, 3) grają kolejne — liczone **tylko z serii, w których jest Twój zakład z kwotą**: 💰 Zapisz zakład w statystykach
+  modelu, ✓ zagrałem / 💰 zapisz u Skarbka, ✓ gram ten krok w podsumowaniu dnia, zakład ZESZYTU, zakład banku. Seria zaakceptowana na
+  wejściu ma znaczki dalej na kolejnych krokach (także gdy następny krok jest już zapisany — do wyniku), aż do WIN.
+- **Bez znaczka**: propozycje Skarbka czekające na zgodę (🧭 SKARBEK — do zagrania: „TERAZ” w przerywanej ramce + „🧭 czeka na Twoją zgodę”;
+  pomarańczowe TERAZ tylko przy ▶ Twojej serii) i model w nowej serii po WIN modelu (wznowiony, bez nowego zakładu) — zostaje na liście
+  z dopiskiem „▶ nowa seria (po WIN modelu) — bez znaczka, dopóki nie wpiszesz kwoty (💰)” (`zakState` → `AG`).
+- Znaczki zakładek TERAZ / LOST to co innego: wszystkie Twoje modele w MOJE, które grają (bez względu na zakłady).
+
 ## ZAKŁADY → 📓 ZESZYT: zakłady z ZESZYTU monitorowane w MOJE (1.45.0)
 - Prośba użytkownika: zakłady postawione w ZESZYCIE 50 / 60 „giną po postawieniu” — MOJE ma je pilnować jak zakłady SZUKAJ / RAZEM:
   oznaczone jako zakłady zeszytu, rozliczane, z kolejnym krokiem (wyższa kwota) i informacją, kiedy jest do grania.
