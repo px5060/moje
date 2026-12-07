@@ -570,3 +570,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   cyklem (jak w RAPORCIE); model usunięty z MOJE — dopisek „usunięty”. Przycisk „✓ Przejrzane — wyczyść „rozstrzygnięte””.
 - **RAPORT zostaje** (silnik bez zmian: `rpScan`, poprawki kodów 1.63.0) jako zwinięta ramka **📰 HISTORIA ZMIAN** pod tabelą na TERAZ
   (`T-rap2`, domyślnie zwinięta) — szczegóły kod po kodzie, przytrzymanie karty → model w jego zakładce, 🧹 wyczyść.
+
+## 📊 Tabela: nazwa → statystyki, kratki → 📰 historia zmian modelu (1.67.1)
+- Prośba użytkownika: historia zmian zostaje, ale ma się otwierać z tabeli — „model otwiera tylko kliknięcie na nazwę modelu, a kliknięcie
+  na ostatnie oznaczenie w danym modelu (krok gry) niech przenosi do historii”.
+- **Dotknięcie nazwy** (kratka z nazwą, oceną i literą Skarbka) → statystyki (bank → ekran banku; rozstrzygnięty → statystyki z podświetlonym
+  cyklem, `rpOpen`). Litera Skarbka nadal otwiera dymek „dlaczego”.
+- **Dotknięcie kratek kroków** (litera T / H / C, ✔, LOST, a także ✗ i puste kratki tego wiersza) → okienko od dołu
+  **📰 <model> · historia zmian**: „teraz: …” (bank: krok i stan banku +3 / +5), pod spodem zmiany z RAPORTU tylko tego modelu — Nr kodu,
+  kod, co się stało; najnowsze u góry, nowe (po „✓ Przejrzane”) w żółtej ramce, najwyżej 60 Nr. Bank: wpisy tego banku + WIN / LOST modelu;
+  model bez banku: bez wpisów 🏦. Bez wpisów: „Bez zmian od Nr …”. Przyciski: **📊 Statystyki**, **📰 Cała historia** (TERAZ → rozwinięta
+  📰 HISTORIA ZMIAN, przewinięta do karty modelu, karta miga), **Zamknij** (też dotknięcie obok).
+- **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
+- Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
