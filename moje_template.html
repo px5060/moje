@@ -137,7 +137,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--mu);p
 table.mt{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;--mtc:#1d222e}[data-theme=day] table.mt,[data-theme=day] .mtleg{--mtc:#d5dbe6}
 table.mt th{font-size:10.5px;color:var(--mu);font-weight:700;padding:1px 0;text-align:center}table.mt th.m{text-align:left;width:37%;padding-left:3px}table.mt th.l,table.mt td.l{width:10%}
 table.mt tr[data-mtu],table.mt tr[data-rpu]{cursor:pointer}table.mt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mtask{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.mtq{background:var(--pan);border:1px solid var(--bd);border-radius:14px;padding:18px 16px 16px;width:100%;max-width:340px;box-shadow:0 10px 30px #0008}.mtqt{font-size:17px;line-height:1.4;text-align:center;margin-bottom:16px;word-break:break-word}.mtqt small{display:block;font-size:13px;color:var(--mu);margin-top:4px}.mtqb{display:flex;gap:10px}.mtqb button{flex:1;padding:13px 0;font-size:17px;font-weight:800}.mtqb .tak{background:#b3261e;border-color:#b3261e;color:#fff}
+.mtask{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.mtq{background:var(--pan);border:1px solid var(--bd);border-radius:14px;padding:18px 16px 16px;width:100%;max-width:340px;box-shadow:0 10px 30px #0008}.mtqt{font-size:17px;line-height:1.4;text-align:center;margin-bottom:16px;word-break:break-word}.mtqt small{display:block;font-size:13px;color:var(--mu);margin-top:4px}.mtha{align-items:flex-end;padding:0}.mthq{max-width:520px;border-radius:14px 14px 0 0;padding:14px 12px calc(12px + env(safe-area-inset-bottom));max-height:82vh;display:flex;flex-direction:column}.mthh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.mthh b{font-size:16px}.mthh span{font-size:12px;color:var(--mu)}.mthl{overflow:auto;margin:8px 0 10px;border-top:1px solid var(--bd);padding-top:6px;-webkit-overflow-scrolling:touch}.mthr{font-size:13px;line-height:1.9;padding:3px 0;border-bottom:1px solid var(--bd)}.mthb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mthb button{padding:11px 0;font-size:15px;font-weight:700}.mthb .mthz{grid-column:1 / -1}.mtqb{display:flex;gap:10px}.mtqb button{flex:1;padding:13px 0;font-size:17px;font-weight:800}.mtqb .tak{background:#b3261e;border-color:#b3261e;color:#fff}
 table.mt td.m{background:var(--card);border-radius:6px;padding:3px 5px;overflow:hidden;white-space:nowrap}table.mt td.m.pl{box-shadow:inset 4px 0 0 #c0392b}
 table.mt td.m b{font-size:11.5px;letter-spacing:-.2px;display:block;overflow:hidden;text-overflow:ellipsis}table.mt td.m>span{display:block;font-size:10px;color:var(--mu);overflow:hidden;text-overflow:ellipsis}
 table.mt td.m b.pos,table.mt td.m b.neg{display:inline;font-size:10px}
@@ -244,7 +244,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.67.0';
+const APP_VER = '1.67.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1556,7 +1556,7 @@ const mtNm = (a, bank) => bank ? 'mnb' : a === 'L' ? 'mnl' : '';   // kolor nazw
 function mtIt(it, w) {   // wiersz modelu w grze (w = bank +3 / +5)
   const st = w ? bState(it, w) : it.d === 1 ? 'now' : it.d >= 2 ? 'soon' : 'wait';
   return { it, lab: it.label || it.g.id, nm: mtNm(it.s.a, w), k: w ? it.bk[w].next : it.r.bs + 1, lim: w ? TRBL[w] || 9 : 8, st, d: st === 'soon' ? it.d : 0,
-    sub: `${w ? `<em class="bk">🏦+${w}</em>` : ''}${mtOc(it)}${mtSk(it, w)}`, act: `data-mt="${w ? 'bankm' : 'model'}" data-mtu="${esc(it.uid)}"` };
+    sub: `${w ? `<em class="bk">🏦+${w}</em>` : ''}${mtOc(it)}${mtSk(it, w)}`, act: `data-mth="hist" data-mt="${w ? 'bankm' : 'model'}" data-mtu="${esc(it.uid)}"${w ? ` data-w="${w}"` : ''}` };
 }
 function mtRoz(t, f) {   // ✔ ✖ rozstrzygnięte: wpisy WIN / LOST z RAPORTU od ostatniego „✓ Przejrzane” (f: które należą do zakładki)
   const sn = rpSeen(t);
@@ -1565,7 +1565,7 @@ function mtRoz(t, f) {   // ✔ ✖ rozstrzygnięte: wpisy WIN / LOST z RAPORTU 
     let lim = bk ? TRBL[bk[1]] || 9 : 8;
     if (x.zz) { const mid = String(x.uid).split('~').slice(2).join('~'), zi = zitems.find(z => z.uid === x.uid); lim = zi && zi.M ? zi.M.limit : (zzList(t).find(z => String(z.id) === mid) || {}).limit || 9; }
     if (x.c === 'l') lim = kk;
-    return { lab: x.lab, nm: mtNm(a, bk || x.bank), k: kk, win: x.c === 'w' ? kk : 0, lost: x.c === 'l', lim, nw: 1, act: `data-mtr="roz" data-rpu="${esc(x.uid)}"${bk || x.bank ? ' data-bk="1"' : ''}`,
+    return { lab: x.lab, nm: mtNm(a, bk || x.bank), k: kk, win: x.c === 'w' ? kk : 0, lost: x.c === 'l', lim, nw: 1, act: `data-mth="hist" data-mtr="roz" data-rpu="${esc(x.uid)}"${bk || x.bank ? ' data-bk="1"' : ''}${bk ? ` data-w="${bk[1]}"` : ''}`,
       sub: `${bk ? `🏦+${bk[1]} ` : ''}${x.c === 'w' ? `<b class="pos">WIN k${kk}</b>` : `<b class="neg">LOST k${kk}</b>`} · Nr ${fmtN(x.nr)}${!x.zz && !it ? ' · usunięty' : ''}` };
   });
 }
@@ -1581,13 +1581,13 @@ function mtRow(o, nc) {
     else if (j < p) c += '<td class="s x">✗</td>';
     else c += j > o.lim ? '<td class="s off"></td>' : '<td class="s"></td>';
   }
-  return `<tr class="${o.nw ? 'nw' : ''}" ${o.act}><td class="m${o.pl ? ' pl' : ''}"><b class="${o.nm}">${esc(o.lab)}</b><span>${o.sub}</span></td>${c}<td class="l${o.lost ? ' lo' : ''}">${o.lost ? 'LOST' : ''}</td></tr>`;
+  return `<tr class="${o.nw ? 'nw' : ''}" ${o.act}><td class="m${o.pl ? ' pl' : ''}" data-mtn="stat"><b class="${o.nm}">${esc(o.lab)}</b><span>${o.sub}</span></td>${c}<td class="l${o.lost ? ' lo' : ''}">${o.lost ? 'LOST' : ''}</td></tr>`;
 }
 const MTLEG = () => `<details class="mtleg" data-fold="mtleg"${isOpen('mtleg', 0) ? ' open' : ''}><summary>ℹ️ legenda</summary><span class="s c now">T</span> gra teraz <span class="s c soon">H<sub>2</sub></span> za chwilę (za 2 w.) <span class="s c wait">C</span> czeka · <span class="s x">✗</span> przegrany krok <span class="s w">✔</span> WIN <span class="lo">LOST</span> przegrany cykl<br>Pod nazwą: <em class="ocg"><i class="g">G</i>/<i class="o">O</i>/<i class="x">X</i></em> ocena appki (9 pkt) — zwykła progresja / BANK +3 / BANK +5: G grać · O obserwuj · X nie grać (RAZEM — jedna litera, ocena RAZEM).
   Skarbek: <em class="skb g">G</em> grać <em class="skb i">I</em> gra inny <em class="skb x">NG</em> nie grać <em class="skb g">✓</em> postawiony — dotknij litery: dlaczego.
   <span class="s c held">C</span> w obwódce (BANK) — bank przegrał swoje kroki w tym cyklu, czeka na koniec cyklu modelu.
   Nazwa: <b class="mnl">czerwona</b> — SZUKAJ LOST, <b class="mnb">niebieska</b> — BANK (🏦+3 / +5: krok banku), biała — reszta; <span class="plx">czerwony pasek</span> — model po LOST.
-  Dotknij modelu — statystyki; przytrzymaj — pytanie „Usunąć z MOJE?” (Tak / Nie). ✔ ✖ ROZSTRZYGNIĘTE — WIN i LOST od ostatniego „✓ Przejrzane” (dotknij — statystyki z tym cyklem). Szczegóły zmian kod po kodzie: 📰 HISTORIA ZMIAN (TERAZ, na dole).</details>`;
+  Dotknij <b>nazwy</b> — statystyki; dotknij <b>kratek kroków</b> (T / H / C, ✔, LOST) — 📰 historia zmian modelu; przytrzymaj — pytanie „Usunąć z MOJE?” (Tak / Nie). ✔ ✖ ROZSTRZYGNIĘTE — WIN i LOST od ostatniego „✓ Przejrzane” (dotknij — statystyki z tym cyklem). Szczegóły zmian kod po kodzie: 📰 HISTORIA ZMIAN (TERAZ, na dole).</details>`;
 function mtBox(t, kind, rows, roz, title) {   // kind: T (TERAZ) / L (LOST) / B (BANK)
   const gra = lsGet(MTGK, '0') === '1', key = t + kind;
   let R = rows.slice().sort(mtSort); const all = R.length;
@@ -1621,6 +1621,32 @@ function mtLp(tr) {   // 📊 przytrzymanie modelu w tabeli (1.67.0, prośba uż
   if (b) { BKI[uid] = b; return mtAsk(`Usunąć <b>${esc(b.label || b.g.id)}</b> z BANK?<small>zniknie też z MOJE</small>`, () => bankDel(uid, 1)); }
   toast('Tego modelu nie ma już w MOJE ani w BANK');
 }
+function mtStat(d) {   // 📊 nazwa modelu w tabeli → statystyki (bank → ekran banku; rozstrzygnięty → statystyki z podświetlonym cyklem)
+  if (d.mtu) return go(d.mt, d.mtu);
+  if (d.rpu) return rpOpen(d.rpu);
+}
+function mtHist(tr) {   // 📰 dotknięcie kratek kroków w tabeli (1.67.1, prośba użytkownika) → historia zmian tego modelu: Nr kodu → co się stało, najnowsze u góry
+  const d = Object.assign({}, tr.dataset), uid = d.mtu || d.rpu, t = only, sn = rpSeen(t), w = +d.w || 0, lab = (tr.querySelector('td.m b') || {}).textContent || '';
+  const A = rpList().filter(x => x.uid === uid && x.t === t && (w ? (x.s || '').startsWith(`🏦+${w}`) || (!/^🏦/.test(x.s || '') && (x.c === 'w' || x.c === 'l')) : !/^🏦/.test(x.s || '')));
+  const NR = [...new Set(A.map(x => x.nr))].sort((a, b) => b - a);
+  let od = null; try { od = (JSON.parse(lsGet(RPOD, '{}')) || {})[t]; } catch (e) {}
+  const L = NR.slice(0, 60).map(r => `<div class="mthr"><span class="rpn">Nr ${fmtN(r)}${r <= D[t].n ? ` <i>${code(t, r - 1)}</i>` : ''}</span> ${A.filter(x => x.nr === r).sort((a, b) => (a.id < b.id ? -1 : 1)).map(x => `<span class="rpz ${RPC[x.c] || ''}${x.ts > sn ? ' nw' : ''}" title="${esc(x.txt)}">${rpEtyk(x, t)}</span>`).join(' ')}</div>`).join('');
+  const B = w && BKMAP.get(uid), st = B && bState(B, w);
+  const teraz = B ? `🏦 BANK +${w}: ${st === 'now' ? '🟧 GRAJ TERAZ' : st === 'soon' ? `🟨 ZA CHWILĘ · za ${B.d} w.` : st === 'held' ? '⏸ czeka na koniec cyklu modelu' : '🟦 czeka'} · k${B.bk[w].next} · ${fmtN(bStake(B.bk[w].next))} zł` : rpTeraz(uid);
+  const o = document.createElement('div'); o.className = 'mtask mtha';
+  o.innerHTML = `<div class="mtq mthq"><div class="mthh"><b>📰 ${esc(lab)}</b><span>historia zmian · najnowsze u góry</span></div>
+    <div class="rpt">teraz: <b>${teraz}</b></div>
+    <div class="mthl">${L || `<div class="none">Bez zmian${od ? ` od Nr ${fmtN(od.n + 1)}` : ''} — model nie zmienił etapu, nie przegrał kroku ani nie skończył cyklu.</div>`}${NR.length > 60 ? `<div class="none">+ ${NR.length - 60} starszych Nr — 📰 cała historia</div>` : ''}</div>
+    <div class="mthb"><button class="btn" data-mthx="stat">📊 Statystyki</button><button class="btn" data-mthx="all">📰 Cała historia</button><button class="btn mthz" data-mthx="x">Zamknij</button></div></div>`;
+  o.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-mthx]'); if (!b && e.target !== o) return; o.remove(); if (!b) return;
+    if (b.dataset.mthx === 'stat') mtStat(d); else if (b.dataset.mthx === 'all') mtHistAll(uid); });
+  document.body.appendChild(o);
+}
+function mtHistAll(uid) {   // 📰 cała historia zmian (TERAZ, pod tabelą): rozwiń, przewiń do karty modelu i mignij
+  FOLD['T-rap2'] = 1; lsSet(FOLDK, JSON.stringify(FOLD)); go('teraz');
+  setTimeout(() => { const el = document.querySelector(`#main .rpe[data-rpu="${CSS.escape(uid)}"]`) || document.querySelector('#main details.srap'); if (!el) return;
+    el.scrollIntoView({ block: 'center' }); if (el.classList.contains('rpe')) el.classList.add('rpfl'); }, 60);
+}
 function mtTeraz(t) {   // TERAZ: moje modele (T / H / C) + LOST i BANK, które grają teraz albo za 2–3 wiersze
   const R = [];
   vitems.forEach(it => { if (it.t !== t) return;
@@ -1652,6 +1678,12 @@ function rpTam(id) {
   go(v);
   RPFL = { uid: x.uid, until: Date.now() + 3500 };
   setTimeout(() => { const el = rpFlash(); if (!el) return toast(`${esc(x.lab)} — w zakładce ${gdzie} (zwinięty na liście)`); el.scrollIntoView({ block: 'center' }); }, 60);
+}
+function rpOpen(u) {   // wpis RAPORTU / „rozstrzygnięty” w tabeli → statystyki modelu z podświetlonym cyklem
+  const A = rpList().filter(y => y.uid === u && y.t === only), sn = rpSeen(only), Z = A.filter(y => y.ts > sn).length ? A.filter(y => y.ts > sn) : A, x = [...Z].reverse().find(y => y.ci != null) || Z[Z.length - 1]; if (!x) return;   // statystyki: podświetl ostatni WIN / LOST z nowych
+    if (x.uid.startsWith('Z~')) { const [, t, mid] = x.uid.split('~'); if (zitems.some(z => z.uid === x.uid)) { RPF = x; rpGo = 1; return go('zzm', x.uid); } location.href = `/zeszyt/${t === 't60' ? 't60.html' : ''}?m=${encodeURIComponent(mid)}`; return; }   // model ZESZYTU: ekran MOJE (gdy ma zakłady) albo ZESZYT z tym modelem
+    const inM = items.some(y => y.uid === x.uid), inB = bitems.some(y => y.uid === x.uid); if (!inM && !inB) return toast('Tego modelu nie ma już w MOJE ani w BANK');
+    RPF = x; rpGo = 1; mWid = 's'; return go(inM && !(x.bank && inB) ? 'model' : 'bankm', x.uid);
 }
 let RPFL = null;   // kafelek do mignięcia po przytrzymaniu wpisu — miga dalej także po odświeżeniu ekranu (np. gdy doczyta się RAZEM / ZESZYT)
 function rpFlash() {
@@ -3242,7 +3274,6 @@ document.addEventListener('click', e => {
   if ((b = q('[data-bsub]'))) { bsub = b.dataset.bsub; lsSet('moje_v1_bsub', bsub); return render(); }
   if ((b = q('[data-mtgra]'))) { lsSet(MTGK, b.dataset.mtgra); return render(); }   // 📊 tabela: tylko grające / wszystkie
   if ((b = q('[data-mtk1]'))) { const k = b.dataset.mtk1; MTK1.has(k) ? MTK1.delete(k) : MTK1.add(k); return render(); }
-  if ((b = q('[data-mtu]'))) return go(b.dataset.mt, b.dataset.mtu);   // 📊 tabela: model → statystyki (BANK → ekran banku)
   if ((b = q('[data-u2]'))) return go('model', b.dataset.u2);
   if ((b = q('[data-move]'))) return moveTo(b.dataset.mu, b.dataset.move);
   if ((b = q('[data-bkdel]'))) { e.stopPropagation(); return bankDel(b.dataset.bkdel); }
@@ -3256,10 +3287,9 @@ document.addEventListener('click', e => {
   if ((b = q('[data-rpx]'))) { e.stopPropagation(); lsSet(RPK, JSON.stringify(rpList().filter(x => !(x.uid === b.dataset.rpx && x.t === only)))); return render(); }
   if ((b = q('[data-rpseen]'))) { let o = {}; try { o = JSON.parse(lsGet(RPSEEN, '{}')) || {}; } catch (er) {} o[b.dataset.rpseen] = Date.now(); lsSet(RPSEEN, JSON.stringify(o)); return render(); }
   if ((b = q('[data-rpclr]'))) { if (confirm(`Wyczyścić cały raport ${TABS[b.dataset.rpclr].name}?`)) { lsSet(RPK, JSON.stringify(rpList().filter(x => x.t !== b.dataset.rpclr))); render(); } return; }
-  if ((b = q('[data-rpu]'))) { const A = rpList().filter(y => y.uid === b.dataset.rpu && y.t === only), sn = rpSeen(only), Z = A.filter(y => y.ts > sn).length ? A.filter(y => y.ts > sn) : A, x = [...Z].reverse().find(y => y.ci != null) || Z[Z.length - 1]; if (!x) return;   // statystyki: podświetl ostatni WIN / LOST z nowych
-    if (x.uid.startsWith('Z~')) { const [, t, mid] = x.uid.split('~'); if (zitems.some(z => z.uid === x.uid)) { RPF = x; rpGo = 1; return go('zzm', x.uid); } location.href = `/zeszyt/${t === 't60' ? 't60.html' : ''}?m=${encodeURIComponent(mid)}`; return; }   // model ZESZYTU: ekran MOJE (gdy ma zakłady) albo ZESZYT z tym modelem
-    const inM = items.some(y => y.uid === x.uid), inB = bitems.some(y => y.uid === x.uid); if (!inM && !inB) return toast('Tego modelu nie ma już w MOJE ani w BANK');
-    RPF = x; rpGo = 1; mWid = 's'; return go(inM && !(x.bank && inB) ? 'model' : 'bankm', x.uid); }
+  if ((b = q('td.m[data-mtn]'))) return mtStat(Object.assign({}, b.closest('tr').dataset));   // 📊 tabela: nazwa modelu → statystyki (1.67.1)
+  if ((b = q('table.mt tr[data-mth]'))) return mtHist(b);   // 📊 tabela: kratki kroków → 📰 historia zmian modelu (1.67.1)
+  if ((b = q('[data-rpu]'))) return rpOpen(b.dataset.rpu);
   if ((b = q('[data-untr]'))) { e.stopPropagation(); const it = items.find(x => x.uid === b.dataset.untr) || vitems.find(x => x.uid === b.dataset.untr); if (it) untrack(it, 1); return; }
   if ((b = q('[data-restart]'))) { e.stopPropagation(); return restartMy(b.dataset.restart); }
   if ((b = q('.rw[data-zz],[data-zzm]')) && !q('a,button')) return go('zzm', b.dataset.zz || b.dataset.zzm);   // 1.48.0: model ZESZYTU → statystyki i historia zakładów
