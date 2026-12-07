@@ -5,4 +5,4 @@ Każdy przegląd (OPTYMALIZATOR.md): data, wersja, co zmieniono i dlaczego, licz
 
 ## 2026-12-07 · 1.66.0 — start
 - Licznik użycia (`moje_v1_uz`) i 💬 Uwagi do appki (też głosem) dodane do MOJE. Danych jeszcze brak.
-- Pierwszy przegląd z liczbami: po ok. tygodniu zbierania.
+- Przegląd na prośbę: użytkownik pisze w Claude Code „przegląd appki” (bez zadania cyklicznego — jego wybór). Z liczbami: po ok. tygodniu zbierania.
