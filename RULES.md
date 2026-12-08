@@ -586,6 +586,28 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 📰 Historia zmian: „Wyczyść” chowa na stałe, poprawka kodu tylko dla modeli, które zmieniła (1.72.1)
+- Zgłoszenie użytkownika: wyczyszczona 📰 HISTORIA ZMIAN przy kolejnym otwarciu wracała („Raport przeliczony od Nr 15 419”).
+  Przyczyna: odcisk kodów ZESZYTU (`fp.z`) zostawał stary, gdy RAPORT liczył się przed wczytaniem silnika ZESZYTU, a kodów przybyło — z
+  nowym `fp.n` był przesunięty o dopisane kody. Następne liczenie brało to za poprawkę kodu ~300 Nr wcześniej, kasowało wpisy od tego Nr
+  i dopisywało je od nowa (z nowym czasem: NOWE, znowu widoczne, znowu w „rozstrzygniętych”). Od 1.72.1 odcisk ZESZYTU ma własne `fp.zn`;
+  stary odcisk bez `zn` jest pomijany (do najbliższego zapisu).
+- **🧹 Wyczyść** i **✕** nie kasują wpisów, tylko chowają je w HISTORII ZMIAN (`moje_v1_raport_ukr`: `t50` / `t60` = `{n, ts}` całej
+  tabeli, `u:<uid>` = jedna karta). Schowane = wpisy sprzed wyczyszczenia (wg czasu wpisu); pokazują się tylko nowe zmiany. Historia modelu
+  zostaje w tabeli 📊 (dotknięcie kratek), a „📰 Cała historia” z okienka tabeli przywołuje kartę modelu (`p:<uid>`). Tabela i jej
+  „rozstrzygnięte” — bez zmian (swój „✓ Przejrzane”).
+- **Poprawka kodu** (kod zmieniony w środku ciągu — MOJE / RAZEM / ZESZYT — albo cofnięty i wpisany na nowo): wpisy od poprawionego Nr
+  trafiają do kosza (`moje_v1_raport_kosz`), model liczy się od nowa i nowe wpisy są porównywane ze starymi:
+  - **te same** → wracają stare wpisy (ten sam czas i id): bez NOWE, bez rozbłysku, wyczyszczone zostają schowane — model, któremu poprawka
+    nic nie zmieniła, nie pojawia się;
+  - **inne** → model „dotknięty poprawką”: zostaje jego aktualna historia, nieaktualne wpisy znikają, na karcie żółty znacznik
+    „✎ poprawka kodu · nieaktualne: …” (na Nr poprawki), karta wraca w HISTORII ZMIAN (cała, także po wyczyszczeniu), w tabeli 📊 wiersz
+    rozbłyska i kratki odwracają się na nowy stan;
+  - modele liczone skrótem (RAZEM, ZESZYT, > 40 kodów) — porównanie WIN / LOST i stanu na koniec (krok, za ile gra, banki).
+  - Na górze HISTORII: „✎ Poprawiony kod (od Nr X) zmienił N modeli …” (3 dni, tylko gdy coś zmienił; poprawka liczona na raty — RAZEM /
+    ZESZYT wczytują się później — sumowana).
+- Kosz czeka na model, który jeszcze się nie policzył (RAZEM / ZESZYT), najwyżej 2 dni.
+
 ## 📊 Tabela zwinięta jak pozostałe grupy, znaczek ✨ zmian (1.72.0)
 - Prośba użytkownika: zakładka z tabelą ma być zamknięta i otwierać się na dotyk jak pozostałe.
 - Tabela 📊 (TERAZ, LOST, BANK) domyślnie **zwinięta**; dotknięcie nagłówka rozwija / zwija, stan zapamiętany (`moje_v1_fold`, klucz
