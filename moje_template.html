@@ -244,7 +244,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.71.0';
+const APP_VER = '1.71.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1425,8 +1425,10 @@ function rpScan() {
   L = L.filter(x => { const k = Math.min(kU[x.uid] || Infinity, kTab(x.t, x.zz)); if (x.nr < k) return true; przel[x.t] = Math.min(przel[x.t] || Infinity, k); return false; });
   for (const u in kU) if (S[u] && S[u].n >= kU[u]) { S[u] = { n: kU[u] - 1, stary: 1 }; const t = rpUT(u); przel[t] = Math.min(przel[t] || Infinity, kU[u]); }
   const seen = new Set(), all = [...items.filter(it => !it.gone || it.inBust), ...bitems.filter(b => !items.some(x => x.uid === b.uid))];
+  const rzOk = {}; for (const t in RZ) rzOk[t] = rzReady(t);   // 1.71.1: RAZEM liczy nowy kod chwilę później (ukryta ramka) — do tego czasu stan RAZEM jest stary
   for (const it0 of all) {
     if (seen.has(it0.uid)) continue; seen.add(it0.uid);
+    if (it0.rz && !rzOk[it0.t]) continue;   // nie zapamiętuj starego stanu z nowym Nr (zmiana, np. GRAJ / WIN TRÓJKI, by przepadła) — policz, gdy RAZEM gotowy
     const it = it0.bk ? it0 : Object.assign(Object.create(it0), { bk: BKMAP.get(it0.uid) && BKMAP.get(it0.uid).bk });   // model z MOJE, który jest też w BANK — z bankami
     const n = D[it.t].n, cur = it.rz ? { n, bs: it.r.bs, d: it.d || 0 } : rpStan(it, n);
     let o = S[it.uid]; if (o && o.stary) o = o.n < 1 ? null : it.rz ? { n: o.n, bs: it.r.bs, d: 0 } : rpStan(it, o.n);   // 1.63.0: po poprawce kodu — stan na Nr przed poprawką
