@@ -586,6 +586,18 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🔄 Tabela: rozbłysk ze starym stanem, potem kratki odwracają się jak klocki (1.71.0)
+- Prośba użytkownika: animacja ma najpierw rozbłysnąć, a dopiero potem zmiana następuje w modelu — przejście jak klocek: stary stan się
+  odwraca, a pokazuje się nowy.
+- Przebieg (2,8 s, jedna animacja): wiersz miga 2 razy ze **starym** stanem kratek → kratki, które się zmieniły, obracają się (oś pozioma)
+  — stara strona znika, nowa wychodzi (kolejne kratki wiersza z opóźnieniem 0,11 s) → wiersz jeszcze raz się rozjaśnia na nowym stanie.
+  Kratki bez zmiany tylko migają. Zmienia się też kratka LOST (pusta → LOST).
+- Stary stan = kratki tej tabeli z **ostatniego pokazania** (otwarta i widoczna na ekranie): `moje_v1_mtsn = { 't50T': { uid albo uid#3 / uid#5:
+  [[klasa, treść] — 0 = LOST, 1… = k1…] } }`, zapisywane przy każdym narysowaniu widocznej tabeli; tylko w tym urządzeniu (`GH_SKIP`).
+  Brak zapisu (pierwsze pokazanie, nowy model) — sam rozbłysk, bez klocków.
+- Zanim tabela się pokaże (zwinięta, niżej na ekranie), zmienione kratki stoją na starym stanie; animacja rusza po pokazaniu. Ponowne
+  rysowanie w trakcie nie przerywa obrotu (stary stan trzymany w pamięci na czas animacji, `--fld`). Po animacji — zwykłe kratki.
+
 ## ✨ Tabela: rozbłysk wiersza przy zmianie w historii modelu (1.70.0)
 - Prośba użytkownika: jeżeli wpisane kody zmieniają w tabeli jakiś model (kolejny krok, ZA CHWILĘ, GRAJ TERAZ itd. — to, co widać w 📰 historii
   modelu), to przy otwarciu tabeli ten model ma rozbłysnąć.
