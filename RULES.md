@@ -586,6 +586,20 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🚪 Tabela TERAZ: wejście modelu z LOST / BANK — kafelki obracają się po kolei (1.74.0)
+- Prośba użytkownika: modele z LOST i BANK trafiają do tabeli TERAZ tylko na 🟨 ZA CHWILĘ i 🟧 GRAJ TERAZ (bez zmian: gdy grają teraz
+  albo za 2–3 wiersze — BANK osobno okno +3 i +5; z C wychodzą z tabeli i widać je w tabelach swoich zakładek LOST / BANK). Przy wejściu mają mieć **inne podświetlenie niż zmiana modelu**: każdy kafelek obraca się po kolei do ostatniej kolumny.
+- **Wejście** = gość (`gs`: wiersz z LOST albo BANK na tabeli TERAZ) pojawił się w wierszach od ostatniego pokazania tabeli (to samo
+  „od kiedy” co ✨ rozbłysk, `mtFl` → `since`). Czas wejścia: `moje_v1_mtgs` = `{ "t60T": { uid[#okno]: ts } }` (tylko na tym urządzeniu,
+  jak `mtfl` / `mtsn` — `GH_SKIP`). Gość, który na chwilę zniknął z wierszy (RAZEM przelicza się w tle po nowym kodzie), pamięta czas
+  wejścia z Nr (`"t60T~"`): wraca przy tym samym Nr = to samo wejście, bez powtórki. Wyjście (C) i ponowne wejście po nowych kodach =
+  nowe wejście.
+- Wygląd (klasa `ap` na wierszu): kafelki k1 → … → LOST obracają się wokół pionowej osi (`mtap`, 0,6 s) jeden po drugim co 0,12 s
+  (`--ai`), nazwa modelu świeci 3 razy na niebiesko (`mtapm`). **Bez żółtej ramki** rozbłysku — wejście zastępuje rozbłysk w tym wierszu;
+  żółta ramka / odwracanie kratek (1.70.0 / 1.71.0) zostają dla modeli, którym kody zmieniły historię.
+- ✨N przy zwiniętej tabeli liczy także wejścia; animacja idzie przy pierwszym otwarciu tabeli (jak rozbłysk) i potem już się nie
+  powtarza. Legenda tabeli: „Wejście”.
+
 ## ▶ do gry także dla modeli RAZEM — w ✅ ZAKOŃCZONE na TERAZ i w LOST (1.73.0)
 - Prośba użytkownika: model po WIN ląduje w ✅ ZAKOŃCZONE; przycisk powrotu do puli ma być też dla RAZEM i dla LOST.
 - Droga modelu (bez zmian): po pierwszym wyniku od dodania (WIN albo LOST k8) model jest w ✅ ZAKOŃCZONE (TERAZ, na dole) i nie ma go
