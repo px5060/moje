@@ -586,7 +586,18 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 📊 Tabela zwinięta jak pozostałe grupy, znaczek ✨ zmian (1.72.0)
+- Prośba użytkownika: zakładka z tabelą ma być zamknięta i otwierać się na dotyk jak pozostałe.
+- Tabela 📊 (TERAZ, LOST, BANK) domyślnie **zwinięta**; dotknięcie nagłówka rozwija / zwija, stan zapamiętany (`moje_v1_fold`, klucz
+  `mt2-T` / `mt2-L` / `mt2-B` — nowy, więc po aktualizacji każda tabela startuje zwinięta).
+- Na zwiniętej tabeli **✨N** (żółty, miga) = tyle modeli zmieniło się od ostatniego pokazania tabeli. Po rozwinięciu i pokazaniu tabeli na
+  ekranie: rozbłysk i klocki, znaczek znika.
+
 ## 🔄 Tabela: rozbłysk ze starym stanem, potem kratki odwracają się jak klocki (1.71.0)
+- **1.71.1 (zgłoszenie użytkownika: TRÓJKA T60 weszła na GRAJ TERAZ bez błysku):** modele RAZEM liczy ukryta ramka RAZEM chwilę po nowym
+  kodzie. RAPORT (`rpScan`) zapisywał wtedy stary stan RAZEM z nowym Nr, więc prawdziwa zmiana (GRAJ, WIN, LOST TRÓJKI) nie trafiała do
+  📰 historii ani do rozbłysku. Teraz model RAZEM jest liczony dopiero, gdy RAZEM jest gotowy na ten Nr (`rzReady`). Test: T60 kod 301 →
+  „R60·TRÓJKA ✔ WIN k7” w historii i rozbłysk (wcześniej brak wpisu).
 - Prośba użytkownika: animacja ma najpierw rozbłysnąć, a dopiero potem zmiana następuje w modelu — przejście jak klocek: stary stan się
   odwraca, a pokazuje się nowy.
 - Przebieg (2,8 s, jedna animacja): wiersz miga 2 razy ze **starym** stanem kratek → kratki, które się zmieniły, obracają się (oś pozioma)
