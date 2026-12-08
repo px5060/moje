@@ -586,6 +586,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 📊 Tabela zwinięta jak pozostałe grupy, znaczek ✨ zmian (1.72.0)
+- Prośba użytkownika: zakładka z tabelą ma być zamknięta i otwierać się na dotyk jak pozostałe.
+- Tabela 📊 (TERAZ, LOST, BANK) domyślnie **zwinięta**; dotknięcie nagłówka rozwija / zwija, stan zapamiętany (`moje_v1_fold`, klucz
+  `mt2-T` / `mt2-L` / `mt2-B` — nowy, więc po aktualizacji każda tabela startuje zwinięta).
+- Na zwiniętej tabeli **✨N** (żółty, miga) = tyle modeli zmieniło się od ostatniego pokazania tabeli. Po rozwinięciu i pokazaniu tabeli na
+  ekranie: rozbłysk i klocki, znaczek znika.
+
 ## 🔄 Tabela: rozbłysk ze starym stanem, potem kratki odwracają się jak klocki (1.71.0)
 - **1.71.1 (zgłoszenie użytkownika: TRÓJKA T60 weszła na GRAJ TERAZ bez błysku):** modele RAZEM liczy ukryta ramka RAZEM chwilę po nowym
   kodzie. RAPORT (`rpScan`) zapisywał wtedy stary stan RAZEM z nowym Nr, więc prawdziwa zmiana (GRAJ, WIN, LOST TRÓJKI) nie trafiała do
