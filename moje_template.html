@@ -131,7 +131,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--mu);p
 .rw-w{border-left-color:#2e9d5f!important}.rw-w b{color:#7fdc9f}.rw-l{border-left-color:#c0392b!important}.rw-l b{color:#ff8a80}.rw-k{border-left-color:#a8423a!important}.rw-n{border-left-color:var(--or)!important}.rw-s{border-left-color:#c9a800!important}
 .rpe{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.rpfl{animation:rpfl .8s ease-in-out 4;box-shadow:0 0 0 3px #FFD700!important}@keyframes rpfl{50%{box-shadow:0 0 0 6px #FFD700}}
 .rpd{font-size:12.5px;line-height:1.9;margin-top:2px}.rpn{color:var(--mu);font-size:11.5px;white-space:nowrap}.rpn i{font-style:normal;font-weight:700;color:var(--tx)}
-.rpz{display:inline-block;border-radius:5px;padding:0 5px;background:#2a3140;white-space:nowrap;border-left:3px solid #4a6a8a}.rpz.nw{outline:1px solid #FFD700}.wnc,.lsc{display:inline-block;border-radius:5px;padding:0 5px;font-weight:800;color:#fff!important;white-space:nowrap;line-height:1.45}.wnc{background:#1f7a45}.lsc{background:#a3261e}.wnc *,.lsc *{color:#fff!important}.respop .wnc,.respop .lsc{box-shadow:0 0 0 1.5px #fff}.rpz.rw-w{background:#1f7a45;color:#fff;font-weight:800;border-left-color:#7fdc9f!important}.rpz.rw-w.nw{outline:2px solid #7fdc9f}.rpz.rw-l{background:#a3261e;color:#fff;font-weight:800;border-left-color:#ff8a80!important}.rpz.rw-l.nw{outline:2px solid #ff8a80}.rpnr{color:var(--tx);font-size:1.08em;font-weight:800;white-space:nowrap}
+.rpz{display:inline-block;border-radius:5px;padding:0 5px;background:#2a3140;white-space:nowrap;border-left:3px solid #4a6a8a}.rpz.nw{outline:1px solid #FFD700}.wnc,.lsc{display:inline-block;border-radius:5px;padding:0 5px;font-weight:800;color:#fff!important;white-space:nowrap;line-height:1.45}.wnc{background:#1f7a45}.lsc{background:#a3261e}.wnc *,.lsc *{color:#fff!important}.respop .wnc,.respop .lsc{box-shadow:0 0 0 1.5px #fff}.rpz.rw-w{background:#1f7a45;color:#fff;font-weight:800;border-left-color:#7fdc9f!important}.rpz.rw-w.nw{outline:2px solid #7fdc9f}.rpz.rw-l{background:#a3261e;color:#fff;font-weight:800;border-left-color:#ff8a80!important}.rpz.rw-l.nw{outline:2px solid #ff8a80}.rpnr{color:var(--tx);font-size:1.08em;font-weight:800;white-space:nowrap}.rpz.rw-p{background:#4a3a12;color:#ffd27a;white-space:normal;border-left-color:#e0a030!important}
 .rpt{font-size:12.5px;margin-top:3px}.rpnew{background:#FFD700;color:#000;border-radius:5px;padding:0 5px;font-size:11px;font-weight:800}
 .sec.smt{border-color:#4a6a8a}.mtbar{display:flex;justify-content:flex-end;margin:-2px 0 4px}.mtbar .btn.on{border-color:var(--or);color:var(--or2)}
 table.mt{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;--mtc:#1d222e}[data-theme=day] table.mt,[data-theme=day] .mtleg{--mtc:#d5dbe6}
@@ -244,7 +244,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.72.0';
+const APP_VER = '1.73.0';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1360,6 +1360,13 @@ const ddTag = (html, d) => !(d >= 1) || html.includes('class="dd') ? html : html
 const RPK = 'moje_v1_raport', RPS = 'moje_v1_raport_snap';
 let RPF = null, rpGo = 0;   // RPF = wpis, z którego otwarto model (pasek i podświetlony kwadracik)
 const rpList = () => jget(RPK);
+const rpUT = u => u.startsWith('Z~') ? u.split('~')[1] : u.split('~')[0];   // uid modelu → tabela (t50 / t60)
+// 1.72.1 (zgłoszenie użytkownika: „wyczyszczona historia przy kolejnym otwarciu wraca”): „🧹 Wyczyść” i ✕ nie kasują wpisów, tylko chowają je
+// w 📰 HISTORII ZMIAN — wpisy sprzed wyczyszczenia (H[t] = {n, ts}; ✕ jednego modelu: H['u:' + uid]). Pokazują się tylko nowe zmiany (nowy kod
+// albo poprawka kodu, która model naprawdę zmieniła — wtedy cała karta wraca: H['p:' + uid]). Historia modelu zostaje w tabeli 📊 (dotknięcie
+// kratek), a „📰 Cała historia” z tabeli też przywołuje kartę.
+const RPUK = 'moje_v1_raport_ukr', rpUk = () => { try { const o = JSON.parse(lsGet(RPUK, '{}')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+const rpWid = (x, H) => { if (H['p:' + x.uid]) return true; const a = H[x.t], b = H['u:' + x.uid]; return !((a && x.ts <= a.ts) || (b && x.ts <= b.ts)); };   // schowane: wpisy sprzed wyczyszczenia
 function rpG(it) { try { window.__relG = null; it.c && it.c.stats && it.c.stats(); const G = window.__relG; return G && G.length && G[0].K != null ? Array.from(G).sort((a, b) => a.er - b.er) : null; } catch (e) { return null; } }
 function rpEv(it) { if (!it.rz) return it.r.ev || []; const G = rpG(it); return G ? G.map(g => [g.er, g.K >= 9 ? 2 : 1, Math.min(8, g.K)]) : null; }
 // stan modelu po k kodach (do liczenia kod po kodzie, gdy przybyło kilka kodów naraz) — SZUKAJ / S+ / LOST / BANK; RAZEM liczy tylko RAZEM (stan na koniec)
@@ -1388,12 +1395,15 @@ function rpDiff(it, a, c, ev, e0, add) {
 // kodów ta sama) RAPORT zostawiał wpisy policzone na starym kodzie. Teraz: (1) odcisk ostatnich 300 kodów każdej tabeli (od[t].fp: kody MOJE i
 // kody ZESZYTU z poprawkami bazy) — inny kod w tym samym Nr = poprawka od tego Nr; (2) „✔ WIN”, którego kod w tym Nr nie trafia celu modelu,
 // jest nieaktualny (też wpisy sprzed tej wersji). W obu przypadkach: wpisy od tego Nr znikają, stan modelu cofnięty na Nr − 1 i liczony od nowa.
-const rpFp = t => ({ n: D[t].n, m: D[t].s.slice(-900), z: zzE[t] ? zzCodes(t).c.join('').slice(-900) : '' });
+// 1.72.1: odcisk kodów ZESZYTU ma własne n (zn). Gdy RAPORT liczył się przed wczytaniem silnika ZESZYTU, a kodów przybyło, zostawał stary odcisk
+// ZESZYTU z nowym n — przesunięty o tyle kodów, ile dopisano. Następne liczenie brało to za poprawkę kodu ~300 Nr wcześniej (np. „przeliczony
+// od Nr 15 419”) i dopisywało od nowa wszystkie zmiany od tego Nr — także te z wyczyszczonego raportu. Stary odcisk bez zn — pomijany.
+const rpFp = t => { const n = D[t].n; return zzE[t] ? { n, m: D[t].s.slice(-900), z: zzCodes(t).c.join('').slice(-900), zn: n } : { n, m: D[t].s.slice(-900), z: '' }; };
 function rpPopr(t, od) {   // → {m: pierwszy poprawiony Nr w kodach MOJE (wszystkie modele), z: … w kodach ZESZYTU (modele ZESZYTU)}; 0 = bez poprawek
   const f = od[t] && od[t].fp; if (!f || !f.n) return { m: 0, z: 0 };
-  const cmp = (cur, tail) => { if (!tail) return 0; const k0 = f.n - tail.length / 3, m = Math.min(f.n, cur.length / 3);
+  const cmp = (cur, tail, n) => { if (!tail || !(n >= 1)) return 0; const k0 = n - tail.length / 3, m = Math.min(n, cur.length / 3);
     for (let i = Math.max(0, k0); i < m; i++) if (cur.substr(3 * i, 3) !== tail.substr(3 * (i - k0), 3)) return i + 1; return 0; };
-  return { m: cmp(D[t].s, f.m), z: zzE[t] ? cmp(zzCodes(t).c.join(''), f.z) : 0 };
+  return { m: cmp(D[t].s, f.m, f.n), z: zzE[t] ? cmp(zzCodes(t).c.join(''), f.z, f.zn) : 0 };
 }
 function rpTrafia(x) {   // czy kod w Nr wpisu „✔ WIN” trafia cel modelu (true, gdy nie da się sprawdzić)
   if (x.c !== 'w' || !(x.nr >= 1)) return true;
@@ -1409,8 +1419,15 @@ function zzStanK(t, m, k) {   // stan modelu ZESZYTU po k kodach (do przeliczeni
 function rpScan() {
   let S = {}; try { S = JSON.parse(lsGet(RPS, '{}')) || {}; } catch (e) {}
   const first = !Object.keys(S).length, L0 = rpList(), add = [], now = Date.now();
-  let L = L0; for (const t in TABS) { const n = D[t].n; L = L.filter(x => !(x.t === t && x.nr > n)); }   // cofnięty kod — bez wpisów z dalszych Nr
   let od0 = {}; try { od0 = JSON.parse(lsGet(RPOD, '{}')) || {}; } catch (e) {}
+  // 1.72.1 (prośba użytkownika): wpisy zdjęte przez poprawkę albo cofnięcie kodu czekają w koszu (KO). Gdy model policzy się od nowa, nowe wpisy
+  // porównuję ze starymi: te same → wracają stare (ten sam czas: bez NOWE, bez rozbłysku, wyczyszczone zostają schowane); inne → model „dotknięty
+  // poprawką”: zostaje jego aktualna historia, karta wraca w 📰 HISTORII ZMIAN, a w tabeli 📊 rozbłysk. Modele bez zmian — nic się nie pokazuje.
+  const KO = rpKo(), koAdd = (u, od, dd, A, s0) => { const k = KO.u[u]; KO.u[u] = k ? { od: Math.min(k.od, od), do: Math.max(k.do, dd), L: [...k.L, ...A], s0: k.s0 || s0, ts: now } : { od, do: dd, L: A, s0, ts: now }; };
+  let L = L0.slice(); for (const t in TABS) { const n = D[t].n, R = L.filter(x => x.t === t && x.nr > n); if (!R.length) continue;   // cofnięty kod — bez wpisów z dalszych Nr (do kosza)
+    L = L.filter(x => !(x.t === t && x.nr > n)); const dd = Math.max(n + 1, (od0[t] && od0[t].last) || 0, ...R.map(x => x.nr)), T0 = KO.t[t];
+    KO.t[t] = T0 ? { od: Math.min(T0.od, n + 1), do: Math.max(T0.do, dd), ts: now } : { od: n + 1, do: dd, ts: now };
+    const U = new Map(); R.forEach(x => { if (!U.has(x.uid)) U.set(x.uid, []); U.get(x.uid).push(x); }); for (const [u, A] of U) koAdd(u, n + 1, dd, A, null); }
   // 1.63.0: wpisy policzone na kodzie, który potem poprawiono — usuń od tego Nr, a stan modelu cofnij (zapisany przy modelu: stary = przelicz,
   // gdy model będzie gotowy — RAZEM i silnik ZESZYTU wczytują się chwilę po otwarciu) i licz od nowa
   const pop = {}; for (const t in TABS) pop[t] = rpPopr(t, od0);   // poprawka kodu w środku ciągu (odcisk kodów)
@@ -1418,12 +1435,12 @@ function rpScan() {
   const KZ = jget(GHZK).filter(z => z && z.nr >= 1 && +z.czas);   // dziennik poprawek kodów (☁)
   L.forEach(x => { if (!rpTrafia(x)) setK(x.uid, x.nr);   // „✔ WIN” na kodzie, który nie trafia celu modelu
     if (x.c === 'w' && KZ.some(z => z.t === x.t && z.nr === x.nr && +z.czas > (x.ts || 0))) setK(x.uid, x.nr); });   // „✔ WIN” na kodzie poprawionym później
-  const rpUT = u => u.startsWith('Z~') ? u.split('~')[1] : u.split('~')[0];
   const kTab = (t, zz) => { const p = pop[t] || {}; let k = Infinity; if (p.m) k = p.m; if (zz && p.z) k = Math.min(k, p.z); return k; };
   for (const u in S) { const t = rpUT(u); if (TABS[t] && S[u] && S[u].n >= kTab(t, u.startsWith('Z~'))) setK(u, kTab(t, u.startsWith('Z~'))); }
-  const przel = {};   // t → najniższy Nr, od którego coś przeliczono (pasek w RAPORCIE)
-  L = L.filter(x => { const k = Math.min(kU[x.uid] || Infinity, kTab(x.t, x.zz)); if (x.nr < k) return true; przel[x.t] = Math.min(przel[x.t] || Infinity, k); return false; });
-  for (const u in kU) if (S[u] && S[u].n >= kU[u]) { S[u] = { n: kU[u] - 1, stary: 1 }; const t = rpUT(u); przel[t] = Math.min(przel[t] || Infinity, kU[u]); }
+  const przel = {}, ZD = new Map();   // przel: t → {nr, ile} — poprawka kodu, która zmieniła modele (pasek w 📰); ZD: zdjęte wpisy modelu (do porównania)
+  L = L.filter(x => { const k = Math.min(kU[x.uid] || Infinity, kTab(x.t, x.zz)); if (x.nr < k) return true; if (!ZD.has(x.uid)) ZD.set(x.uid, []); ZD.get(x.uid).push(x); return false; });
+  for (const u in kU) if (S[u] && S[u].n >= kU[u]) { koAdd(u, kU[u], S[u].n, ZD.get(u) || [], S[u].stary ? null : S[u]); ZD.delete(u); S[u] = { n: kU[u] - 1, stary: 1 }; }
+  const PATH = {};   // jak policzono model od nowa: 'full' = kod po kodzie (wpisy da się porównać 1:1), 'cond' = skrótem (RAZEM, ZESZYT, > 40 kodów)
   const seen = new Set(), all = [...items.filter(it => !it.gone || it.inBust), ...bitems.filter(b => !items.some(x => x.uid === b.uid))];
   const rzOk = {}; for (const t in RZ) rzOk[t] = rzReady(t);   // 1.71.1: RAZEM liczy nowy kod chwilę później (ukryta ramka) — do tego czasu stan RAZEM jest stary
   for (const it0 of all) {
@@ -1436,6 +1453,7 @@ function rpScan() {
     S[it.uid] = zap(cur);
     if (first || !o || o.n >= n) continue;   // nowy model / bez nowych kodów — tylko zapamiętaj
     const e0 = { t: it.t, uid: it.uid, lab: it.label || it.g.id, ts: now, bank: it0.bk && !items.some(x => x.uid === it.uid) ? 1 : 0 };
+    PATH[it.uid] = it.rz || n - o.n > 40 ? 'cond' : 'full';
     if (it.rz) { const ev = (it.r.bs < o.bs || o.d === 1 || n - o.n > 1) ? rpEv(it) : []; rpDiff(it, o, cur, ev, e0, add); continue; }
     if (n - o.n > 40) { rpDiff(it, o, cur, cur.ev, e0, add); continue; }   // duży import — tylko zamknięte cykle i stan na koniec
     let a = o; for (let k = o.n + 1; k <= n; k++) { const c = k === n ? cur : rpStan(it, k); rpDiff(it, a, c, cur.ev, e0, add); a = c; }   // kod po kodzie
@@ -1450,6 +1468,7 @@ function rpScan() {
       const T = M.teraz, L = M.limit, ga = T && T.gra ? 1 : 0, cur = { n, g: M.gry.length, s: ga ? T.s : 0, d: ga ? T.nr - n : 0, ga };
       let o = S[uid]; if (o && o.stary) o = zzStanK(t, z.m, o.n); S[uid] = cur;   // 1.63.0: po poprawce kodu — stan na Nr przed poprawką
       if (first || !o || o.n >= n) continue;
+      PATH[uid] = n - o.n > 1 ? 'cond' : 'full';
       const e0 = { t, uid, lab: `${ZZ[t].g}·${z.naz}`, ts: now, zz: 1 }, nowe = [];
       M.gry.forEach((g, i) => { const w = g.s <= L, r = w ? g.end : g.lim; if (r > o.n && r <= n) nowe.push(Object.assign({}, e0, w ? { nr: r, c: 'w', ci: i, s: `✔ WIN k${g.s}`, txt: `✔ WIN k${g.s} · cykl #${i + 1} → nowa gra po pustej trójce` } : { nr: r, c: 'l', ci: i, s: `✖ LOST k${L}`, txt: `✖ LOST k${L} · cykl #${i + 1} → Modele LOST` })); });
       if (M.otw && M.otw.lim > o.n && M.otw.lim <= n) nowe.push(Object.assign({}, e0, { nr: M.otw.lim, c: 'l', ci: M.gry.length, s: `✖ LOST k${L}`, txt: `✖ LOST k${L} · cykl #${M.gry.length + 1} (gra trwa za limitem) → Modele LOST` }));
@@ -1460,17 +1479,44 @@ function rpScan() {
       if (ga && cur.d === 1 && o.d !== 1 && cur.s <= L) add.push(Object.assign({}, e0, { nr: n, zn: T.nr, c: 'n', s: `🟧 GRAJ k${cur.s}`, txt: `→ 🟧 GRAJ TERAZ · Nr ${fmtN(T.nr)} · k${cur.s}` }));
     }
   }
+  // 1.72.1: porównanie z koszem — które modele poprawka (albo cofnięty i wpisany na nowo kod) naprawdę zmieniła
+  const sig = x => [x.nr, x.c, x.s, x.zn || 0, x.bank || 0].join('|'), aff = new Map(), uKO = new Set(Object.keys(KO.u));
+  const wl = A => A.filter(x => x.c === 'w' || x.c === 'l').map(sig).sort().join('~'), st = o => { if (!o) return '?'; const y = Object.assign({}, o); delete y.n; delete y.stary; return JSON.stringify(y); };
+  let akt = add.slice(); const dotk = (u, nr, gone) => { const a = aff.get(u) || { nr, gone: [] }; a.nr = Math.min(a.nr, nr); a.gone.push(...(gone || [])); aff.set(u, a); };
+  for (const u of uKO) { const K = KO.u[u], c = S[u]; if (!c || c.stary) { if (now - K.ts > 2 * 864e5) delete KO.u[u]; continue; }   // model jeszcze nie policzony (RAZEM / ZESZYT się wczytuje)
+    const hi = Math.min(K.do, c.n); if (hi < K.od) continue;
+    const O = K.L.filter(x => x.nr <= hi && x.c !== 'p'), N = akt.filter(x => x.uid === u && x.nr >= K.od && x.nr <= hi), pool = new Map();
+    L.push(...K.L.filter(x => x.nr <= hi && x.c === 'p'));   // znaczniki ✎ wcześniejszych poprawek — zostają
+    O.forEach(x => { const g = sig(x); if (!pool.has(g)) pool.set(g, []); pool.get(g).push(x); });
+    let un = 0; const N2 = N.map(x => { const q = pool.get(sig(x)); if (q && q.length) return q.shift(); un++; return x; });   // te same wpisy — stare (ten sam czas i id)
+    const left = [...pool.values()].reduce((a, q) => a + q.length, 0);
+    const same = (!un && !left) || (PATH[u] === 'cond' && K.s0 && K.s0.n === c.n && hi >= K.do && wl(O) === wl(N) && st(K.s0) === st(c));   // skrótem: te same WIN / LOST i ten sam stan na koniec
+    akt = akt.filter(x => !N.includes(x)); L.push(...(same ? O : N2));
+    if (!same) dotk(u, K.od, [...pool.values()].flat());   // gone: stare wpisy, które już nie obowiązują
+    if (hi >= K.do) delete KO.u[u]; else KO.u[u] = Object.assign({}, K, { od: hi + 1, L: K.L.filter(x => x.nr > hi) }); }
+  for (const t in KO.t) { const T = KO.t[t], hi = Math.min(T.do, D[t].n);   // cofnięty kod: model bez starych wpisów, który teraz ma zmianę w tych Nr — też dotknięty
+    if (hi >= T.od) akt.forEach(x => { if (x.t === t && x.nr >= T.od && x.nr <= hi && !uKO.has(x.uid)) dotk(x.uid, x.nr); });
+    if (hi >= T.do || now - T.ts > 2 * 864e5) delete KO.t[t]; else if (hi >= T.od) T.od = hi + 1; }
+  add.length = 0; add.push(...akt);
+  if (aff.size) { const H = rpUk(); for (const [u, a] of aff) { const t = rpUT(u), A = [...L, ...add].filter(x => x.uid === u), m = items.find(y => y.uid === u) || bitems.find(y => y.uid === u), lab = (A[0] || {}).lab || (m && (m.label || m.g.id)); if (!TABS[t] || !lab) continue;
+      const g = a.gone.slice(0, 2).map(x => `${x.s} (Nr ${fmtN(x.nr)})`).join(', ') + (a.gone.length > 2 ? ` +${a.gone.length - 2}` : '');   // ✎ znacznik na karcie: co już nie obowiązuje
+      L.push({ t, uid: u, lab, ts: now, nr: a.nr, c: 'p', s: `✎ poprawka kodu${g ? ' · nieaktualne: ' + g : ''}`, txt: `✎ poprawiony kod od Nr ${fmtN(a.nr)} — historia modelu przeliczona${a.gone.length ? '; już nie obowiązuje: ' + a.gone.map(x => `Nr ${fmtN(x.nr)} ${x.s}`).join(', ') : ''}`, ...(u.startsWith('Z~') ? { zz: 1 } : {}), ...(A.some(x => x.bank) ? { bank: 1 } : {}) });
+      H['p:' + u] = { ts: now }; const p = przel[t] || (przel[t] = { nr: a.nr, ile: 0 }); p.nr = Math.min(p.nr, a.nr); p.ile++; } lsSet(RPUK, JSON.stringify(H)); }
+  rpKoSave(KO);
   const ks = Object.keys(S); if (ks.length > 600) ks.slice(0, ks.length - 600).forEach(k => delete S[k]);
   lsSet(RPS, JSON.stringify(S));
   { let od = {}; try { od = JSON.parse(lsGet(RPOD, '{}')) || {}; } catch (e) {} let ch = 0;   // od kiedy raport śledzi tabelę (1.50.1)
     for (const t in TABS) { if (!od[t] && (all.some(it => it.t === t) || [...seen].some(u => u.startsWith(`Z~${t}~`)))) { od[t] = { n: D[t].n, ts: now }; ch = 1; } if (od[t] && od[t].last !== D[t].n) { od[t].last = D[t].n; od[t].lts = now; ch = 1; }
-      if (od[t]) { const fp = rpFp(t), f0 = od[t].fp || {}; if (fp.n !== f0.n || fp.m !== f0.m || (fp.z && fp.z !== f0.z)) { od[t].fp = fp.z ? fp : { ...fp, z: f0.z || '' }; ch = 1; } }   // 1.63.0: odcisk kodów
-      if (od[t] && przel[t] < Infinity) { od[t].przel = { nr: przel[t], ts: now }; ch = 1; } }
+      if (od[t]) { const fp = rpFp(t), f0 = od[t].fp || {}; if (fp.n !== f0.n || fp.m !== f0.m || (fp.z && (fp.z !== f0.z || fp.zn !== f0.zn))) { od[t].fp = fp.z ? fp : { ...fp, z: f0.zn ? f0.z || '' : '', zn: f0.zn || 0 }; ch = 1; } }   // 1.63.0: odcisk kodów (1.72.1: ZESZYT z własnym zn)
+      if (od[t] && przel[t]) { const q = od[t].przel, raz = q && q.ile && now - q.ts < 6e5;   // ta sama poprawka liczona na raty (RAZEM / ZESZYT wczytują się później) — zsumuj
+        od[t].przel = { nr: raz ? Math.min(q.nr, przel[t].nr) : przel[t].nr, ile: (raz ? q.ile : 0) + przel[t].ile, ts: now }; ch = 1; } }
     if (ch) lsSet(RPOD, JSON.stringify(od)); }
-  if (add.length || L.length !== L0.length || Object.keys(przel).length) { add.forEach((x, i) => { x.id = now.toString(36) + i; }); lsSet(RPK, JSON.stringify([...L, ...add].slice(-600))); }
+  if (add.length || L.length !== L0.length || L.some((x, i) => x !== L0[i])) { const A = [...L, ...add]; A.forEach((x, i) => { if (!x.id) x.id = now.toString(36) + i; }); lsSet(RPK, JSON.stringify(A.slice(-600))); }
 }
+const RPKO = 'moje_v1_raport_kosz', rpKo = () => { const o = jobj(RPKO) || {}; return { u: o.u || {}, t: o.t || {} }; };   // 1.72.1: wpisy zdjęte przez poprawkę / cofnięcie kodu (do porównania)
+function rpKoSave(K) { const v = Object.keys(K.u).length || Object.keys(K.t).length ? JSON.stringify(K) : ''; if (v !== (lsGet(RPKO, '') || '')) { if (v) lsSet(RPKO, v); else localStorage.removeItem(RPKO); } }
 const RPOD = 'moje_v1_raport_od', RPSEEN = 'moje_v1_raport_seen', rpSeen = t => { try { return (JSON.parse(lsGet(RPSEEN, '{}')) || {})[t] || 0; } catch (e) { return 0; } };
-const RPC = { w: 'rw-w', l: 'rw-l', k: 'rw-k', n: 'rw-n', s: 'rw-s' };
+const RPC = { w: 'rw-w', l: 'rw-l', k: 'rw-k', n: 'rw-n', s: 'rw-s', p: 'rw-p' };   // p = ✎ poprawka kodu zmieniła model (1.72.1)
 // 1.55.0 (prośba użytkownika): przy „ZA CHWILĘ” / „GRAJ” wiersz zakładu wyraźnie (Nr …) i ile wierszy zostało teraz — po kolejnych kodach
 // „za 4 w.” zmienia się na „za 2 w.”, a po zagranym wierszu zostaje sam Nr. Starsze wpisy bez zn: Nr z opisu albo Nr wpisu + „za N w.”.
 const rpNr = n => `<b class="rpnr">Nr ${fmtN(n)}</b>`;
@@ -1496,10 +1542,12 @@ function rpTeraz(uid) {   // stan modelu teraz (koniec karty raportu)
 }
 // RAPORT: jedna karta na model — droga zmian po kolei (Nr → zdarzenia), na końcu stan teraz; karty z WIN / LOST na górze, potem GRAJ TERAZ, ZA CHWILĘ, reszta
 function rpSec(t) {
-  const L = rpList().filter(x => x.t === t);
+  const H = rpUk(), C = H[t], L = rpList().filter(x => x.t === t && rpWid(x, H));   // 1.72.1: bez wpisów wyczyszczonych (🧹 / ✕)
   if (!L.length) { let od = null; try { od = (JSON.parse(lsGet(RPOD, '{}')) || {})[t]; } catch (e) {}   // 1.50.1: ramka zawsze widoczna — także bez wpisów
+    const bez = ' — bez zmian w modelach (żaden model nie przeszedł do innego etapu, nie przegrał kroku ani nie skończył cyklu).';
     return `<details class="sec srap" ${foldAt('T-rap2', 0)}><summary class="sh"><span>📰 HISTORIA ZMIAN · 0</span><span class="m">zmiany po kodach</span></summary>
-      <div class="none">${od ? `Śledzę zmiany od Nr ${fmtN(od.n + 1)} (${when(od.ts)}). Ostatni sprawdzony kod: Nr ${fmtN(D[t].n)}${D[t].n > od.n ? ' — bez zmian w modelach (żaden model nie przeszedł do innego etapu, nie przegrał kroku ani nie skończył cyklu).' : ' — jeszcze nie było nowych kodów.'}` : 'Raport zacznie działać, gdy w MOJE będą modele tej tabeli.'}</div></details>`; }
+      <div class="none">${C && C.n ? `🧹 Wyczyszczona na Nr ${fmtN(C.n)} (${when(C.ts)}) — pokażę tylko nowe zmiany: z kolejnych kodów albo z poprawki kodu, która model naprawdę zmieni. Ostatni kod: Nr ${fmtN(D[t].n)}${D[t].n > C.n ? bez : '.'} Historię modelu zobaczysz w tabeli 📊 — dotknij kratek kroków.`
+        : od ? `Śledzę zmiany od Nr ${fmtN(od.n + 1)} (${when(od.ts)}). Ostatni sprawdzony kod: Nr ${fmtN(D[t].n)}${D[t].n > od.n ? bez : ' — jeszcze nie było nowych kodów.'}` : 'Raport zacznie działać, gdy w MOJE będą modele tej tabeli.'}</div></details>`; }
   const sn = rpSeen(t), U = [...new Set(L.map(x => x.uid))].map(uid => { const A = L.filter(x => x.uid === uid).sort((a, b) => a.nr - b.nr || (a.id < b.id ? -1 : 1)), it = items.find(y => y.uid === uid) || bitems.find(y => y.uid === uid);
     const nowe = A.filter(x => x.ts > sn), Z = nowe.length ? nowe : A, ost = Z[Z.length - 1];
     const waga = Z.some(x => x.c === 'l') ? 0 : Z.some(x => x.c === 'w') ? 1 : it && it.d === 1 ? 2 : it && it.d >= 2 ? 3 : 4;
@@ -1510,8 +1558,8 @@ function rpSec(t) {
     const kol = u.waga === 0 ? 'rw-l' : u.waga === 1 ? 'rw-w' : u.waga === 2 ? 'rw-n' : u.waga === 3 ? 'rw-s' : '';
     return `<div class="rpe ${kol}" data-rpu="${esc(u.uid)}"><div style="flex:1;min-width:0"><b>${esc(u.lab)}</b>${u.nowe ? ' <span class="rpnew">NOWE</span>' : ''}<div class="rpd">${u.A.length > A.length ? `<span class="mu">+${u.A.length - A.length} wcześniej · </span>` : ''}${droga}</div><div class="rpt">teraz: <b>${rpTeraz(u.uid)}</b></div></div><button class="ub" data-rpx="${esc(u.uid)}">✕</button></div>`; };
   return `<details class="sec srap" ${foldAt('T-rap2', 0)}><summary class="sh"><span>📰 HISTORIA ZMIAN · ${U.length}${ileN ? ` <b class="rpnew">${ileN} NOWE</b>` : ''}</span><span class="m">zmiany po kodach</span></summary>
-    ${(p => p && Date.now() - p.ts < 3 * 864e5 ? `<div class="hint" style="margin:0 0 6px;color:var(--or2)">✎ Raport przeliczony od <b>Nr ${fmtN(p.nr)}</b> — poprawiony kod (wpisy liczone na starym kodzie usunięte, ${ago(p.ts)}).</div>` : '')((() => { try { return (JSON.parse(lsGet(RPOD, '{}')) || {})[t].przel; } catch (e) { return null; } })())}
-    <div class="hint" style="margin:0 0 6px">Jedna karta = jeden model: zmiany po kolei (Nr kodu → co się stało), na końcu stan teraz. Na górze WIN / LOST, potem GRAJ TERAZ i ZA CHWILĘ. <b>Dotknij</b> — statystyki (podświetlony kwadracik cyklu, zakłady postawione i nie). <b>Przytrzymaj</b> — model w jego zakładce. ✕ — usuń kartę.</div>
+    ${(p => p && p.ile && Date.now() - p.ts < 3 * 864e5 && !(C && C.ts >= p.ts) ? `<div class="hint" style="margin:0 0 6px;color:var(--or2)">✎ Poprawiony kod (od <b>Nr ${fmtN(p.nr)}</b>, ${ago(p.ts)}) zmienił ${p.ile} ${plM(p.ile)} — ich aktualna historia jest poniżej, w tabeli 📊 rozbłysk. Pozostałe modele bez zmian.</div>` : '')((() => { try { return (JSON.parse(lsGet(RPOD, '{}')) || {})[t].przel; } catch (e) { return null; } })())}
+    <div class="hint" style="margin:0 0 6px">Jedna karta = jeden model: zmiany po kolei (Nr kodu → co się stało), na końcu stan teraz. Na górze WIN / LOST, potem GRAJ TERAZ i ZA CHWILĘ. <b>Dotknij</b> — statystyki (podświetlony kwadracik cyklu, zakłady postawione i nie). <b>Przytrzymaj</b> — model w jego zakładce. ✕ — schowaj kartę (wróci tylko z nową zmianą albo z tabeli 📊: kratki → 📰 Cała historia).</div>
     ${U.map(karta).join('')}
     <div style="display:flex;gap:8px;margin-top:8px">${ileN ? `<button class="btn" style="flex:1" data-rpseen="${t}">✓ Przejrzane</button>` : ''}<button class="btn" style="flex:1" data-rpclr="${t}">🧹 Wyczyść raport ${TABS[t].name}</button></div></details>`;
 }
@@ -1744,6 +1792,7 @@ function mtHist(tr) {   // 📰 dotknięcie kratek kroków w tabeli (1.67.1, pro
   document.body.appendChild(o);
 }
 function mtHistAll(uid) {   // 📰 cała historia zmian (TERAZ, pod tabelą): rozwiń, przewiń do karty modelu i mignij
+  { const H = rpUk(); if (rpList().some(x => x.uid === uid && !rpWid(x, H))) { H['p:' + uid] = { ts: Date.now() }; lsSet(RPUK, JSON.stringify(H)); } }   // 1.72.1: wyczyszczona karta wraca na życzenie (z tabeli)
   FOLD['T-rap2'] = 1; lsSet(FOLDK, JSON.stringify(FOLD)); go('teraz');
   setTimeout(() => { const el = document.querySelector(`#main .rpe[data-rpu="${CSS.escape(uid)}"]`) || document.querySelector('#main details.srap'); if (!el) return;
     el.scrollIntoView({ block: 'center' }); if (el.classList.contains('rpe')) el.classList.add('rpfl'); }, 60);
@@ -1855,7 +1904,13 @@ function busty() {
   const isB = it => it.s.a === 'L', all = vitems.filter(it => it.inBust && it.t === only), A = all.filter(it => bsrc === 'B' ? isB(it) : !isB(it));
   const L = A.slice().sort((a, b) => (a.d || 99) - (b.d || 99) || b.r.lbr - a.r.lbr);
   const nB = all.filter(isB), nM = all.filter(it => !isB(it));
-  if (!A.length && (bsrc === 'B' ? nM : nB).length) { bsrc = bsrc === 'B' ? 'M' : 'B'; return busty(); }   // pusta podzakładka → ta, w której są LOST-y
+  // ✅ ZAKOŃCZONE (jak na TERAZ): modele, które po BUST-cie (od dodania) trafiły WIN — cykl po BUST-cie zamknięty (1.73.0: też RAZEM)
+  const lDone = sb => { const D0 = []; vitems.forEach(it => { if (it.t !== only || sb !== isB(it) || it.inBust) return;
+      if (it.rz) { const a = it.after; if (it.res && !it.res.win && a && a.win) D0.push({ it, lb: it.res.i, w: [a.i, 1, a.k || +((/K=(\d+)/.exec(a.t || '') || [])[1]) || 0] }); return; }   // 1.73.0: RAZEM — WIN po LOST-cie (wynik z tabeli RAZEM)
+      const st = it.gone ? it.brow : it.g.start || 0, bl = it.r.bl || [], lb = bl.length ? bl[bl.length - 1][0] : -1; if (lb < 0) return;
+      const w = (it.r.ev || []).find(e => e[0] > lb && e[1] === 1); if (w && w[0] >= st) D0.push({ it, lb, w }); });   // WIN po LOST-cie od dodania (LOST mógł być przed dodaniem — model był w zakładce LOST)
+    return D0.sort((a, b) => b.w[0] - a.w[0]); };
+  if (!A.length && !lDone(bsrc === 'B').length && (bsrc === 'B' ? nM : nB).length) { bsrc = bsrc === 'B' ? 'M' : 'B'; return busty(); }   // pusta podzakładka (bez LOST-ów i bez ZAKOŃCZONYCH) → ta, w której są LOST-y
   let h = tabSwitch(it => it.inBust) + `<div class="tsw sub src"><button class="${bsrc !== 'B' ? 'on' : ''}" data-bsrc="M">💥 MOJE MODELE <small>· ${nM.length}</small>${bustBadges(nM)}</button><button class="${bsrc === 'B' ? 'on' : ''}" data-bsrc="B">🔻 SZUKAJ LOST <small>· ${nB.length}</small>${bustBadges(nB)}</button></div>
     <div class="hint" style="margin:-4px 0 10px">${bsrc === 'B' ? 'BUST-y modeli z aplikacji SZUKAJ BUST' : 'BUST-y moich modeli z SZUKAJ, SZUKAJ+ i RAZEM'} (krok 8, 512 zł bez trafienia) — aż do pierwszego WIN. W ZAKOŃCZONE są też.</div>`;
   if (!A.length) h += '<div class="empty">Brak BUST-ów w moich modelach — żaden nie przegrał kroku 8 bez późniejszego WIN.</div>';
@@ -1869,11 +1924,8 @@ function busty() {
       for (let k = 8; k >= 1; k--) { const G = wait.filter(it => it.r.bs + 1 === k).sort(byApp); if (G.length) w += `<div class="kh">k${k} · ${ST[k - 1]} zł · ${G.length}</div>` + G.map(it => row(it, ex(it))).join(''); }
       h += `<details class="sec swait" ${foldAt('L-wait', 1)}><summary class="sh"><span>🟦 CZEKAJĄ · ${wait.length}</span><span class="m">na STEP / TRIGGER</span></summary>${w}</details>`; }
   }
-  // ✅ ZAKOŃCZONE (jak na TERAZ): modele, które po BUST-cie (od dodania) trafiły WIN — cykl po BUST-cie zamknięty
-  { const D0 = []; vitems.forEach(it => { if (it.t !== only || (bsrc === 'B') !== isB(it) || it.inBust || it.rz) return; const st = it.gone ? it.brow : it.g.start || 0, bl = it.r.bl || [], lb = bl.length ? bl[bl.length - 1][0] : -1; if (lb < 0) return;
-      const w = (it.r.ev || []).find(e => e[0] > lb && e[1] === 1); if (w && w[0] >= st) D0.push({ it, lb, w }); });   // WIN po LOST-cie od dodania (LOST mógł być przed dodaniem — model był w zakładce LOST)
-    D0.sort((a, b) => b.w[0] - a.w[0]);
-    h += `<details class="sec sdone" ${foldAt('L-done', 0)}><summary class="sh"><span>✅ ZAKOŃCZONE · ${D0.length}</span><span class="m">WIN po BUST-cie</span></summary>${D0.length ? D0.map(x => row(x.it, `${LC(`BUST Nr ${fmtN(x.lb + 1)}`)} → ${WC(`✔ WIN k${x.w[2]}`)} w Nr ${fmtN(x.w[0] + 1)}` + zkBtns(x.it, !x.it.gone && !x.it.rz))).join('') : '<div class="none">Żaden model po BUST-cie jeszcze nie trafił WIN.</div>'}</details>`; }
+  { const D0 = lDone(bsrc === 'B');
+    h += `<details class="sec sdone" ${foldAt('L-done', 0)}><summary class="sh"><span>✅ ZAKOŃCZONE · ${D0.length}</span><span class="m">WIN po BUST-cie</span></summary>${D0.length ? D0.map(x => row(x.it, `${LC(`BUST Nr ${fmtN(x.lb + 1)}`)} → ${WC(`✔ WIN${x.w[2] ? ' k' + x.w[2] : ''}`)} w Nr ${fmtN(x.w[0] + 1)}` + zkBtns(x.it, !x.it.gone))).join('') : '<div class="none">Żaden model po BUST-cie jeszcze nie trafił WIN.</div>'}</details>`; }
   // historia: wszystkie BUST-y moich modeli od dodania i co było po nich
   const H = [];
   vitems.forEach(it => { if (it.t !== only || (bsrc === 'B') !== isB(it)) return; const st = it.gone ? it.brow : it.g.start || 0;
@@ -1889,10 +1941,10 @@ const ZG = x => x.s.a === 'R' ? 'R' : x.s.a === 'L' ? 'L' : 'S';   // grupa zak�
 let zsrc = (v => ['R', 'S', 'L', 'Z', 'F'].includes(v) ? v : 'R')(lsGet('moje_v1_zsrc', 'R'));   // Z = 📓 ZESZYT (1.45.0)
 // modele po zakładzie: ostatni zakład przegrany / czeka / model nie grał — dopóki po nim nie wejdzie WIN (wtedy ZAKOŃCZONE)
 // ▶ graj od nowa: model z ZAKOŃCZONE (po WIN) wraca do gry od teraz — w MOJE GRY aplikacji źródłowej start = teraz, wejście od bieżącego kroku (po WIN = k1)
-const rsTo = it => { const r = it.r, d = r.ph === 2 ? r.wz + 1 - D[it.t].n : 0; return d === 1 ? `🟧 GRAJ TERAZ (k${r.bs + 1} · ${fmtN(ST[r.bs])} zł)` : d >= 2 ? `🟨 ZA CHWILĘ (za ${d} w. · k${r.bs + 1})` : `🟦 CZEKAJĄ (k${r.bs + 1})`; };   // dokąd trafi model po „graj od nowa”
+const rsTo = it => { const r = it.r, d = it.rz ? it.d || 0 : r.ph === 2 ? r.wz + 1 - D[it.t].n : 0, zl = it.rz ? r.stake : ST[r.bs]; return d === 1 ? `🟧 GRAJ TERAZ (k${r.bs + 1} · ${fmtN(zl)} zł)` : d >= 2 ? `🟨 ZA CHWILĘ (za ${d} w. · k${r.bs + 1})` : `🟦 CZEKAJĄ (k${r.bs + 1})`; };   // dokąd trafi model po „graj od nowa” (RAZEM: stan z karty RAZEM)
 // ZAKOŃCZONE: ▶ do gry (CZEKAJĄ / ZA CHWILĘ / GRAJ TERAZ wg stanu modelu) · 🗑 usuń z MOJE
 const zkBtns = (it, play) => `<div class="zbt">${play ? `<button class="btn sm ok" data-restart="${esc(it.uid)}">▶ do gry → ${rsTo(it)}</button>` : ''}<button class="btn sm zdel" data-untr="${esc(it.uid)}" title="usuń z MOJE">🗑</button></div>`;
-const rsBtn = it => it && !it.inBust && (it.rz || it.gone || it.res) ? zkBtns(it, !it.rz && !it.gone && it.res) : '';
+const rsBtn = it => it && !it.inBust && (it.rz || it.gone || it.res) ? zkBtns(it, !it.gone && it.res) : '';   // 1.73.0: ▶ także dla modeli RAZEM
 function toCzekaj(x) {   // WSZYSTKIE ZAKŁADY: model usunięty z MOJE / zakończony → z powrotem w grze od teraz (CZEKAJĄ / ZA CHWILĘ / GRAJ TERAZ wg stanu), bez nowego zakładu
   if (!x || x.rz || x.b.bank) return; if (x.it) return restartMy(x.it.uid);
   const it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: D[x.t].n, s0: 1 }), key = MYK(x.t, x.s, x.tg);
@@ -1902,7 +1954,12 @@ function toCzekaj(x) {   // WSZYSTKIE ZAKŁADY: model usunięty z MOJE / zakońc
   toast(`${esc(x.b.id)} znowu w MOJE — od k${it.r.bs + 1}`); reload();
 }
 function restartMy(uid) {
-  const it = items.find(x => x.uid === uid && !x.rz); if (!it) return;
+  const it = items.find(x => x.uid === uid); if (!it) return;
+  if (it.rz) {   // 1.73.0 (prośba użytkownika): model RAZEM z ✅ ZAKOŃCZONE → wynik liczony od teraz (start w MOJE GRY appki RAZEM — ta sama lista co tam)
+    const key = RZ[it.t].key, a = jget(key), g = a.find(x => x && x.k === it.k && x.id === it.g.rid); if (!g) return toast('Tego modelu nie ma już w MOJE GRY appki RAZEM');
+    const dok = rsTo(it); Object.assign(g, { start: D[it.t].n, t: Date.now() });
+    if (!lsSet(key, JSON.stringify(a))) { alert('BŁĄD zapisu pamięci telefonu!'); return; }
+    toast(`${esc(it.label)} gram od nowa → ${dok}`); reload(); return; }
   const key = MYK(it.t, it.s, it.tg), a = jget(key), g = a.find(x => x && Array.isArray(x.m) && spec(x.m) === spec(it.m)); if (!g) return toast('Modelu nie ma już w MOJE GRY');
   Object.assign(g, { start: D[it.t].n, s0: it.r.bs + 1, t: Date.now(), auto: 0 });
   if (!lsSet(key, JSON.stringify(a))) { alert('BŁĄD zapisu pamięci telefonu!'); return; }
@@ -3392,9 +3449,10 @@ document.addEventListener('click', e => {
   if ((b = q('[data-bkm]'))) return go('bankm', b.dataset.bkm);
   if ((b = q('[data-go]'))) return go(b.dataset.go);
   if ((b = q('[data-bq]'))) { bqSel = b.dataset.bq; return bqUpd(); }
-  if ((b = q('[data-rpx]'))) { e.stopPropagation(); lsSet(RPK, JSON.stringify(rpList().filter(x => !(x.uid === b.dataset.rpx && x.t === only)))); return render(); }
+  if ((b = q('[data-rpx]'))) { e.stopPropagation(); const H = rpUk(), u = b.dataset.rpx; H['u:' + u] = { n: D[rpUT(u)] ? D[rpUT(u)].n : D[only].n, ts: Date.now() }; delete H['p:' + u]; lsSet(RPUK, JSON.stringify(H)); return render(); }   // 1.72.1: schowaj (historia zostaje w tabeli)
   if ((b = q('[data-rpseen]'))) { let o = {}; try { o = JSON.parse(lsGet(RPSEEN, '{}')) || {}; } catch (er) {} o[b.dataset.rpseen] = Date.now(); lsSet(RPSEEN, JSON.stringify(o)); return render(); }
-  if ((b = q('[data-rpclr]'))) { if (confirm(`Wyczyścić cały raport ${TABS[b.dataset.rpclr].name}?`)) { lsSet(RPK, JSON.stringify(rpList().filter(x => x.t !== b.dataset.rpclr))); render(); } return; }
+  if ((b = q('[data-rpclr]'))) { const t = b.dataset.rpclr; if (confirm(`Wyczyścić historię zmian ${TABS[t].name}? Wróci tylko to, co zmienią nowe kody. Historia modelu zostaje w tabeli 📊 (dotknij kratek).`)) {   // 1.72.1: chowa, nie kasuje
+    const H = rpUk(); H[t] = { n: D[t].n, ts: Date.now() }; for (const k in H) if (/^[up]:/.test(k) && rpUT(k.slice(2)) === t) delete H[k]; lsSet(RPUK, JSON.stringify(H)); render(); } return; }
   if ((b = q('td.m[data-mtn]'))) return mtStat(Object.assign({}, b.closest('tr').dataset));   // 📊 tabela: nazwa modelu → statystyki (1.67.1)
   if ((b = q('table.mt tr[data-mth]'))) return mtHist(b);   // 📊 tabela: kratki kroków → 📰 historia zmian modelu (1.67.1)
   if ((b = q('[data-rpu]'))) return rpOpen(b.dataset.rpu);
