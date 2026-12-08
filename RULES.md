@@ -586,6 +586,19 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## ✨ Tabela: rozbłysk wiersza przy zmianie w historii modelu (1.70.0)
+- Prośba użytkownika: jeżeli wpisane kody zmieniają w tabeli jakiś model (kolejny krok, ZA CHWILĘ, GRAJ TERAZ itd. — to, co widać w 📰 historii
+  modelu), to przy otwarciu tabeli ten model ma rozbłysnąć.
+- Rozbłyska wiersz modelu, któremu **od ostatniego pokazania tej tabeli** przybył wpis w 📰 historii zmian (RAPORT: ✗ kN → kN+1, 🟨 za N w.,
+  🟧 GRAJ, ✔ WIN, ✖ LOST, wpisy banku). Bank: połówka +3 / +5 — jej wpisy `🏦+3` / `🏦+5` i koniec cyklu modelu (WIN / LOST); nazwa rozbłyska
+  razem z połówką. ✔ ✖ ROZSTRZYGNIĘTE — wpis WIN / LOST nowszy niż ostatnie pokazanie.
+- Rozbłysk = 4 błyski (~3 s: jaśniej + żółta obwódka kratek), startuje, gdy tabela jest **otwarta i widoczna na ekranie** (rozwinięcie grupy,
+  przewinięcie do tabeli, otwarcie appki — `IntersectionObserver`); wtedy zmiany liczą się jako obejrzane. Ponowne rysowanie ekranu w trakcie
+  nie przerywa błysku (`--fld` = ujemne opóźnienie animacji).
+- Osobno dla każdej tabeli i zakładki (T50 / T60 × TERAZ / LOST / BANK): `moje_v1_mtfl = { 't50T': czas ostatniego pokazania, … }` — tylko
+  w tym urządzeniu (bez wysyłki do `stan.json`, `GH_SKIP`). Pierwsze uruchomienie — bez rozbłysku starych zmian.
+- Wiersz, który rozbłyska, nie chowa się w „+ N modeli na k1”. Co się zmieniło — dotknięcie kratek (📰 historia zmian modelu).
+
 ## 📊 Tabela BANK: wiersz +3 / +5, „C czeka” na kroku okna, LOST banku przy limicie (1.69.0)
 - Prośba użytkownika (zrzut BANK +5): modele banku mają dwie gry, więc każdy wiersz jest przedzielony — **u góry wynik +3, na dole +5**;
   gdy bank +3 stoi (okno przegrane), a następny krok to k4 / k7 / k10, gra zatrzymuje się na k3 / k6 / k9 ze znakiem „czeka”;
