@@ -586,6 +586,15 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎯 Podświetlenie tylko do obecnego kafelka (1.74.1)
+- Prośba użytkownika (po przykładzie z 1.74.0): podświetlenie wiersza ma iść tylko do ostatniego kafelka — tego z T / H / C (albo ✔,
+  LOST) — a nie po pustych kratkach do kolumny LOST; przy przeskoku na następny krok podświetlenie sięga o kafelek dalej.
+- Kratki za obecnym kafelkiem dostają klasę `po` (`mtCells`): ostatnia niepusta kratka k1…k(nc) w nowym **albo starym** stanie
+  (przy rozbłysku liczy się dalszy z nich — np. TRÓJKA T na k7 → C na k8: podświetlenie do k8), kolumna LOST tylko gdy jest w niej LOST.
+- Dotyczy obu podświetleń: ✨ rozbłysku zmiany (żółta ramka: nazwa + kratki do obecnego kafelka) i 🚪 wejścia z LOST / BANK (obrót
+  kafelków po kolei od k1 do T / H, `--ai` tylko na tych kratkach). Kratki odwracane jak klocki (`fx`) — bez zmian. Model po LOST
+  (✗ do limitu + LOST) świeci do kolumny LOST.
+
 ## 🚪 Tabela TERAZ: wejście modelu z LOST / BANK — kafelki obracają się po kolei (1.74.0)
 - Prośba użytkownika: modele z LOST i BANK trafiają do tabeli TERAZ tylko na 🟨 ZA CHWILĘ i 🟧 GRAJ TERAZ (bez zmian: gdy grają teraz
   albo za 2–3 wiersze — BANK osobno okno +3 i +5; z C wychodzą z tabeli i widać je w tabelach swoich zakładek LOST / BANK). Przy wejściu mają mieć **inne podświetlenie niż zmiana modelu**: każdy kafelek obraca się po kolei do ostatniej kolumny.
@@ -594,7 +603,7 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   jak `mtfl` / `mtsn` — `GH_SKIP`). Gość, który na chwilę zniknął z wierszy (RAZEM przelicza się w tle po nowym kodzie), pamięta czas
   wejścia z Nr (`"t60T~"`): wraca przy tym samym Nr = to samo wejście, bez powtórki. Wyjście (C) i ponowne wejście po nowych kodach =
   nowe wejście.
-- Wygląd (klasa `ap` na wierszu): kafelki k1 → … → LOST obracają się wokół pionowej osi (`mtap`, 0,6 s) jeden po drugim co 0,12 s
+- Wygląd (klasa `ap` na wierszu): kafelki k1 → … do obecnego kafelka (od 1.74.1; w 1.74.0 do LOST) obracają się wokół pionowej osi (`mtap`, 0,6 s) jeden po drugim co 0,12 s
   (`--ai`), nazwa modelu świeci 3 razy na niebiesko (`mtapm`). **Bez żółtej ramki** rozbłysku — wejście zastępuje rozbłysk w tym wierszu;
   żółta ramka / odwracanie kratek (1.70.0 / 1.71.0) zostają dla modeli, którym kody zmieniły historię.
 - ✨N przy zwiniętej tabeli liczy także wejścia; animacja idzie przy pierwszym otwarciu tabeli (jak rozbłysk) i potem już się nie
