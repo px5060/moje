@@ -586,6 +586,18 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## ▶ do gry także dla modeli RAZEM — w ✅ ZAKOŃCZONE na TERAZ i w LOST (1.73.0)
+- Prośba użytkownika: model po WIN ląduje w ✅ ZAKOŃCZONE; przycisk powrotu do puli ma być też dla RAZEM i dla LOST.
+- Droga modelu (bez zmian): po pierwszym wyniku od dodania (WIN albo LOST k8) model jest w ✅ ZAKOŃCZONE (TERAZ, na dole) i nie ma go
+  w tabeli 📊 (tylko w „rozstrzygniętych” do „✓ Przejrzane”). LOST → zakładka LOST do pierwszego WIN, potem ✅ ZAKOŃCZONE w LOST
+  (i na TERAZ). **▶ do gry → 🟦 CZEKAJĄ (k1) / 🟨 ZA CHWILĘ / 🟧 GRAJ TERAZ** = wynik liczony od teraz: model wraca do puli (CZEKAJĄ,
+  w tabeli C na swoim kroku, po triggerze H, potem T).
+- Od 1.73.0 ▶ mają też **modele RAZEM** (np. TRÓJKA): ▶ ustawia `start` = ostatni Nr w MOJE GRY appki RAZEM (`t50razem_v1_moje` /
+  `t60razem_v1_moje` — ta sama lista co w RAZEM), krok i stan z karty RAZEM. Wcześniej był tylko 🗑.
+- LOST → ✅ ZAKOŃCZONE („WIN po LOST-cie”) pokazuje też modele RAZEM (LOST z tabeli RAZEM, potem WIN — `after`), z ▶. Podzakładka
+  LOST (MOJE MODELE / SZUKAJ LOST) bez LOST-ów, ale z ZAKOŃCZONYMI, nie przeskakuje już sama na drugą.
+- BANK: modele BANK nie kończą się — po WIN banku bank wraca na k1 (C) i czeka na swoje okno; zostają w BANK i w tabeli (bez ▶).
+
 ## 📰 Historia zmian: „Wyczyść” chowa na stałe, poprawka kodu tylko dla modeli, które zmieniła (1.72.1)
 - Zgłoszenie użytkownika: wyczyszczona 📰 HISTORIA ZMIAN przy kolejnym otwarciu wracała („Raport przeliczony od Nr 15 419”).
   Przyczyna: odcisk kodów ZESZYTU (`fp.z`) zostawał stary, gdy RAPORT liczył się przed wczytaniem silnika ZESZYTU, a kodów przybyło — z
