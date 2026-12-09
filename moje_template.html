@@ -244,7 +244,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.76.1';
+const APP_VER = '1.76.2';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2335,7 +2335,7 @@ function zzModelView() {
     <div class="hint" style="margin-top:6px"><a class="zzln" href="${ZZ[t].url}">📓 Otwórz ZESZYT ›</a></div></div>
     ${zzHist(zi)}
     <div class="spw"><button data-mwid="s" class="${mWid !== 'z' ? 'on' : ''}">📊 Statystyki</button><button data-mwid="z" class="${mWid === 'z' ? 'on' : ''}">📓 Zeszyt — ten model</button></div>
-    ${mWid === 'z' ? `<div class="box"><h4>📓 Zeszyt — ten model na kartach</h4><div class="hint">Wiersze modelu, pusta trójka, kroki i WIN na kartach ZESZYTU, z nazwami meczów. ◀ ▶ — inne karty.</div><iframe class="pgz" src="${zes}" title="model na zeszycie"></iframe></div>`
+    ${mWid === 'z' ? `<div class="box"><h4>📓 Zeszyt — ten model na kartach</h4><div class="hint">Wiersze modelu, pusta trójka, kroki i WIN na kartach ZESZYTU, z nazwami meczów. ◀ ▶ — inne karty. <b>Przytrzymaj kartę</b> — schowaj / pokaż 📐 progresje (A k1, B k1…); tak samo zostaje w ZESZYCIE.</div><iframe class="pgz" src="${zes}" title="model na zeszycie"></iframe></div>`
       : zzStat(zi) + `<div class="hint" style="margin:2px 0 6px">Pełne statystyki z SZUKAJ W ZESZYCIE (okresy, LOST-y, podgląd):</div><iframe class="ocz" src="${szw}" title="statystyki modelu ZESZYTU"></iframe><a class="btn wide" href="${szw}">🔎 Otwórz w SZUKAJ W ZESZYCIE</a>`}`;
 }
 function zzBefore(t, row) { return zitems.filter(zi => zi.t === t && zi.st !== 'done' && zi.nr === row + 1).map(zi => ({ uid: zi.uid, set: zi.set, krok: zi.krok, zl: zi.zl, nazwa: zi.nazwa, g: ZZ[t].g })); }   // przed wpisaniem kodu: modele ZESZYTU grające na tym wierszu
@@ -2471,7 +2471,7 @@ function rzZeszyt(it) {   // 1.51.0: wszystkie gry modelu RAZEM (wcześniej tylk
   const X = rzA(it); let zn = ''; try { zn = X && X.U && X.U.znacz ? X.U.znacz(X.mi) : ''; } catch (e) {}
   const wsz = rzZnaczWsz(it); if (!zn && !wsz) return '<div class="box"><div class="hint">Nie ma jeszcze gier tego modelu do pokazania na zeszycie (albo RAZEM jeszcze się wczytuje).</div></div>';
   window.__ZNACZ = wsz || zn.split(',').map(x => { const [nr, ...r] = x.split(':'); let v = r.join(':'); try { v = decodeURIComponent(v); } catch (e) {} return `${nr}:${v.replace(/,/g, ' ')}`; }).join(',');
-  return `<div class="box"><h4>📓 Zeszyt — wszystkie gry</h4><div class="hint">Cała historia modelu na kartach ZESZYTU (od pierwszego wiersza): STEP, TRIGGER, kroki, WIN / BUST i zakład do gry, z nazwami meczów. Otwiera się na bieżącej grze — ◀ cofa do wcześniejszych gier.</div>
+  return `<div class="box"><h4>📓 Zeszyt — wszystkie gry</h4><div class="hint">Cała historia modelu na kartach ZESZYTU (od pierwszego wiersza): STEP, TRIGGER, kroki, WIN / BUST i zakład do gry, z nazwami meczów. Otwiera się na bieżącej grze — ◀ cofa do wcześniejszych gier. <b>Przytrzymaj kartę</b> — schowaj / pokaż 📐 progresje (A k1, B k1…); tak samo zostaje w ZESZYCIE.</div>
     <iframe class="pgz" src="/zeszyt/${it.t === 't60' ? 't60.html' : ''}?znacz=@" title="wszystkie gry na zeszycie"></iframe></div>`;
 }
 // 1.42.0: wszystkie cykle modelu RAZEM (krok WIN / 9 = LOST) — tabela RAZEM podaje je przy liczeniu oceny (window.top.__relG = [{K, er}])
@@ -2552,7 +2552,7 @@ function modelPelne(it, oc) {
     <li>Przegrana → następny krok: 8 · 8 · 16 · 32 · 64 · 128 · 256 · 512 zł. WIN → od nowa k1. Przegrany krok 8 = <b>BUST</b>.</li></ol></details>`;   // 1.46.0: zwijane (zapamiętane)
   h += `<div class="spw"><button data-mwid="s" class="${mWid === 's' ? 'on' : ''}">📊 Statystyki</button><button data-mwid="z" class="${mWid === 'z' ? 'on' : ''}">📓 Zeszyt — wszystkie gry</button></div>`;
   if (mWid === 'z') {   // bieżąca gra na kartach ZESZYTU (z nazwami meczów) zamiast statystyk i tabeli 20 wierszy
-    h += `<div class="box"><h4>📓 Zeszyt — wszystkie gry</h4><div class="hint">Cała historia modelu na kartach ZESZYTU (od pierwszego wiersza): STEP, TRIGGER, kroki, WIN / BUST i zakład do gry, z nazwami meczów. Otwiera się na bieżącej grze — ◀ cofa do wcześniejszych gier.</div>
+    h += `<div class="box"><h4>📓 Zeszyt — wszystkie gry</h4><div class="hint">Cała historia modelu na kartach ZESZYTU (od pierwszego wiersza): STEP, TRIGGER, kroki, WIN / BUST i zakład do gry, z nazwami meczów. Otwiera się na bieżącej grze — ◀ cofa do wcześniejszych gier. <b>Przytrzymaj kartę</b> — schowaj / pokaż 📐 progresje (A k1, B k1…); tak samo zostaje w ZESZYCIE.</div>
       <iframe class="pgz" src="/zeszyt/${it.t === 't60' ? 't60.html' : ''}?znacz=@" title="wszystkie gry na zeszycie"></iframe></div>`;
     window.__ZNACZ = znaczWsz(lab, n);
     if (!zBank) h += bankBox(it);
@@ -3673,7 +3673,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   const b = document.createElement('button'); b.id = 'uwBtn'; b.className = 'thm'; b.title = 'Uwaga do appki (też głosem)'; b.setAttribute('aria-label', 'Uwaga do appki');
   ab.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); uwOpen(); }); uwBadge();
 })();
-window.addEventListener('storage', () => reload());
+window.addEventListener('storage', e => { if (e && e.key === 'zeszyt_v1_prog_on') return; reload(); });   // 1.76.2: pokaż / schowaj progresje (przytrzymanie karty w ramce ZESZYTU) — ramka przerysowuje się sama, MOJE nie przelicza ekranu (karta zostaje)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { reload(); ghSchedule(2000); } else ghFlush(); });   // otwarte → szybko sprawdź zmiany z innych urządzeń
 setInterval(() => { if (!document.hidden && !ghT && !ghBusy) ghSchedule(1000); }, 180000);   // co 3 min, gdy MOJE jest na ekranie
 window.addEventListener('pagehide', ghFlush);
