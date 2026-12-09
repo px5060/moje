@@ -586,6 +586,14 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎨 BANK: jednakowe kolory cyfr na kafelku, cieńsze cyfry (1.75.2)
+- Pytanie użytkownika: dlaczego na jednych niebieskich kafelkach cyfry są niebieskie, a na innych białe. Niebieskie cyfry na ciemnym
+  tle w niebieskiej obwódce miał stan ⏸ `held` (bank przegrał swoje okno w tym cyklu i czeka na koniec cyklu modelu), białe na
+  pełnym niebieskim — zwykłe „czeka” (`wait`).
+- Od 1.75.2 kafelek banku z % (`pc`): **niebieski — białe cyfry** (także ⏸ `held`: to samo niebieskie tło `#2c5d9e`, różni się
+  tylko jasną obwódką), **pomarańczowy (gra teraz) — czarne**, **żółty (za chwilę) — czarne**; kreska w kolorze cyfr.
+  Cyfry mniejsze i cieńsze: 8,5 px, grubość 700 (było 9,5 px, 900). Kafelki bez % (modele progresji, litery T / H / C) — bez zmian.
+
 ## 🎯 BANK: kafelek bez litery, kreska na pół — u góry do limitu, na dole okno (1.75.1)
 - Prośba użytkownika (po zrzutach 1.75.0): litery usunąć, kafelek przedzielić kreską na pół; **u góry** szansa od obecnego kroku do
   końca limitu (+3 k9, +5 k10), **na dole** szansa w oknie, w którym bank jest (k1–3 / k4–6 / k7–9, przy +5 k1–5 / k6–10).
