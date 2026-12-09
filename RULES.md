@@ -586,6 +586,19 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎯 BANK: % szansy na obecnym kafelku — w oknie i do limitu (1.75.0)
+- Prośba użytkownika: kolory kafelka zostają (T pomarańczowy, H żółty, C niebieski), a na **obecnym kafelku** ma być procent szansy.
+  Najpierw tylko BANK (modele progresji — później, po obejrzeniu). Dla banku dwie liczby: szansa w **oknie**, w którym bank jest
+  (+3: k1–3 / k4–6 / k7–9, +5: k1–5 / k6–10), i szansa **od tego kroku do limitu** (+3 k9, +5 k10).
+- Liczby z `bankOf` — te same co w 📊 statystykach modelu, tabela „Szansa na zamknięcie banku (od teraz)”: u góry = `p1` (kolumna
+  „szansa” okna; w bieżącym cyklu tylko cykle, w których model też przegrał już tyle zakładów), na dole = „łącznie” ostatniego okna
+  do limitu (`steps[…].cum`). ⏸ Bank czeka (przegrał okno w tym cyklu) — liczby dla okna, które zagra po końcu cyklu modelu.
+  W ostatnim oknie (k7–9 / k6–10) obie liczby są równe. Zaokrąglone do całych %, bez znaku %.
+- Kafelek (`mtCellsA`, klasa `pc`): u góry mała litera T / H / C (H z liczbą wierszy obok: H₂), niżej szansa w oknie (pogrubiona),
+  na dole do limitu. Połówka wiersza banku z liczbami ma 30 px (`tr.bp.bpc`, wcześniej 21 px). Działa w tabeli BANK i u gości
+  BANK na tabeli TERAZ. Bez liczb: LOST banku, WIN, model bez zakończonych cykli. Legenda tabeli: „🎯 BANK — % na obecnym kafelku”.
+- Przykład (T60, P2609): +3 ⏸ czeka, następne okno k4–6 → **74** / **93** (do k9); +5 k5 → **37** / **93** (do k10) — jak w statystykach.
+
 ## 🎯 Podświetlenie tylko do obecnego kafelka (1.74.1)
 - Prośba użytkownika (po przykładzie z 1.74.0): podświetlenie wiersza ma iść tylko do ostatniego kafelka — tego z T / H / C (albo ✔,
   LOST) — a nie po pustych kratkach do kolumny LOST; przy przeskoku na następny krok podświetlenie sięga o kafelek dalej.
