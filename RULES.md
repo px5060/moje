@@ -787,3 +787,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
     ZESZYT — dymek (zakłady ZESZYTU w ZAKŁADY → 📓 ZESZYT).
 - Okienko (`mtAsk`): dwa duże przyciski, dotknięcie obok = nie. Po przytrzymaniu przez 350 ms dotknięcia są blokowane (żeby puszczenie palca
   nie otworzyło historii).
+
+## 📓 Zeszyt w statystykach modelu: przytrzymanie karty chowa progresje (1.76.2 + ZESZYT 1.36.0)
+- Prośba użytkownika: w statystykach modelu (📓 Zeszyt — wszystkie gry / ten model) widać 📐 progresje od Claude (A k1, B k1…) — osobną grę;
+  chowanie ich musi działać tu, bez cofania się do ZESZYTU.
+- **Przytrzymanie karty** w ramce ZESZYTU w MOJE pokazuje / chowa progresje i zapisuje to w ZESZYCIE (`zeszyt_v1_prog_on`, wspólne dla T50 i T60);
+  schowane w MOJE są schowane w ZESZYCIE i odwrotnie (otwarty ZESZYT przerysowuje się sam). Podpowiedź pod nagłówkiem ramki.
+- Zwykłe dotknięcie karty w ramce nic nie robi (bez wpisu meczu), przewracanie — ◀ ▶. MOJE nie przelicza ekranu po tej zmianie
+  (zdarzenie `storage` z kluczem `zeszyt_v1_prog_on` pomijane), więc ramka zostaje na oglądanej karcie.
