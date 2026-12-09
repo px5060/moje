@@ -586,6 +586,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 📊 Tabela zawsze zwinięta — otwiera ją dopiero dotknięcie (1.76.1)
+- Zgłoszenie użytkownika: na T50 tabela MOJE MODELE była rozwinięta od razu po wejściu na TERAZ, a po zjechaniu do niej startowały
+  animacje zmian. Przyczyna: stan rozwinięcia był zapamiętany na stałe (`moje_v1_fold`, klucz `mt2-T` / `mt2-L` / `mt2-B`)
+  i wspólny dla T50 i T60 — raz otwarta tabela była otwarta przy każdym następnym wejściu.
+- Od 1.76.1 tabela 📊 (TERAZ, LOST, BANK) **zawsze startuje zwinięta**; otwiera ją dotknięcie. Otwarta zostaje, dopóki jesteś na tej
+  samej zakładce i tabeli (T50 / T60) — także po nowych kodach, odświeżeniu ekranu i powrocie ze statystyk modelu. Zwija się po
+  zmianie zakładki (TERAZ / LOST / BANK …), przełączeniu T50 ↔ T60, wyjściu z appki (appka w tle) i ponownym uruchomieniu.
+- Stan tylko w pamięci (`MTOPEN`, klucz tabeli `t50T` …; sygnatura zakładka + tabela w `render`). Stare klucze `mt2-*`
+  w `moje_v1_fold` zostają, ale nie są używane. ✨N i animacje zmian / wejść czekają, aż tabelę otworzysz.
+
 ## 🎯 Progresja: % szansy na obecnym kafelku — do k8, na k1–k3 też % wygranych na k1–k3 (1.76.0)
 - Prośba użytkownika (po bankach 1.75.x): na kafelkach zwykłej progresji jedna liczba — szansa do k8; na k1–k3 kafelek przedzielony
   kreską, na dole % wygranych na krokach 1–3; od k4 już jedna liczba na całym kafelku. Procent na jednym kroku — nie (nic nie mówi).
