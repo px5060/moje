@@ -586,6 +586,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎯 BANK: kafelek bez litery, kreska na pół — u góry do limitu, na dole okno (1.75.1)
+- Prośba użytkownika (po zrzutach 1.75.0): litery usunąć, kafelek przedzielić kreską na pół; **u góry** szansa od obecnego kroku do
+  końca limitu (+3 k9, +5 k10), **na dole** szansa w oknie, w którym bank jest (k1–3 / k4–6 / k7–9, przy +5 k1–5 / k6–10).
+- Kafelek banku z liczbami nie ma litery T / H / C ani liczby wierszy przy H — stan pokazuje kolor (pomarańczowy gra teraz,
+  żółty za chwilę, niebieski czeka, w obwódce ⏸ czeka na koniec cyklu modelu); za ile wierszy — znaczki przy nagłówku tabeli.
+  Obie liczby tej samej wielkości, między nimi pozioma kreska (`.pcs b+b{border-top}`). Reszta jak w 1.75.0.
+
 ## 🎯 BANK: % szansy na obecnym kafelku — w oknie i do limitu (1.75.0)
 - Prośba użytkownika: kolory kafelka zostają (T pomarańczowy, H żółty, C niebieski), a na **obecnym kafelku** ma być procent szansy.
   Najpierw tylko BANK (modele progresji — później, po obejrzeniu). Dla banku dwie liczby: szansa w **oknie**, w którym bank jest
