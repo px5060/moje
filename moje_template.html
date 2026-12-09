@@ -244,7 +244,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.76.0';
+const APP_VER = '1.76.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1754,7 +1754,7 @@ function mtBox(t, kind, rows, roz, title) {   // kind: T (TERAZ) / L (LOST) / B 
     + (roz.length > 40 ? `<tr class="emp"><td ${span}>+ ${roz.length - 40} starszych (📰 HISTORIA ZMIAN na TERAZ)</td></tr>` : '');
   mtCur = null;
   const nfm = new Set([...R.flatMap(o => o.pair || [o]).filter(o => o.fl || o.ap).map(o => o.snk), ...roz.filter(o => o.fl).map(o => o.uid || o.lab)]).size;   // ✨ ile modeli ze zmianą (znaczek na zwiniętej tabeli)
-  return `<details class="sec smt" data-flk="${key}" ${foldAt('mt2-' + kind, 0)}><summary class="sh"><span>${title} · ${all}${ileH.length ? `<b class="soon">${ileH.join(',')}</b>` : ''}${ileT ? `<i class="nb">${ileT}</i>` : ''}${roz.length ? ` <b class="rpnew">${roz.length} NOWE</b>` : ''}${nfm && FL.on == null ? ` <b class="mtfx" title="tyle modeli zmieniło się od ostatniego otwarcia tabeli — otwórz: rozbłysk i klocki">✨${nfm}</b>` : ''}</span><span class="m">T teraz · H za chwilę · C czeka</span></summary>
+  return `<details class="sec smt" data-flk="${key}"${MTOPEN.has(key) ? ' open' : ''}><summary class="sh"><span>${title} · ${all}${ileH.length ? `<b class="soon">${ileH.join(',')}</b>` : ''}${ileT ? `<i class="nb">${ileT}</i>` : ''}${roz.length ? ` <b class="rpnew">${roz.length} NOWE</b>` : ''}${nfm && FL.on == null ? ` <b class="mtfx" title="tyle modeli zmieniło się od ostatniego otwarcia tabeli — otwórz: rozbłysk i klocki">✨${nfm}</b>` : ''}</span><span class="m">T teraz · H za chwilę · C czeka</span></summary>
     <div class="mtbar"><button class="btn sm${gra ? ' on' : ''}" data-mtgra="${gra ? 0 : 1}">${gra ? '☰ pokaż wszystkie' : '⤢ tylko grające'}</button></div>
     <table class="mt${bw ? ' mtb' : ''}${nfl + nap ? ' hasfl' : ''}${nfl + nap && FL.on != null ? ' flon' : ''}"${nfl + nap && FL.on != null ? ` style="--fld:-${FL.on}ms"` : ''}><thead><tr><th class="m">model</th>${bw ? '<th class="bw"></th>' : ''}${Array.from({ length: nc }, (_, i) => `<th>k${i + 1}</th>`).join('')}<th class="l">LOST</th></tr></thead><tbody>${b}</tbody></table>${MTLEG()}
     ${roz.length ? `<button class="btn" style="width:100%;margin-top:8px" data-rpseen="${t}">✓ Przejrzane — wyczyść „rozstrzygnięte”</button>` : ''}</details>`;
@@ -1856,6 +1856,11 @@ function rpOpen(u) {   // wpis RAPORTU / „rozstrzygnięty” w tabeli → stat
     RPF = x; rpGo = 1; mWid = 's'; return go(inM && !(x.bank && inB) ? 'model' : 'bankm', x.uid);
 }
 let RPFL = null;   // kafelek do mignięcia po przytrzymaniu wpisu — miga dalej także po odświeżeniu ekranu (np. gdy doczyta się RAZEM / ZESZYT)
+// 📊 tabela modeli: zawsze zwinięta — otwiera ją dopiero dotknięcie; otwarta zostaje na tej zakładce (też po nowych kodach i po
+// statystykach modelu), zwija się po zmianie zakładki, T50 / T60 i po wyjściu z appki (1.76.1; wcześniej stan zapamiętany na stałe, wspólny dla T50 i T60)
+const MTOPEN = new Set(); let mtNavS = '';
+document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.matches || !d.matches('details.smt[data-flk]')) return; if (d.open) MTOPEN.add(d.dataset.flk); else MTOPEN.delete(d.dataset.flk); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; MTOPEN.clear(); document.querySelectorAll('details.smt[open]').forEach(d => { d.open = false; }); });
 function rpFlash() {
   if (!RPFL || Date.now() > RPFL.until) { RPFL = null; return null; }
   const q = CSS.escape(RPFL.uid), el = document.querySelector(`#main [data-u="${q}"],#main [data-bkm="${q}"],#main [data-zz="${q}"]`); if (!el) return null;   // kafelek TERAZ / LOST albo wiersz BANK
@@ -3297,6 +3302,7 @@ function render() {
   $('ver').textContent = APP_VER;
   const v = view === 'model' || view === 'zzm' ? back : view === 'bankm' ? 'bank' : view === 'ocm' ? 'ocen' : view === 'zakm' ? 'zak' : view;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v + '|' + only !== mtNavS) { mtNavS = v + '|' + only; MTOPEN.clear(); }   // 📊 tabela zwinięta po zmianie zakładki / T50 / T60
   // znaczki na dolnym pasku tylko dla wybranej tabeli (T50 albo T60) — jak na przycisku T50 / T60
   $('navT').innerHTML = `TERAZ${allBadges(only)}`;
   // znaczki jak na TERAZ: żółty = za ile wierszy grają (2, 3), pomarańczowy = ile gra na następnym wierszu
