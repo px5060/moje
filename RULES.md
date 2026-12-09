@@ -586,6 +586,63 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎨 BANK: ⏸ „czeka na koniec cyklu” bez obwódki (1.75.3)
+- Prośba użytkownika: kafelek banku z % w stanie ⏸ `held` (bank przegrał swoje okno w tym cyklu, czeka na WIN / LOST modelu,
+  dopiero w następnym cyklu gra kolejne okno) wygląda tak samo jak zwykłe „czeka” (`wait`): niebieskie tło, białe cyfry, bez
+  obwódki. Różnicę widać w wierszu listy BANK („bank przegrał k… · model gra dalej bez banku · po WIN modelu bank gra k…”)
+  i w statystykach modelu. Kafelki z literą (bez %) — bez zmian.
+
+## 🎨 BANK: jednakowe kolory cyfr na kafelku, cieńsze cyfry (1.75.2)
+- Pytanie użytkownika: dlaczego na jednych niebieskich kafelkach cyfry są niebieskie, a na innych białe. Niebieskie cyfry na ciemnym
+  tle w niebieskiej obwódce miał stan ⏸ `held` (bank przegrał swoje okno w tym cyklu i czeka na koniec cyklu modelu), białe na
+  pełnym niebieskim — zwykłe „czeka” (`wait`).
+- Od 1.75.2 kafelek banku z % (`pc`): **niebieski — białe cyfry** (także ⏸ `held`: to samo niebieskie tło `#2c5d9e`, różni się
+  tylko jasną obwódką), **pomarańczowy (gra teraz) — czarne**, **żółty (za chwilę) — czarne**; kreska w kolorze cyfr.
+  Cyfry mniejsze i cieńsze: 8,5 px, grubość 700 (było 9,5 px, 900). Kafelki bez % (modele progresji, litery T / H / C) — bez zmian.
+
+## 🎯 BANK: kafelek bez litery, kreska na pół — u góry do limitu, na dole okno (1.75.1)
+- Prośba użytkownika (po zrzutach 1.75.0): litery usunąć, kafelek przedzielić kreską na pół; **u góry** szansa od obecnego kroku do
+  końca limitu (+3 k9, +5 k10), **na dole** szansa w oknie, w którym bank jest (k1–3 / k4–6 / k7–9, przy +5 k1–5 / k6–10).
+- Kafelek banku z liczbami nie ma litery T / H / C ani liczby wierszy przy H — stan pokazuje kolor (pomarańczowy gra teraz,
+  żółty za chwilę, niebieski czeka, w obwódce ⏸ czeka na koniec cyklu modelu); za ile wierszy — znaczki przy nagłówku tabeli.
+  Obie liczby tej samej wielkości, między nimi pozioma kreska (`.pcs b+b{border-top}`). Reszta jak w 1.75.0.
+
+## 🎯 BANK: % szansy na obecnym kafelku — w oknie i do limitu (1.75.0)
+- Prośba użytkownika: kolory kafelka zostają (T pomarańczowy, H żółty, C niebieski), a na **obecnym kafelku** ma być procent szansy.
+  Najpierw tylko BANK (modele progresji — później, po obejrzeniu). Dla banku dwie liczby: szansa w **oknie**, w którym bank jest
+  (+3: k1–3 / k4–6 / k7–9, +5: k1–5 / k6–10), i szansa **od tego kroku do limitu** (+3 k9, +5 k10).
+- Liczby z `bankOf` — te same co w 📊 statystykach modelu, tabela „Szansa na zamknięcie banku (od teraz)”: u góry = `p1` (kolumna
+  „szansa” okna; w bieżącym cyklu tylko cykle, w których model też przegrał już tyle zakładów), na dole = „łącznie” ostatniego okna
+  do limitu (`steps[…].cum`). ⏸ Bank czeka (przegrał okno w tym cyklu) — liczby dla okna, które zagra po końcu cyklu modelu.
+  W ostatnim oknie (k7–9 / k6–10) obie liczby są równe. Zaokrąglone do całych %, bez znaku %.
+- Kafelek (`mtCellsA`, klasa `pc`): u góry mała litera T / H / C (H z liczbą wierszy obok: H₂), niżej szansa w oknie (pogrubiona),
+  na dole do limitu. Połówka wiersza banku z liczbami ma 30 px (`tr.bp.bpc`, wcześniej 21 px). Działa w tabeli BANK i u gości
+  BANK na tabeli TERAZ. Bez liczb: LOST banku, WIN, model bez zakończonych cykli. Legenda tabeli: „🎯 BANK — % na obecnym kafelku”.
+- Przykład (T60, P2609): +3 ⏸ czeka, następne okno k4–6 → **74** / **93** (do k9); +5 k5 → **37** / **93** (do k10) — jak w statystykach.
+
+## 🎯 Podświetlenie tylko do obecnego kafelka (1.74.1)
+- Prośba użytkownika (po przykładzie z 1.74.0): podświetlenie wiersza ma iść tylko do ostatniego kafelka — tego z T / H / C (albo ✔,
+  LOST) — a nie po pustych kratkach do kolumny LOST; przy przeskoku na następny krok podświetlenie sięga o kafelek dalej.
+- Kratki za obecnym kafelkiem dostają klasę `po` (`mtCells`): ostatnia niepusta kratka k1…k(nc) w nowym **albo starym** stanie
+  (przy rozbłysku liczy się dalszy z nich — np. TRÓJKA T na k7 → C na k8: podświetlenie do k8), kolumna LOST tylko gdy jest w niej LOST.
+- Dotyczy obu podświetleń: ✨ rozbłysku zmiany (żółta ramka: nazwa + kratki do obecnego kafelka) i 🚪 wejścia z LOST / BANK (obrót
+  kafelków po kolei od k1 do T / H, `--ai` tylko na tych kratkach). Kratki odwracane jak klocki (`fx`) — bez zmian. Model po LOST
+  (✗ do limitu + LOST) świeci do kolumny LOST.
+
+## 🚪 Tabela TERAZ: wejście modelu z LOST / BANK — kafelki obracają się po kolei (1.74.0)
+- Prośba użytkownika: modele z LOST i BANK trafiają do tabeli TERAZ tylko na 🟨 ZA CHWILĘ i 🟧 GRAJ TERAZ (bez zmian: gdy grają teraz
+  albo za 2–3 wiersze — BANK osobno okno +3 i +5; z C wychodzą z tabeli i widać je w tabelach swoich zakładek LOST / BANK). Przy wejściu mają mieć **inne podświetlenie niż zmiana modelu**: każdy kafelek obraca się po kolei do ostatniej kolumny.
+- **Wejście** = gość (`gs`: wiersz z LOST albo BANK na tabeli TERAZ) pojawił się w wierszach od ostatniego pokazania tabeli (to samo
+  „od kiedy” co ✨ rozbłysk, `mtFl` → `since`). Czas wejścia: `moje_v1_mtgs` = `{ "t60T": { uid[#okno]: ts } }` (tylko na tym urządzeniu,
+  jak `mtfl` / `mtsn` — `GH_SKIP`). Gość, który na chwilę zniknął z wierszy (RAZEM przelicza się w tle po nowym kodzie), pamięta czas
+  wejścia z Nr (`"t60T~"`): wraca przy tym samym Nr = to samo wejście, bez powtórki. Wyjście (C) i ponowne wejście po nowych kodach =
+  nowe wejście.
+- Wygląd (klasa `ap` na wierszu): kafelki k1 → … do obecnego kafelka (od 1.74.1; w 1.74.0 do LOST) obracają się wokół pionowej osi (`mtap`, 0,6 s) jeden po drugim co 0,12 s
+  (`--ai`), nazwa modelu świeci 3 razy na niebiesko (`mtapm`). **Bez żółtej ramki** rozbłysku — wejście zastępuje rozbłysk w tym wierszu;
+  żółta ramka / odwracanie kratek (1.70.0 / 1.71.0) zostają dla modeli, którym kody zmieniły historię.
+- ✨N przy zwiniętej tabeli liczy także wejścia; animacja idzie przy pierwszym otwarciu tabeli (jak rozbłysk) i potem już się nie
+  powtarza. Legenda tabeli: „Wejście”.
+
 ## ▶ do gry także dla modeli RAZEM — w ✅ ZAKOŃCZONE na TERAZ i w LOST (1.73.0)
 - Prośba użytkownika: model po WIN ląduje w ✅ ZAKOŃCZONE; przycisk powrotu do puli ma być też dla RAZEM i dla LOST.
 - Droga modelu (bez zmian): po pierwszym wyniku od dodania (WIN albo LOST k8) model jest w ✅ ZAKOŃCZONE (TERAZ, na dole) i nie ma go
