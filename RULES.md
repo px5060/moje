@@ -586,6 +586,12 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎨 BANK: ⏸ „czeka na koniec cyklu” bez obwódki (1.75.3)
+- Prośba użytkownika: kafelek banku z % w stanie ⏸ `held` (bank przegrał swoje okno w tym cyklu, czeka na WIN / LOST modelu,
+  dopiero w następnym cyklu gra kolejne okno) wygląda tak samo jak zwykłe „czeka” (`wait`): niebieskie tło, białe cyfry, bez
+  obwódki. Różnicę widać w wierszu listy BANK („bank przegrał k… · model gra dalej bez banku · po WIN modelu bank gra k…”)
+  i w statystykach modelu. Kafelki z literą (bez %) — bez zmian.
+
 ## 🎨 BANK: jednakowe kolory cyfr na kafelku, cieńsze cyfry (1.75.2)
 - Pytanie użytkownika: dlaczego na jednych niebieskich kafelkach cyfry są niebieskie, a na innych białe. Niebieskie cyfry na ciemnym
   tle w niebieskiej obwódce miał stan ⏸ `held` (bank przegrał swoje okno w tym cyklu i czeka na koniec cyklu modelu), białe na
