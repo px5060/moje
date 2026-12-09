@@ -586,6 +586,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🔍 BANK: większe kafelki w tabeli BANK (1.75.4)
+- Prośba użytkownika: kafelki w tabeli BANK trochę większe — modeli w banku jest zawsze mało.
+- Tylko tabela BANK (`table.mt.mtb`; tabela TERAZ bez zmian): połówka wiersza banku z % ma 40 px (było 30), cyfry 11 px (było 8,5),
+  ✗ 12 px. Kafelki szersze (ok. 18 px zamiast 15) — kolumna nazwy 27% (było 35%), LOST 8% (było 10%).
+- Nazwa modelu w tabeli BANK łamie się po „·” (`<wbr>`), np. „S+60·x1x·” / „P3630” — cały numer modelu widać; ocena i litery
+  Skarbka pod nazwą też mogą przejść do następnej linii.
+
 ## 🎨 BANK: ⏸ „czeka na koniec cyklu” bez obwódki (1.75.3)
 - Prośba użytkownika: kafelek banku z % w stanie ⏸ `held` (bank przegrał swoje okno w tym cyklu, czeka na WIN / LOST modelu,
   dopiero w następnym cyklu gra kolejne okno) wygląda tak samo jak zwykłe „czeka” (`wait`): niebieskie tło, białe cyfry, bez
