@@ -586,6 +586,20 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - **Przytrzymanie** wiersza (także kratek) — bez zmian: „Usunąć … z MOJE?” Tak / Nie.
 - Licznik użycia: `mtn:stat` (nazwa), `mth:hist` (kratki), `mthx:stat|all|x` (przyciski okienka).
 
+## 🎯 Progresja: % szansy na obecnym kafelku — do k8, na k1–k3 też % wygranych na k1–k3 (1.76.0)
+- Prośba użytkownika (po bankach 1.75.x): na kafelkach zwykłej progresji jedna liczba — szansa do k8; na k1–k3 kafelek przedzielony
+  kreską, na dole % wygranych na krokach 1–3; od k4 już jedna liczba na całym kafelku. Procent na jednym kroku — nie (nic nie mówi).
+- **U góry (od k4 — jedyna liczba)**: szansa na WIN od obecnego kroku do k8 = ile serii z historii modelu, które doszły do tego kroku
+  (przegrały wcześniejsze), wygrało do k8. Ta sama liczba co w 🧭 Skarbku, zasada 3 (`trHist`: „z k… do k8 w historii: w/r serii”).
+- **Na dole (tylko k1–k3)**: % wszystkich serii modelu wygranych na k1–k3 (cała historia, od k1) — na k1, k2 i k3 ta sama liczba
+  (cecha modelu: jak często zamyka się tanio).
+- Bledsza górna cyfra: od tego kroku w historii mniej niż 20 serii (próg Skarbka) — np. 100 z 8 serii nie jest pewne.
+- Historia (`mtPcM`): modele MOJE (SZUKAJ / S+ / LOST) z silnika (`it.r.ev`), modele RAZEM z tabeli RAZEM (`trEv` — jak Skarbek;
+  póki RAZEM się wczytuje — litera). Kafelki bez litery T / H / C (stan — kolor, jak w banku), cyfry białe na niebieskim, czarne na
+  pomarańczowym i żółtym; jedna liczba 11 px. Tabele TERAZ i LOST. Legenda: „🎯 Progresja — % na obecnym kafelku”.
+- Przykład (T60): P2629 k4 → **94** (33/35), P5070 k7 → **93** bledsza (13/14), TRÓJKA k7 → **80** bledsza (8/10),
+  P277 k1 → **99** / **75**.
+
 ## 🔍 BANK: większe kafelki w tabeli BANK (1.75.4)
 - Prośba użytkownika: kafelki w tabeli BANK trochę większe — modeli w banku jest zawsze mało.
 - Tylko tabela BANK (`table.mt.mtb`; tabela TERAZ bez zmian): połówka wiersza banku z % ma 40 px (było 30), cyfry 11 px (było 8,5),
