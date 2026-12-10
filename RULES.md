@@ -795,3 +795,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   schowane w MOJE są schowane w ZESZYCIE i odwrotnie (otwarty ZESZYT przerysowuje się sam). Podpowiedź pod nagłówkiem ramki.
 - Zwykłe dotknięcie karty w ramce nic nie robi (bez wpisu meczu), przewracanie — ◀ ▶. MOJE nie przelicza ekranu po tej zmianie
   (zdarzenie `storage` z kluczem `zeszyt_v1_prog_on` pomijane), więc ramka zostaje na oglądanej karcie.
+
+## ⚠ Kody niezgodne z GitHub: baner „⬇ Weź kody z GitHub” (1.77.0)
+- Problem użytkownika: MOJE na komputerze z nowym kluczem — ZESZYT T60 dostał wszystkie kody, T50 nie (opisy meczów tak). Przyczyna: na
+  komputerze był wpisany inny kod T50 (Nr 15 706: tu 000, w GitHub 001), którego stary klucz już nie wysłał. Łączenie kodów: dłuższy ciąg wygrywa
+  tylko, gdy drugi jest jego początkiem; różne kody po obu stronach = konflikt → zostają kody z tego urządzenia, a błąd był widać tylko w KODY.
+- Od 1.77.0 przy konflikcie MOJE zapamiętuje go (`moje_v1_gh` → `konf`: tabela, Nr tu / w GitHub, pierwsza różnica) i pokazuje czerwony baner
+  na TERAZ i w KODY: „⚠ Kody T50 na tym urządzeniu nie zgadzają się z GitHub … ⬇ Weź kody T50 z GitHub”.
+- Przycisk bierze z GitHub **tylko kody tabel w konflikcie** (listy są już połączone), ustawia je jako bazę łączenia i od razu synchronizuje.
+  Kody z tego urządzenia zostawia się jak dotąd: KODY → ☁ Wyślij teraz (pytanie mówi teraz wprost, że kody drugiego urządzenia w GitHub zostaną zastąpione).
+- Baner znika po udanej synchronizacji (zgodne kody), „⬇ Przywróć z GitHub” i nowym kluczu.
