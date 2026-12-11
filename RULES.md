@@ -805,3 +805,12 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Przycisk bierze z GitHub **tylko kody tabel w konflikcie** (listy są już połączone), ustawia je jako bazę łączenia i od razu synchronizuje.
   Kody z tego urządzenia zostawia się jak dotąd: KODY → ☁ Wyślij teraz (pytanie mówi teraz wprost, że kody drugiego urządzenia w GitHub zostaną zastąpione).
 - Baner znika po udanej synchronizacji (zgodne kody), „⬇ Przywróć z GitHub” i nowym kluczu.
+
+## RAZEM: wszystkie kody STEP w starszych grach · „Od dodania” po LOST (1.77.1)
+- Problem użytkownika (R60 BUST B0A, Zeszyt — wszystkie gry): „na każdej stronie inna ilość STEP-ów i TRIGGERÓW”. Bieżąca gra (z RAZEM) miała
+  wszystkie kody STEP (SERIA ×3 → 3 kody) i TRIGGERA, a starsze gry tylko ostatni kod STEP (kolumna stanu „STEP ✓”).
+- Od 1.77.1 starsze gry biorą kody STEP z łańcucha zakładu RAZEM (`A.chain(mi, i).step`), tak jak od 1.62.0 kody TRIGGERA. Kod, który jest
+  ostatnim kodem STEP i zarazem pierwszym kodem TRIGGERA (silnik na to pozwala, np. B0A: 000 000 **000** → 000 = 0xx → xx0), ma jeden znaczek
+  „STEP / TRIGGER” — także w bieżącej grze. Znaczki kroków, WIN i LOST bez zmian.
+- Ekran modelu RAZEM: „Od dodania: ✖ LOST w Nr …” (wynik tamtego cyklu) + „tamten cykl zamknięty — teraz nowy cykl #N (od k1)”, gdy po LOST
+  model gra już nowy cykl (przegrany k8 = LOST, potem od k1 — zasady tabeli BUST w RAZEM T60).
