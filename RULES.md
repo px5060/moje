@@ -805,3 +805,32 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Przycisk bierze z GitHub **tylko kody tabel w konflikcie** (listy są już połączone), ustawia je jako bazę łączenia i od razu synchronizuje.
   Kody z tego urządzenia zostawia się jak dotąd: KODY → ☁ Wyślij teraz (pytanie mówi teraz wprost, że kody drugiego urządzenia w GitHub zostaną zastąpione).
 - Baner znika po udanej synchronizacji (zgodne kody), „⬇ Przywróć z GitHub” i nowym kluczu.
+
+## RAZEM: wszystkie kody STEP w starszych grach · „Od dodania” po LOST (1.77.1)
+- Problem użytkownika (R60 BUST B0A, Zeszyt — wszystkie gry): „na każdej stronie inna ilość STEP-ów i TRIGGERÓW”. Bieżąca gra (z RAZEM) miała
+  wszystkie kody STEP (SERIA ×3 → 3 kody) i TRIGGERA, a starsze gry tylko ostatni kod STEP (kolumna stanu „STEP ✓”).
+- Od 1.77.1 starsze gry biorą kody STEP z łańcucha zakładu RAZEM (`A.chain(mi, i).step`), tak jak od 1.62.0 kody TRIGGERA. Kod, który jest
+  ostatnim kodem STEP i zarazem pierwszym kodem TRIGGERA (silnik na to pozwala, np. B0A: 000 000 **000** → 000 = 0xx → xx0), ma jeden znaczek
+  „STEP / TRIGGER” — także w bieżącej grze. Znaczki kroków, WIN i LOST bez zmian.
+- Ekran modelu RAZEM: „Od dodania: ✖ LOST w Nr …” (wynik tamtego cyklu) + „tamten cykl zamknięty — teraz nowy cykl #N (od k1)”, gdy po LOST
+  model gra już nowy cykl (przegrany k8 = LOST, potem od k1 — zasady tabeli BUST w RAZEM T60).
+
+## Zeszyt — wszystkie gry: STEP / TRIGGER zawsze tak samo w każdej grze (1.77.2)
+- Prośba użytkownika: „sprawdź, żeby na innych modelach też zawsze były odpowiednio widoczne STEP-y i TRIGGERY, a nie raz tak, raz inaczej”.
+  Sprawdzone automatycznie każda gra (ostatnie ~700 wierszy) każdego modelu RAZEM T50 / T60 (wszystkie tabele i grupy) i modeli SZUKAJ / S+ / LOST w MOJE.
+- Znaczniki STEP i TRIGGER w RAZEM biorą się teraz **tylko z silnika tabeli**, nie z dopasowania tekstu kolumny GRA:
+  - tabele z łańcuchem zakładu (`A.chain`: T50 T1, T200, 2T · T60 TOP5, TOP7, BUST, TRÓJKA) — kody `step` i `trig` łańcucha każdej gry;
+  - tabele bez łańcucha (T50 TRÓJKA, SLOT2 · T60 PIKOFF, MIX3) — okno etykiet jednego triggera (`trig#N` / `TRIGGER #N`) w kolumnach GRA i Stan
+    (`rzKeys` — ten sam podział co `UT.keysAt` w RAZEM): wiersze STEP i TRIGGER tego okna.
+  Gdy silnik nic nie daje, zostaje dawne odczytywanie tekstu.
+- Kod, który jest jednocześnie **wierszem wyniku** starszej gry (✗ / WIN / LOST) i kodem STEP / TRIGGER następnej, ma **dwa znaczki**
+  (wynik + STEP / TRIGGER) — wcześniej wynik zasłaniał STEP i gra miała raz 2, raz 1 kod STEP. Kod wspólny STEP i TRIGGER jednej gry — jeden
+  znaczek „STEP / TRIGGER” (także w ostatniej grze).
+- SZUKAJ / S+ / LOST: przy STEP-ie zakończonym serią (`step n/x`) znaczek STEP mają wszystkie kody serii, nie tylko ostatni (zeszyt modelu i bieżąca gra).
+- Model z **innej grupy** tabeli RAZEM (np. R60 · BUST **P0C** z grupy BUST ODM, gdy w RAZEM wybrana grupa BUST, albo model ukryty filtrem
+  „GRAĆ”) nie miał w MOJE zeszytu ani statystyk. MOJE woła go teraz przez `T60.inM(id, fn)` (RAZEM T60 2.21.0) — tabela na chwilę przełącza
+  grupę i filtr, ekran RAZEM się nie zmienia.
+- Razem z RAZEM T60 2.21.0: TOP5 / TOP7 — STEP to cała seria do progu (HIT… + pierwszy kod zbioru), a nie ostatni kod przed TRIGGEREM;
+  BUST UKŁAD — oba kody wzoru STEP także wtedy, gdy pierwszy jest wierszem wyniku poprzedniej gry.
+- Wynik sprawdzenia (kody 11.12): każdy model ma w każdej grze tyle samo STEP i TRIGGER (np. B0A 3 + 2, P0C 2 + 2, TOP7 M5 6 + 1,
+  tabele bez łańcucha 0 + 1); jedyny wyjątek to STEP SZUKAJ / S+ o zmiennej długości serii (tak gra silnik).
