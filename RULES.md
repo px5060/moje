@@ -146,6 +146,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Kiedy: po zmianach (15 s), przy otwarciu i powrocie do MOJE (2–3 s), co 3 min, gdy MOJE jest na ekranie. Nowe urządzenie: repo + klucz →
   „Zapisz i wyślij” pobiera wszystko (baza pusta = suma list). „Przywróć” zostaje jako ręczne zastąpienie bez łączenia.
 
+## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
+- Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
+- **Przy karcie modelu** (TERAZ / LOST / BANK, `clTag`): „🔍 GRAĆ · 🟧” (TERAZ), „· 🟥” (LOST — po LOST-cie), „· 🏦+3 / 🏦+5” (BANK);
+  **⇄** = model stoi gdzie indziej niż sugestia (w BANK, a sugestia TERAZ — albo odwrotnie). Szczegóły w podpowiedzi (title).
+- **W linijce listy OCEN** (`graWi`): ten sam znaczek po werdykcie. **Na karcie oceny** (też na ekranie statystyk z OCEN): pasek
+  „🟧 TERAZ · bez przewagi banku (+3 −1,1 pp · +5 −1,6 pp)” albo „🏦 BANK +3 · przewaga banku +2,4 pp”, „⇄ przenieś” przy Twoim modelu w innym miejscu.
+- Przewaga banku = WIN do k8 w seriach banku (WIN-y i LOST-y banku, limit +3 k9 / +5 k10) − WIN do k8 w cyklach prostej progresji, na całej
+  historii; ≥ 30 serii, inaczej „za mało serii” (`bankPP`, tak samo `ocena.py` → pole `gra.pp`; ocena z `gra.pp` — jej liczby, starsza — liczone w MOJE).
+  Sugestia (TERAZ / LOST / BANK) — z oceny Claude (`gra.zalecana`): BANK tylko przy przewadze ≥ 2 pp, skali banku ≥ 7 i kroku banku ≤ k5.
+
 ## 🔍 OCENY — propozycje i oceny od Claude (1.36.0, zastępuje 📥 Od Claude z 1.34.0)
 - Prośba użytkownika: Claude ocenia modele bardziej zaawansowanie i każda ocena trafia do MOJE z decyzją użytkownika. Dwa rodzaje:
   - **propozycja Claude** (`rodzaj: propozycja`): Claude wybiera modele z pul SZUKAJ / S+ / LOST i z ZESZYTU wg kryteriów, każdy kandydat
