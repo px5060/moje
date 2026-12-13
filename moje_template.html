@@ -245,7 +245,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.79.1';
+const APP_VER = '1.80.0';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -879,7 +879,13 @@ function graPrz(g, pp) {   // „przewaga banku +2,4 pp” / „bez przewagi ban
 }
 // 1.79.0 (prośba użytkownika): modele wskazane przez Claude (pole „fiolet” w ocenie) — fioletowa ramka i tło w OCENY; w MOJE (1.79.1) fioletowa nazwa
 const fioO = it => { if (it.rz || !it.s || !it.g) return null; const o = ocIdx().get(`${it.s.a}|${it.t}|${it.tg}|${String(it.g.id).split(' ')[0]}`); return o && o.fiolet ? o : null; };
-const fio = it => fioO(it) ? ' fio' : '';   // ramka i tło (1.79.0; zostaje na prośbę użytkownika)
+const fio = it => fioO(it) ? ' fio' : '';
+// 1.80.0: modele ZESZYTU wskazane przez Claude (ocena ZESZYTU z polem „fiolet”: te same wiersze, cel / pozycja i limit) — też fioletowe
+function zFio(t, m) {
+  if (!m || !Array.isArray(m.w)) return null; const w = [...m.w].map(Number).sort((a, b) => a - b).join('.');
+  return ocList().find(o => o.fiolet && o.gdzie === 'ZESZYT' && o.tabela === t && Array.isArray(o.w) && [...o.w].map(Number).sort((a, b) => a - b).join('.') === w && +o.limit === +(m.limit || 9)
+    && (t === 't60' ? String((o.cel || [])[0] || '') === String((m.cel || [])[0] || '') : +(o.poz || 1) === +(m.poz || 1) && String(o.war || '') === String(m.war || ''))) || null;
+}   // ramka i tło (1.79.0; zostaje na prośbę użytkownika)
 const fioN = it => fioO(it) ? ' class="fiot" title="wskazany przez Claude (🟣 w OCENY)"' : '';   // 1.79.1: w MOJE fioletowa ramka i tło + fioletowa nazwa (karty, tabelka MOJE MODELE, zakłady, statystyki)
 function clTag(it) {   // znaczek oceny Claude przy modelu (TERAZ, LOST, BANK): 🔍 GRAĆ / OBSERWUJ / NIE GRAĆ + sposób gry (🟧 / 🟥 / 🏦+3 / 🏦+5, ⇄ = przenieś)
   if (it.rz || !it.s || !it.g) return '';
@@ -1785,7 +1791,8 @@ function mtCells(o, nc) {   // kratki k1…k(nc) i LOST jednego wiersza (bank: j
   const f0 = fx(0);
   return c + `<td class="l${f0 ? ' fx' : A[0][0] ? ' ' + A[0][0] : ''}${l0 ? '' : ' po'}"${f0 ? ` style="--fs:${110 * n}ms"` : o.ap && l0 ? ` style="--ai:${120 * (lj + 1)}ms"` : ''}>${f0 ? face(0) : A[0][1]}</td>`;
 }
-const mtFio = o => { const it = o.it || (o.uid ? items.find(x => x.uid === o.uid) : null); return !!(it && fioO(it)); };   // 1.79.1: tabelka MOJE MODELE — fioletowy numer modelu
+const mtFio = o => { if (o.uid && String(o.uid).startsWith('Z~')) { const zi = zitems.find(z => z.uid === o.uid); return !!(zi && zFio(zi.t, zi.m)); }
+  const it = o.it || (o.uid ? items.find(x => x.uid === o.uid) : null); return !!(it && !it.zz && fioO(it)); };   // 1.79.1: tabelka MOJE MODELE — fioletowy numer modelu
 function mtRow(o, nc, bw) {   // bw = tabela BANK: kolumna +3 / +5; o.pair = model banku: górna połówka +3, dolna +5 (1.69.0)
   const nm = `<td class="m${o.pl ? ' pl' : ''}${o.pair && o.fl ? ' fl' : ''}${mtFio(o) ? ' fio' : ''}"${o.pair ? ' rowspan="2"' : ''} data-mtn="stat"><b class="${o.nm}"${mtFio(o) ? ' style="color:#a560d8" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(o.lab).replace(/·/g, '·<wbr>')}</b><span>${o.sub}</span></td>`;
   if (o.pair) { const [a, b] = o.pair;
@@ -2313,7 +2320,7 @@ function zzRow(zi, opt) {   // karta modelu ZESZYTU z zakładem: znaczek Z50 / Z
     l2 += ln;
   }
   const btn = `<span class="sbt">${can ? `<button class="btn sm ${zi.d === 1 ? 'pri' : ''}" data-zzfo="${esc(zi.uid)}">💰</button>` : zi.set ? '<span class="pos ok">✓</span>' : ''}${done ? `<button class="btn sm zdel" data-zzhide="${esc(zi.uid)}@${zi.x.z.t}" title="schowaj z ZAKOŃCZONYCH">🗑</button>` : ''}</span>`;
-  const h = `<div class="rw Z${zi.d === 1 && gr ? ' now' : ''}" data-zz="${esc(zi.uid)}"><div class="l1"><span class="bdg Z">${ZZ[t].g}</span><b>${esc(zi.nazwa)}</b><span class="tgt">${zzCel(t, zi.m)}</span><span class="sp"></span>${gr ? `<span class="kk">k${zi.krok}</span><b class="zl">${fmtN(zi.zl)} zł</b>` : ''}</div>
+  const zf = zFio(t, zi.m), h = `<div class="rw Z${zi.d === 1 && gr ? ' now' : ''}${zf ? ' fio' : ''}" data-zz="${esc(zi.uid)}"><div class="l1"><span class="bdg Z">${ZZ[t].g}</span><b${zf ? ' class="fiot" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(zi.nazwa)}</b><span class="tgt">${zzCel(t, zi.m)}</span><span class="sp"></span>${gr ? `<span class="kk">k${zi.krok}</span><b class="zl">${fmtN(zi.zl)} zł</b>` : ''}</div>
     <div class="l2">${btn}${l2}${opt.ex || ''}</div>${zzForm === zi.uid && can ? zzBetForm(zi) : ''}</div>`;
   return gr ? ddTag(h, zi.d) : h;
 }
