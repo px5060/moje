@@ -879,7 +879,8 @@ function graPrz(g, pp) {   // „przewaga banku +2,4 pp” / „bez przewagi ban
 }
 // 1.79.0 (prośba użytkownika): modele wskazane przez Claude (pole „fiolet” w ocenie) — fioletowa ramka i tło w OCENY; w MOJE (1.79.1) fioletowa nazwa
 const fioO = it => { if (it.rz || !it.s || !it.g) return null; const o = ocIdx().get(`${it.s.a}|${it.t}|${it.tg}|${String(it.g.id).split(' ')[0]}`); return o && o.fiolet ? o : null; };
-const fioN = it => fioO(it) ? ' class="fiot" title="wskazany przez Claude (🟣 w OCENY)"' : '';   // 1.79.1: na kartach w MOJE tylko nazwa modelu na fioletowo
+const fio = it => fioO(it) ? ' fio' : '';   // ramka i tło (1.79.0; zostaje na prośbę użytkownika)
+const fioN = it => fioO(it) ? ' class="fiot" title="wskazany przez Claude (🟣 w OCENY)"' : '';   // 1.79.1: w MOJE fioletowa ramka i tło + fioletowa nazwa (karty, tabelka MOJE MODELE, zakłady, statystyki)
 function clTag(it) {   // znaczek oceny Claude przy modelu (TERAZ, LOST, BANK): 🔍 GRAĆ / OBSERWUJ / NIE GRAĆ + sposób gry (🟧 / 🟥 / 🏦+3 / 🏦+5, ⇄ = przenieś)
   if (it.rz || !it.s || !it.g) return '';
   const o = ocIdx().get(`${it.s.a}|${it.t}|${it.tg}|${String(it.g.id).split(' ')[0]}`); if (!o || !OCW[o.werdykt]) return '';
@@ -1323,7 +1324,7 @@ function card(it) {
   else if (it.grp === 'bust') st = `${LC(`BUST w Nr ${fmtN(r.lbr + 1)}`)} · od BUST-u bez WIN${gapTxt(r)}${it.gone ? ' · <span class="mu">model usunięty z MOJE</span>' : ''}<br>${phaseTxt(it)}`;
   else st = phaseTxt(it);
   const cls = it.grp === 'done' ? (it.res.win ? 'done' : 'donel') : it.grp === 'bust' && it.d === 1 ? 'bust now' : it.grp;
-  return `<div class="mc ${cls}" data-u="${esc(it.uid)}"><div class="h"><span class="id">${srcBdg(it)}<span${fioN(it)}>${esc(it.g.id)}</span><span class="tgt">${it.tg}</span> ${ocTag(it)}${clTag(it)}</span><span class="mu">${esc(it.s.name)} ${TABS[it.t].name}</span></div>
+  return `<div class="mc ${cls}${fio(it)}" data-u="${esc(it.uid)}"><div class="h"><span class="id">${srcBdg(it)}<span${fioN(it)}>${esc(it.g.id)}</span><span class="tgt">${it.tg}</span> ${ocTag(it)}${clTag(it)}</span><span class="mu">${esc(it.s.name)} ${TABS[it.t].name}</span></div>
     <div class="rule">${esc(ruleTxt(it.m))}</div><div class="st">${st}</div>
     ${pend.map(x => `<div class="bet">● POSTAWIONY: Nr ${fmtN(x.b.row + 1)} · k${x.b.step} · ${x.b.stake} zł — czeka na wynik</div>`).join('')}
     ${r.ph === 2 && it.d <= 3 && it.grp !== 'done' ? (saved ? '<div class="row2"><span class="pos">✓ zakład zapisany</span></div>' : betForm(it)) : ''}</div>`;
@@ -1394,7 +1395,7 @@ const row = (it, ...a) => ddTag(row0(it, ...a), it.d >= 2 ? it.d : 0);
 function row0(it, extra, asLost, zk) {
   const r = it.r, pend = betsOf(it).filter(x => x.res === 'pend'), saved = r.ph === 2 && pend.some(x => x.b.row === r.wz), canBet = r.ph === 2 && it.d <= 3 && (it.grp !== 'done' || it.inBust && view === 'bust' || view === 'zak' || zk);
   const bu = asLost === 2 || it.inBust && (view === 'bust' || asLost), bnow = bu && it.d === 1, stk = it.rz ? r.stake : ST[r.bs];
-  return `<div class="rw ${it.s.cls}${it.d === 1 && it.grp !== 'done' ? ' now' : ''}${bu ? (bnow ? ' bnow' : ' abust') : ''}" data-u="${esc(it.uid)}">
+  return `<div class="rw ${it.s.cls}${it.d === 1 && it.grp !== 'done' ? ' now' : ''}${bu ? (bnow ? ' bnow' : ' abust') : ''}${fio(it)}" data-u="${esc(it.uid)}">
     ${bnow ? `<div class="graj">GRAJ Nr ${fmtN(r.wz + 1)} · k${r.bs + 1} · ${stk} zł${it.rz ? '' : ' na ' + it.tg}</div>` : ''}
     <div class="l1"><span class="bdg ${it.s.cls}">${it.s.a}</span><b${fioN(it)}>${esc(it.g.id)}</b><span class="tgt">${it.tg}</span>${ocTag(it)}${clTag(it)}${famTag(it)}${trTag(it)}<span class="sp"></span>${it.grp === 'done' && !(it.inBust && view === 'bust') && view !== 'zak' && !zk ? '' : `<span class="kk">k${r.bs + 1}</span><b class="zl">${stk} zł</b>`}
 </div>
@@ -1786,7 +1787,7 @@ function mtCells(o, nc) {   // kratki k1…k(nc) i LOST jednego wiersza (bank: j
 }
 const mtFio = o => { const it = o.it || (o.uid ? items.find(x => x.uid === o.uid) : null); return !!(it && fioO(it)); };   // 1.79.1: tabelka MOJE MODELE — fioletowy numer modelu
 function mtRow(o, nc, bw) {   // bw = tabela BANK: kolumna +3 / +5; o.pair = model banku: górna połówka +3, dolna +5 (1.69.0)
-  const nm = `<td class="m${o.pl ? ' pl' : ''}${o.pair && o.fl ? ' fl' : ''}"${o.pair ? ' rowspan="2"' : ''} data-mtn="stat"><b class="${o.nm}"${mtFio(o) ? ' style="color:#a560d8" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(o.lab).replace(/·/g, '·<wbr>')}</b><span>${o.sub}</span></td>`;
+  const nm = `<td class="m${o.pl ? ' pl' : ''}${o.pair && o.fl ? ' fl' : ''}${mtFio(o) ? ' fio' : ''}"${o.pair ? ' rowspan="2"' : ''} data-mtn="stat"><b class="${o.nm}"${mtFio(o) ? ' style="color:#a560d8" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(o.lab).replace(/·/g, '·<wbr>')}</b><span>${o.sub}</span></td>`;
   if (o.pair) { const [a, b] = o.pair;
     return `<tr class="bp bp3${a.fl ? ' fl' : ''}${a.pc && !a.win ? ' bpc' : ''}" ${a.act}>${nm}<td class="bw w3">+3</td>${mtCells(a, nc)}</tr><tr class="bp bp5${b.fl ? ' fl' : ''}${b.pc && !b.win ? ' bpc' : ''}" ${b.act}><td class="bw w5">+5</td>${mtCells(b, nc)}</tr>`; }
   return `<tr class="${o.nw ? 'nw' : ''}${o.fl ? ' fl' : ''}${o.ap ? ' ap' : ''}" ${o.act}>${nm}${bw ? `<td class="bw${o.w ? ' w' + o.w : ''}">${o.w ? '+' + o.w : ''}</td>` : ''}${mtCells(o, nc)}</tr>`;
@@ -2788,7 +2789,7 @@ function bankRow0(it) {   // jeden model listy BANK = zwarty wiersz jak na TERAZ
     : `bank przegrał k${B.ws - w}–k${B.ws - 1} · model gra dalej bez banku (k${r.bs + 1}) · po WIN modelu bank gra <b>k${B.ws}–k${B.we}</b> (${pct(B.p1)})`;
   const pl = r.sinceB === 0;   // model po LOST-cie (od LOST-u bez WIN) — biało-czerwona ramka jak na LOST
   const fk = `B|${it.uid}|${w}`, canB = (st === 'now' || st === 'soon') && it.d <= 3, savedB = canB && betsOf(it).some(x => x.b.bank === w && x.b.row === r.wz);
-  return `<div class="rw ${it.s.cls}${st === 'now' ? ' now' : ''}${pl ? ' abust' : ''}" data-bkm="${esc(it.uid)}"><div class="l1"><span class="bdg ${it.s.cls}">${it.s.a}</span><b${fioN(it)}>${esc(it.g.id)}</b><span class="tgt">${it.tg}</span>${ocTag(it)}${clTag(it)}<span class="sp"></span><span class="kk">k${B.next}</span><b class="zl">${fmtN(bStake(B.next))} zł</b></div>
+  return `<div class="rw ${it.s.cls}${st === 'now' ? ' now' : ''}${pl ? ' abust' : ''}${fio(it)}" data-bkm="${esc(it.uid)}"><div class="l1"><span class="bdg ${it.s.cls}">${it.s.a}</span><b${fioN(it)}>${esc(it.g.id)}</b><span class="tgt">${it.tg}</span>${ocTag(it)}${clTag(it)}<span class="sp"></span><span class="kk">k${B.next}</span><b class="zl">${fmtN(bStake(B.next))} zł</b></div>
     <div class="l2">${(BKI[it.uid] = it, '')}<span class="sbt">${canB ? (savedB ? '<span class="pos ok">✓</span>' : `<button class="btn sm ${st === 'now' ? 'pri' : ''}" data-fo="${esc(fk)}">💰</button>`) : ''}<button class="btn sm zdel" data-bkdel="${esc(it.uid)}" title="usuń z BANK">🗑</button></span>${pl ? `<span class="neg">po LOST (Nr ${fmtN(r.lbr + 1)})</span> · ` : ''}${l2}</div>${cycLine(it)}${formU === fk && canB ? bankBetForm(it, w) : ''}</div>`;
 }
 // ===== lista BANK: modele dodane przyciskiem „➕ Dodaj do BANK” (z wyszukiwarki albo z ekranu modelu) — niezależnie od MOJE =====
