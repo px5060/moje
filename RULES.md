@@ -895,3 +895,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   - 🗑 **USUNIĘTE** — te same liczby i ile wyników przyszło **już po usunięciu** (✔ WIN — wygrałby, gdyby został; ✖ LOST — dobrze, że usunięty);
     listy jak wyżej; wiersz: „dodany … · usunięty … → ✔ WIN k3 (Nr …) — już po usunięciu” albo „— zanim usunąłeś”.
 - Usunięte z ekranu: 💰 MOJE ZAKŁADY, 📆 dzień po dniu, „ostatni wynik przed usunięciem”, „👻 co dalej”, „wszystkie usunięcia w dzienniku”.
+
+## 📅 TYDZIEŃ: 💰 kwoty „gdybyś grał wszystkie” (1.81.2)
+- Prośba użytkownika: kwoty — co by było, gdyby grał wszystkie modele dodane i nie usunięte, a dla podglądu także usunięte.
+- Każdy model = **jedna gra: ta z losu** (pierwszy WIN / LOST od poniedziałku albo od dodania), liczona tak, jakby grać ją od k1:
+  stawki 8 · 8 · 16 · 32 · 64 · 128 · 256 · 512 … (każdy krok ×2 — jak w MOJE i ZESZYCIE), kurs 3. WIN na kroku k = 3 × stawka k − suma
+  stawek k1…k (k1 +16, k2 +8, k3 +16, k4 +32 …); LOST = cała progresja do kroku limitu (k8 −1024, k9 −2048, k10 −4096).
+  RAZEM: kwota z tabeli RAZEM, gdy ją podaje („✓ WIN K=8 +1032zł”, „k8 512 zł BUST -1024”), inaczej ten sam wzór z kroku.
+- ⏳ w grze: osobno **przegrane dotąd kroki** tej gry (SZUKAJ / BANK — przegrane kroki silnika, ZESZYT — krok gry w toku, RAZEM — krok z karty
+  modelu, gdy jest w MOJE), bez wliczania do sumy (gra trwa); wiersz: „⏳ w grze (k4, dotąd −32 zł)”.
+- Gdzie: ramka pod liczbami na górze (✅ nie usunięte · 🗑 usunięte, + tydzień wcześniej), w kartach („💰 gdybyś grał wszystkie” / „💰 gdybyś
+  grał je dalej”: suma, ✔ WIN +, ✖ LOST −, ⏳ w grze dotąd −), w nagłówkach list i przy każdym wierszu („✔ WIN k3 (Nr 15 757) · +16 zł”).
+- RAZEM (wynik modelu po usunięciu i w tygodniu): MIX3 / 2-SLOT oddają też wiersze bez wyniku („START za 4 WIN”, „K>8 — bez zakładu”) —
+  dziennik bierze tylko wiersze z wynikiem (✓ / ✗ / BUST / LOSS / „zł WIN”).
