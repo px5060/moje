@@ -844,3 +844,35 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   BUST UKŁAD — oba kody wzoru STEP także wtedy, gdy pierwszy jest wierszem wyniku poprzedniej gry.
 - Wynik sprawdzenia (kody 11.12): każdy model ma w każdej grze tyle samo STEP i TRIGGER (np. B0A 3 + 2, P0C 2 + 2, TOP7 M5 6 + 1,
   tabele bez łańcucha 0 + 1); jedyny wyjątek to STEP SZUKAJ / S+ o zmiennej długości serii (tak gra silnik).
+
+## 📅 TYDZIEŃ i dziennik modeli (1.81.0)
+- Prośba użytkownika: „jak najczytelniej na koniec tygodnia podsumować poprzedni tydzień … a także podejrzeć, jak potoczyły się losy modeli,
+  z których zrezygnowałem w danym tygodniu” — na start dziennik i ekran TYDZIEŃ (plan na kolejny tydzień — osobny krok).
+- **Dziennik** (`moje_v1_dz`): wpis ➕ gdy model trafia na listę, ➖ gdy z niej znika — MOJE GRY w SZUKAJ / SZUKAJ+ / SZUKAJ LOST, BANK
+  (model przenoszony TERAZ ⇄ BANK nie jest ani dodany, ani usunięty), MOJE GRY w RAZEM T50 / T60, Modele ZESZYTU T50 / T60 (też Modele LOST).
+  Wpis: `{u: uid modelu (jak w MOJE), z: 'd' | 'u', ts, n}` — `n` = liczba kodów tabeli: od niej liczy się pierwszy wynik po dodaniu / po usunięciu.
+  Czas dodania: z listy (`t` modelu SZUKAJ / RAZEM, `t0` BANK, czas w id modelu ZESZYTU), Nr: `start` modelu (ZESZYT — Nr w tamtej chwili z dziennika kodów).
+  Usunięcie: chwila, w której MOJE to zauważyło (w MOJE albo po otwarciu, gdy usunięto w innej appce), Nr = liczba kodów wtedy.
+- MOJE porównuje listy przy każdym zebraniu modeli (`gather` → `dzSkan`) z tym, co znało (`moje_v1_dzznane`, osobno na każdym urządzeniu,
+  nie jedzie w `stan.json`). Wpisy i opisy modeli (`moje_v1_dzdef` — żeby liczyć wynik także po usunięciu) jadą w `stan.json` i łączą się
+  między urządzeniami jak inne listy; drugie urządzenie nie dopisuje tego samego (ostatni wpis modelu już jest ➕ / ➖).
+- **Mignięcia**: model, który wrócił w ciągu 3 h po ➖, nie był usunięty (wpis ➖ znika — tak bywa przy łączeniu z innym urządzeniem);
+  dodany i usunięty w ciągu 1 h — bez wpisów. Wpisy starsze niż pół roku wypadają.
+- **Historia sprzed 1.81.0**: `dziennik.json` w repo stanu (np. `px5060/kody`) — odtworzony tymi samymi funkcjami (`dzZbior` + `dzKrok`)
+  z każdej wersji `stan.json` od 29.10. Każde urządzenie wczytuje go raz, po pierwszej udanej synchronizacji (`moje_v1_dzimp`; brak pliku /
+  błąd — próba za 12 h): dopisuje wpisy (bez powtórek), przyjmuje stan list z pliku i od razu dopisuje zmiany od zapisu pliku do teraz.
+- **Wynik** (jak ✅ ZAKOŃCZONE i RAPORT): SZUKAJ / BANK — zdarzenia silnika `sim` (WIN na kroku, LOST = przegrany k8); ZESZYT — gry silnika
+  ZESZYTU (WIN do limitu, LOST na kroku limitu; gra w toku już za limitem = LOST); RAZEM — `__MOJE.track` (krok z opisu: „K=8”, „k8”).
+  Model tylko w dzienniku MOJE sam dociąga ramkę RAZEM / silnik ZESZYTU. Do czasu wczytania — „… liczę”.
+- **Ekran 📅 TYDZIEŃ** (przycisk 📅 na górnym pasku): tydzień pn 00:00 – nd 24:00 czasu telefonu, ◀ ▶ (domyślnie: w poniedziałek poprzedni
+  tydzień, inaczej bieżący), pod tytułem zakres Nr T50 / T60 z dziennika kodów.
+  - liczby na górze: ➕ dodane · ➖ usunięte · saldo zakładów;
+  - 💰 MOJE ZAKŁADY — zakłady zapisane w tym tygodniu (SZUKAJ, RAZEM, ZESZYT): ✔ ✖ ⏳, saldo, tydzień wcześniej;
+  - ➕ DODANE — pierwszy wynik od dodania: ✔ WIN · ✖ LOST · ⏳ w grze, ile już usuniętych, tydzień wcześniej; lista: dzień, Nr, wynik;
+  - ➖ USUNIĘTE — ostatni wynik przed usunięciem (od dodania): po WIN · po LOST · bez wyniku; 👻 co dalej — pierwszy wynik po usunięciu:
+    ✔ WIN (wygrałby) · ✖ LOST (dobrze, że usunięty) · ⏳ w grze; lista z „➕ wrócił”, gdy model dodano znowu; tydzień wcześniej;
+  - 👻 wszystkie usunięcia w dzienniku — pierwszy wynik po usunięciu (WIN / LOST / w grze);
+  - 📆 dzień po dniu — ➕ ➖ modele i ✔ ✖ zakłady każdego dnia (dziś w ramce).
+  Wiersz modelu, który jest w MOJE (albo model ZESZYTU z zakładami) — dotknięcie otwiera statystyki modelu.
+- **Baner na TERAZ**: w niedzielę od 18:00 „📅 Koniec tygodnia — podsumuj”, w poniedziałek „📅 Podsumowanie zeszłego tygodnia” — znika po
+  obejrzeniu tego tygodnia w TYDZIEŃ (`moje_v1_dzseen`, osobno na urządzeniu).
