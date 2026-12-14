@@ -876,3 +876,22 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   Wiersz modelu, który jest w MOJE (albo model ZESZYTU z zakładami) — dotknięcie otwiera statystyki modelu.
 - **Baner na TERAZ**: w niedzielę od 18:00 „📅 Koniec tygodnia — podsumuj”, w poniedziałek „📅 Podsumowanie zeszłego tygodnia” — znika po
   obejrzeniu tego tygodnia w TYDZIEŃ (`moje_v1_dzseen`, osobno na urządzeniu).
+
+## 📅 TYDZIEŃ: modele tygodnia — ✅ nie usunięte i 🗑 usunięte, w każdej grupie WIN / LOST / w grze (1.81.1)
+- Uwagi użytkownika: opisy „przed / po usunięciu” i „ostatni wynik przed usunięciem” były niejasne; bez 💰 MOJE ZAKŁADY i 📆 dzień po dniu.
+  Liczą się **modele z tego tygodnia** — dodane w nim i dodane wcześniej (np. w zeszłym tygodniu) — w dwóch grupach: **nie usunięte** i
+  **usunięte w tym tygodniu**, w każdej: ile wygrało, ile przegrało, ile jest jeszcze w grze.
+- Model tygodnia = był na liście w poniedziałek 00:00 albo został dodany w tym tygodniu (stan na poniedziałek z dziennika: ostatni wpis
+  przed poniedziałkiem ➕ = był; bez wpisów przed — był, gdy pierwszy późniejszy wpis to ➖ albo model jest na liście teraz).
+  **Usunięty w tym tygodniu** = ostatni wpis modelu w tym tygodniu to ➖ (usunięty i dodany znowu w tym samym tygodniu — nie usunięty).
+- **Los** = pierwszy wynik od początku gry w tym tygodniu: model dodany w tygodniu — od dodania (Nr wpisu ➕), dodany wcześniej — od
+  poniedziałku (Nr w poniedziałek 00:00: dziennik kodów, a gdy jest za krótki — Nr wpisów dziennika modeli). ✔ WIN albo ✖ LOST (przegrany
+  ostatni krok: k8, limit ZESZYTU / banku); ⏳ **w grze** = do teraz ani WIN, ani LOST. Wynik, który przyszedł już po tym tygodniu (gdy
+  oglądasz starszy tydzień), ma dopisek „· już po tym tygodniu”.
+- Ekran od góry: ➕ dodane · ✅ nie usunięte · 🗑 usunięte (+ tydzień wcześniej), jedno zdanie, co to „los”, potem dwie karty:
+  - ✅ **NIE USUNIĘTE** — ✔ WIN · ✖ LOST · ⏳ w grze, pod spodem zwinięte listy „➕ dodane w tygodniu” i „dodane wcześniej” (każda ze swoimi
+    liczbami); wiersz: „dodany pt 11.12 → ✔ WIN k3 (Nr 15 757)”, na górze LOST, potem WIN, potem w grze; „usunięty później (…)”, gdy
+    usunięto go w następnym tygodniu;
+  - 🗑 **USUNIĘTE** — te same liczby i ile wyników przyszło **już po usunięciu** (✔ WIN — wygrałby, gdyby został; ✖ LOST — dobrze, że usunięty);
+    listy jak wyżej; wiersz: „dodany … · usunięty … → ✔ WIN k3 (Nr …) — już po usunięciu” albo „— zanim usunąłeś”.
+- Usunięte z ekranu: 💰 MOJE ZAKŁADY, 📆 dzień po dniu, „ostatni wynik przed usunięciem”, „👻 co dalej”, „wszystkie usunięcia w dzienniku”.
