@@ -876,3 +876,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   Wiersz modelu, który jest w MOJE (albo model ZESZYTU z zakładami) — dotknięcie otwiera statystyki modelu.
 - **Baner na TERAZ**: w niedzielę od 18:00 „📅 Koniec tygodnia — podsumuj”, w poniedziałek „📅 Podsumowanie zeszłego tygodnia” — znika po
   obejrzeniu tego tygodnia w TYDZIEŃ (`moje_v1_dzseen`, osobno na urządzeniu).
+
+## 📅 TYDZIEŃ: dodane modele — nie usunięte i usunięte, przy każdym los (1.81.1)
+- Uwaga użytkownika: opisy „przed / po usunięciu” i „ostatni wynik przed usunięciem” były niejasne; interesują go **modele dodane w tygodniu**,
+  podzielone na te, które po dodaniu **usunął**, i te, których **nie usunął** — i jak skończył się ich los.
+- Ekran od góry: ➕ dodane · ✅ nie usunięte · 🗑 usunięte (liczby; pod nimi tydzień wcześniej) i jedno zdanie, co to „los”:
+  **los** = pierwszy wynik modelu od dodania — ✔ WIN albo ✖ LOST (przegrany ostatni krok: k8, limit ZESZYTU / banku); ⏳ **gra trwa** = jeszcze ani WIN, ani LOST.
+  - ✅ **NIE USUNIĘTE** — ✔ WIN · ✖ LOST · ⏳ gra trwa; lista: „dodany pt 11.12 → ✔ WIN k3 (Nr 15 757)”.
+  - 🗑 **USUNIĘTE PO DODANIU** (usunięte kiedykolwiek po dodaniu, także w następnym tygodniu) — te same liczby; pod nimi ile wyników
+    przyszło **już po usunięciu** (✔ WIN — wygrałby, gdyby został; ✖ LOST — dobrze, że usunięty); lista: „dodany pt 11.12 · usunięty so 12.12 →
+    ✔ WIN k3 (Nr 15 757) — już po usunięciu” albo „— zanim usunąłeś”.
+  - 💰 MOJE ZAKŁADY i 📆 dzień po dniu (➕ dodane · 🗑 usunięte · ✔ ✖ zakłady) — bez zmian.
+  - Na dole, **zwinięte**: 🗑 STARSZE USUNIĘTE — usunięte w tym tygodniu, a dodane wcześniej — co było po usunięciu (pierwszy wynik po usunięciu).
+- Usunięte: liczby „ostatni wynik przed usunięciem”, „👻 co dalej” i „wszystkie usunięcia w dzienniku”.

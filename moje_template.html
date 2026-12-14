@@ -249,7 +249,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.81.0';
+const APP_VER = '1.81.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2976,7 +2976,7 @@ function bankBox(it) {
 }
 function pomoc() {
   return uwPomoc() + uzOpis() + `<div class="box"><h4>Co tu jest</h4>MOJE zbiera modele, które grasz, ze wszystkich aplikacji: <span class="bdg R">R</span>RAZEM (modele dodane w RAZEM 50 i 60 przyciskiem „▶ Gram — dodaj do aplikacji MOJE” — stan liczy sama appka RAZEM, wczytuje się kilka sekund), <span class="bdg S">S</span>SZUKAJ, <span class="bdg Sp">S+</span>SZUKAJ+, <span class="bdg B">L</span>SZUKAJ BUST — dla T50 i T60. Liczba przy znaczku = tabela (S50, S+60…).</div>
-    <div class="box"><h4>📅 TYDZIEŃ</h4>Przycisk <b>📅</b> na górnym pasku (w niedzielę wieczorem i w poniedziałek też baner na TERAZ): tydzień pn–nd, ◀ ▶ poprzednie tygodnie. 💰 zakłady tygodnia (✔ ✖ saldo) · ➕ <b>dodane</b> modele i ich pierwszy wynik od dodania · ➖ <b>usunięte</b> — ostatni wynik przed usunięciem i 👻 <b>co dalej</b>: pierwszy wynik po usunięciu (WIN = wygrałby, LOST = dobrze, że usunięty) · dzień po dniu. MOJE samo zapisuje każde dodanie i usunięcie modelu (SZUKAJ, RAZEM, ZESZYT, BANK) — dziennik jedzie w kopii GitHub, historia od 29.10 z pliku <code>dziennik.json</code>.</div>
+    <div class="box"><h4>📅 TYDZIEŃ</h4>Przycisk <b>📅</b> na górnym pasku (w niedzielę wieczorem i w poniedziałek też baner na TERAZ): tydzień pn–nd, ◀ ▶ poprzednie tygodnie. Modele <b>dodane</b> w tym tygodniu, podzielone na ✅ <b>nie usunięte</b> i 🗑 <b>usunięte po dodaniu</b> — przy każdym jego <b>los</b>: ✔ WIN albo ✖ LOST od dodania, ⏳ gra trwa (przy usuniętych: czy wynik przyszedł zanim usunąłeś, czy już po usunięciu) · 💰 zakłady tygodnia (✔ ✖ saldo) · dzień po dniu · zwinięte: usunięte w tym tygodniu, a dodane wcześniej. MOJE samo zapisuje każde dodanie i usunięcie modelu (SZUKAJ, RAZEM, ZESZYT, BANK) — dziennik jedzie w kopii GitHub, historia od 29.10 z pliku <code>dziennik.json</code>.</div>
     <div class="box"><h4>Grupy na ekranie TERAZ</h4>🟧 <b>GRAJ TERAZ</b> — zakład na następnym wierszu (kwota i krok na karcie).<br>🟨 <b>ZA 2–3 WIERSZE</b> — TRIGGER już był, zakład za chwilę.<br>🟥 <b>BUST</b> — model przegrał krok 8 (512 zł); znika po pierwszym WIN.<br>🟦 <b>W GRZE</b> — czeka na STEP albo TRIGGER.<br>✅ <b>ZAKOŃCZONE</b> — po WIN (rozwiń na dole).</div>
     <div class="box"><h4>Zakładka BUST</h4>BUST-y moich modeli od dodania do MOJE (przegrany krok 8), dopóki po nich nie było WIN — także po usunięciu modelu z MOJE. Filtr <b>krok:</b> = krok, na którym model gra teraz po BUST-cie (można wybrać kilka). Przy każdym widać, ile cykli wcześniej był poprzedni BUST. Na dole <b>Historia</b>: wszystkie BUST-y moich modeli i co było potem (WIN na kroku / znowu BUST / trwa).</div>
     <div class="box"><h4>Znaczki na TERAZ</h4><b style="background:#c97a45;color:#fff;border-radius:8px;padding:0 5px">2</b> pomarańczowy = ile modeli gra na następnym wierszu.<br><b style="background:#FFD700;color:#000;border-radius:8px;padding:0 5px">2,3</b> żółty = za ile wierszy grają kolejne.</div>
@@ -3881,19 +3881,16 @@ function dzWyn(d) {   // wszystkie wyniki modelu SZUKAJ / ZESZYTU
   }
   if (_dzW.size > 500) _dzW.clear(); _dzW.set(key, v); return v;
 }
-function dzRz(d, od, przed) {   // RAZEM: pierwszy wynik od wiersza od (z przed: ostatni wynik w wierszach od…przed-1)
+function dzRz(d, od) {   // RAZEM: pierwszy wynik od wiersza od
   const t = d.t, w = rzWin(t); if (!w || rzSt[t] !== 'ok') { if (!rzF[t]) dzLaduj('R', t); return null; }
-  const key = `R|${t}|${d.rk}|${d.id}|${od}|${przed == null ? '' : przed}|${D[t].n}`; if (_dzW.has(key)) return _dzW.get(key);
+  const key = `R|${t}|${d.rk}|${d.id}|${od}|${D[t].n}`; if (_dzW.has(key)) return _dzW.get(key);
   const tr = f => { try { return w.__MOJE.track(d.rk, d.id, f); } catch (e) { return null; } };
   const ev = x => { const m = /\bk\s*=?\s*(\d{1,2})\b/i.exec(x.t || '');   // „✓ WIN K=8 …”, „k8 512 zł BUST …”
   return [x.i, x.win ? 1 : 2, m ? +m[1] : 0]; };
-  let r = tr(od), v = 0, i = 0;
-  if (przed == null) v = r ? ev(r) : 0;
-  else while (r && r.i < przed && i++ < 300) { v = ev(r); r = tr(r.i + 1); }
+  const r = tr(od), v = r ? ev(r) : 0;
   _dzW.set(key, v); return v;
 }
 function dzPo(d, od) { if (!d || !D[d.t]) return null; if (d.k === 'R') return dzRz(d, od); const v = dzWyn(d); return v ? v.find(e => e[0] >= od) || 0 : null; }
-function dzPrzed(d, od, przed) { if (!d || !D[d.t]) return null; if (d.k === 'R') return dzRz(d, od, przed); const v = dzWyn(d); if (!v) return null; let x = 0; v.forEach(e => { if (e[0] >= od && e[0] < przed) x = e; }); return x; }
 // ----- tydzień: poniedziałek 00:00 … niedziela 24:00 (czas telefonu)
 const DZ_DNI = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'], DZ_MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 function dzPon(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 7 * off); return d.getTime(); }
@@ -3907,7 +3904,6 @@ function dzNaz(d) {
   if (d.k === 'R') { let l = ''; const w = rzWin(d.t); if (w) try { l = w.__MOJE.lab(d.rk); } catch (e) {} return `${l || RZSH[d.rk] || d.rk} ${d.id}`; }
   return `${TABS[d.t].targets.length > 1 ? d.tg + '·' : ''}${d.id}`;
 }
-const dzWT = x => x == null ? '<span class="mu">… liczę</span>' : !x ? '⏳ jeszcze bez wyniku' : `<b class="${x[1] === 1 ? 'pos' : 'neg'}">${x[1] === 1 ? '✔ WIN' : '✖ LOST'}${x[2] ? ' k' + x[2] : ''}</b> · Nr ${fmtN(x[0] + 1)}`;
 const dzKl = x => x == null ? 'none' : !x ? 'pend' : x[1] === 1 ? 'win' : 'lost';
 function dzRow(u, d, txt, cls) {
   const go = d.k === 'Z' ? (zitems.some(z => z.uid === u) ? ` data-zzm="${esc(u)}"` : '') : items.some(x => x.uid === u) ? ` data-u2="${esc(u)}"` : '';
@@ -3917,22 +3913,25 @@ function dzTydz(a) {   // wszystko o tygodniu od poniedziałku a
   const b = dzPlus(a, 7), E = jget(DZK).filter(e => e && e.u && e.ts > 0).sort((x, y) => x.ts - y.ts), F = jobj(DZDK) || {}, cur = dzZbior(), def = u => cur.get(u) || F[u];
   const dod = new Map(), usu = new Map();
   E.forEach(e => { if (e.ts < a || e.ts >= b || !def(e.u)) return; if (e.z === 'd') { if (!dod.has(e.u)) dod.set(e.u, e); } else usu.set(e.u, e); });
-  const D1 = [...dod.values()].map(e => { const d = def(e.u), uz = E.find(x => x.u === e.u && x.z === 'u' && x.ts > e.ts); return { e, d, uz, w: dzPo(d, e.n) }; });
-  const U1 = [...usu.values()].map(e => {
-    const d = def(e.u); let dE = null; E.forEach(x => { if (x.u === e.u && x.z === 'd' && x.ts < e.ts) dE = x; });
-    const od = dE ? dE.n : d.k !== 'Z' && d.start > 0 ? d.start : 0, wr = E.find(x => x.u === e.u && x.z === 'd' && x.ts > e.ts);
-    return { e, d, dE, wr, przed: dzPrzed(d, od, e.n), po: dzPo(d, e.n) };
-  });
+  // dodane w tym tygodniu: los = pierwszy wynik od dodania; uz = usunięcie (kiedykolwiek później), wr = dodany znowu po usunięciu
+  const D1 = [...dod.values()].map(e => { const d = def(e.u), uz = E.find(x => x.u === e.u && x.z === 'u' && x.ts > e.ts), wr = uz && E.find(x => x.u === e.u && x.z === 'd' && x.ts > uz.ts); return { e, d, uz, wr, w: dzPo(d, e.n) }; });
+  // usunięte w tym tygodniu, a dodane wcześniej: co było po usunięciu
+  const U1 = [...usu.values()].filter(e => !dod.has(e.u)).map(e => { const d = def(e.u); let dE = null; E.forEach(x => { if (x.u === e.u && x.z === 'd' && x.ts < e.ts) dE = x; }); return { e, d, dE, po: dzPo(d, e.n) }; });
   const bb = bets.filter(x => x.b && x.b.t >= a && x.b.t < b), zb = zbets.filter(x => x.z && x.z.t >= a && x.z.t < b);
   const zak = { n: bb.length + zb.length, w: 0, l: 0, p: 0, s: 0 };
   bb.forEach(x => { zak[x.res === 'win' ? 'w' : x.res === 'lost' ? 'l' : 'p']++; zak.s += betVal(x); });
   zb.forEach(x => { zak[x.res === 'win' ? 'w' : x.res === 'lost' ? 'l' : 'p']++; zak.s += zzVal(x); });
-  const dni = []; for (let i = 0; i < 7; i++) { const p = dzPlus(a, i), k = dzPlus(a, i + 1), w = ts => ts >= p && ts < k;
-    dni.push({ p, d: D1.filter(x => w(x.e.ts)).length, u: U1.filter(x => w(x.e.ts)).length, bw: bb.filter(x => w(x.b.t) && x.res === 'win').length + zb.filter(x => w(x.z.t) && x.res === 'win').length,
+  const U = [...usu.values()], dni = []; for (let i = 0; i < 7; i++) { const p = dzPlus(a, i), k = dzPlus(a, i + 1), w = ts => ts >= p && ts < k;
+    dni.push({ p, d: D1.filter(x => w(x.e.ts)).length, u: U.filter(x => w(x.ts)).length, bw: bb.filter(x => w(x.b.t) && x.res === 'win').length + zb.filter(x => w(x.z.t) && x.res === 'win').length,
       bl: bb.filter(x => w(x.b.t) && x.res === 'lost').length + zb.filter(x => w(x.z.t) && x.res === 'lost').length }); }
   return { a, b, E, D1, U1, zak, dni, od: E.length ? E[0].ts : 0 };
 }
 const dzIle = (L, f) => L.filter(f).length;
+const dzLos = x => x == null ? '<span class="mu">… liczę</span>' : !x ? '⏳ gra trwa' : `<b class="${x[1] === 1 ? 'pos' : 'neg'}">${x[1] === 1 ? '✔ WIN' : '✖ LOST'}${x[2] ? ' k' + x[2] : ''}</b> (Nr ${fmtN(x[0] + 1)})`;
+function dzLosy(L) {   // ✔ WIN · ✖ LOST · ⏳ gra trwa — liczby losów listy modeli
+  const w = dzIle(L, x => x.w && x.w[1] === 1), l = dzIle(L, x => x.w && x.w[1] === 2), p = dzIle(L, x => x.w === 0), q = dzIle(L, x => x.w == null);
+  return `<div class="tyl"><span class="pos">✔ WIN ${w}</span><span class="neg">✖ LOST ${l}</span><span>⏳ gra trwa ${p}</span>${q ? `<span class="mu">… ${q}</span>` : ''}</div>`;
+}
 function tydzien() {
   const off = dzOffNow(), a = dzPon(off), W = dzTydz(a), P = dzTydz(dzPon(off - 1)), now = Date.now();
   if (a > (+lsGet(DZSK, '0') || 0) && a <= now) lsSet(DZSK, String(a));   // tydzień obejrzany — bez banera na TERAZ
@@ -3943,50 +3942,41 @@ function tydzien() {
   if (nrs) h += `<div class="hint" style="text-align:center;margin:-4px 0 8px">${nrs}</div>`;
   if (!W.od || W.od > W.b) h += `<div class="box hint" style="margin-top:0">📅 Dziennik modeli zaczyna się${W.od ? ' ' + dzDzien(W.od) : ' od teraz'} — MOJE zapisuje każde dodanie i usunięcie modelu (SZUKAJ, RAZEM, ZESZYT, BANK). Starsze tygodnie bez list.</div>`;
   else if (W.od > a) h += `<div class="hint" style="margin:0 0 8px">Dziennik od ${dzDzien(W.od)} — wcześniejszych zmian w tym tygodniu nie ma.</div>`;
-  const D1 = W.D1, U1 = W.U1, z = W.zak;
-  h += `<div class="sum"><div><b>➕ ${D1.length}</b>dodane</div><div><b>➖ ${U1.length}</b>usunięte</div><div><b>${z.n ? zl(z.s) : '—'}</b>${z.n} ${pl(z.n, ['zakład', 'zakłady', 'zakładów'])}</div></div>`;
+  const D1 = W.D1, Z1 = D1.filter(x => !x.uz), U2 = D1.filter(x => x.uz), z = W.zak, pZ = dzIle(P.D1, x => !x.uz);
+  const zrd = L => { const z = dzIle(L, x => x.d.k === 'Z'); return L.length ? `MOJE ${L.length - z} · ZESZYT ${z}` : ''; };
+  h += `<div class="sum"><div><b>➕ ${D1.length}</b>dodane</div><div><b>✅ ${Z1.length}</b>nie usunięte</div><div><b>🗑 ${U2.length}</b>usunięte</div></div>`;
+  h += `<div class="hint" style="margin:-4px 2px 8px">tydzień wcześniej: dodane ${P.D1.length} · nie usunięte ${pZ} · usunięte ${P.D1.length - pZ}</div>`;
+  h += `<div class="box hint" style="margin-top:0">Modele dodane w tym tygodniu. <b>Los</b> = jak skończyła się gra modelu od dodania: <b class="pos">✔ WIN</b> albo <b class="neg">✖ LOST</b> (przegrany ostatni krok); <b>⏳ gra trwa</b> — jeszcze ani WIN, ani LOST.</div>`;
+  // ✅ dodane i nie usunięte
+  h += `<div class="sec"><div class="sh"><span>✅ NIE USUNIĘTE · ${Z1.length}</span><span class="m">${zrd(Z1)}</span></div>
+    ${Z1.length ? dzLosy(Z1) + `<details ${foldAt('tyd_z', 0)}><summary class="hint" style="cursor:pointer;margin:2px">modele (${Z1.length})</summary>${Z1.sort((x, y) => x.e.ts - y.e.ts).map(x =>
+      dzRow(x.e.u, x.d, `dodany ${dzDzien(x.e.ts)} → ${dzLos(x.w)}`, dzKl(x.w))).join('')}</details>` : '<div class="hint" style="margin:0 2px 4px">Brak.</div>'}</div>`;
+  // 🗑 dodane i potem usunięte
+  const poU = x => x.w && x.w[0] >= x.uz.n, wPo = dzIle(U2, x => poU(x) && x.w[1] === 1), lPo = dzIle(U2, x => poU(x) && x.w[1] === 2);
+  h += `<div class="sec"><div class="sh"><span>🗑 USUNIĘTE PO DODANIU · ${U2.length}</span><span class="m">${zrd(U2)}</span></div>
+    ${U2.length ? dzLosy(U2) + (wPo || lPo ? `<div class="hint" style="margin:0 2px 4px">już po usunięciu: ${wPo ? `<b class="pos">✔ WIN ${wPo}</b> — wygrałby, gdyby został` : ''}${wPo && lPo ? ' · ' : ''}${lPo ? `<b class="neg">✖ LOST ${lPo}</b> — dobrze, że usunięty` : ''}</div>` : '')
+      + `<details ${foldAt('tyd_u', 0)}><summary class="hint" style="cursor:pointer;margin:2px">modele (${U2.length})</summary>${U2.sort((x, y) => x.e.ts - y.e.ts).map(x =>
+      dzRow(x.e.u, x.d, `dodany ${dzDzien(x.e.ts)} · usunięty ${dzDzien(x.uz.ts)} → ${dzLos(x.w)}${x.w ? (poU(x) ? ' — <b>już po usunięciu</b>' : ' — zanim usunąłeś') : ''}${x.wr ? ` · ➕ dodany znowu ${dzDzien(x.wr.ts)}` : ''}`, dzKl(x.w))).join('')}</details>` : '<div class="hint" style="margin:0 2px 4px">Brak.</div>'}</div>`;
   // 💰 zakłady
   h += `<div class="sec"><div class="sh"><span>💰 MOJE ZAKŁADY · ${z.n}</span><span class="m">${z.n ? zl(z.s) : ''}</span></div>
     ${z.n ? `<div class="tyl"><span class="pos">✔ ${z.w}</span><span class="neg">✖ ${z.l}</span>${z.p ? `<span>⏳ ${z.p}</span>` : ''}</div>` : '<div class="hint" style="margin:0 2px 4px">W tym tygodniu bez zakładów.</div>'}
     <div class="hint" style="margin:0 2px 4px">tydzień wcześniej: ${P.zak.n} ${pl(P.zak.n, ['zakład', 'zakłady', 'zakładów'])}${P.zak.n ? ` (✔ ${P.zak.w} · ✖ ${P.zak.l}) · saldo ${zl(P.zak.s)}` : ''}</div></div>`;
-  // ➕ dodane
-  const dW = dzIle(D1, x => x.w && x.w[1] === 1), dL = dzIle(D1, x => x.w && x.w[1] === 2), dP = dzIle(D1, x => x.w === 0), dQ = dzIle(D1, x => x.w == null);
-  const zrd = L => { const z = dzIle(L, x => x.d.k === 'Z'); return `MOJE ${L.length - z} · ZESZYT ${z}`; };
-  const pD = P.D1, pW = dzIle(pD, x => x.w && x.w[1] === 1), pL = dzIle(pD, x => x.w && x.w[1] === 2);
-  h += `<div class="sec"><div class="sh"><span>➕ DODANE · ${D1.length}</span><span class="m">${zrd(D1)}</span></div>
-    ${D1.length ? `<div class="tyl"><span class="pos">✔ WIN ${dW}</span><span class="neg">✖ LOST ${dL}</span><span>⏳ w grze ${dP}</span>${dQ ? `<span class="mu">… ${dQ}</span>` : ''}</div>
-    <div class="hint" style="margin:0 2px 4px">pierwszy wynik od dodania${dzIle(D1, x => x.uz) ? ` · już usunięte: ${dzIle(D1, x => x.uz)}` : ''}</div>` : '<div class="hint" style="margin:0 2px 4px">Nic nie dodano.</div>'}
-    <div class="hint" style="margin:0 2px 4px">tydzień wcześniej: ${pD.length} ${pl(pD.length, ['dodany', 'dodane', 'dodanych'])}${pD.length ? ` (✔ ${pW} · ✖ ${pL} · ⏳ ${dzIle(pD, x => x.w === 0)})` : ''}</div>
-    ${D1.length ? `<details ${foldAt('tyd_d', 0)}><summary class="hint" style="cursor:pointer;margin:2px">modele (${D1.length})</summary>${D1.sort((x, y) => x.e.ts - y.e.ts).map(x =>
-      dzRow(x.e.u, x.d, `➕ ${dzDzien(x.e.ts)} (Nr ${fmtN(x.e.n)}) → ${dzWT(x.w)}${x.uz ? ` · <b>➖ usunięty ${dzDzien(x.uz.ts)}</b>` : ''}`, dzKl(x.w))).join('')}</details>` : ''}</div>`;
-  // ➖ usunięte i 👻 co dalej
-  const uW = dzIle(U1, x => x.przed && x.przed[1] === 1), uL = dzIle(U1, x => x.przed && x.przed[1] === 2), u0 = dzIle(U1, x => x.przed === 0);
-  const aW = dzIle(U1, x => x.po && x.po[1] === 1), aL = dzIle(U1, x => x.po && x.po[1] === 2), aP = dzIle(U1, x => x.po === 0), aQ = dzIle(U1, x => x.po == null);
-  h += `<div class="sec"><div class="sh"><span>➖ USUNIĘTE · ${U1.length}</span><span class="m">${zrd(U1)}</span></div>
-    ${U1.length ? `<div class="hint" style="margin:0 2px">ostatni wynik przed usunięciem:</div>
-    <div class="tyl"><span>po <b class="pos">✔ WIN</b> ${uW}</span><span>po <b class="neg">✖ LOST</b> ${uL}</span><span>bez wyniku ${u0}</span></div>
-    <div class="hint" style="margin:6px 2px 0">👻 co dalej — pierwszy wynik po usunięciu:</div>
-    <div class="tyl"><span><b class="pos">✔ WIN ${aW}</b> <span class="mu">wygrałby</span></span><span><b class="neg">✖ LOST ${aL}</b> <span class="mu">dobrze, że usunięty</span></span><span>⏳ w grze ${aP}</span>${aQ ? `<span class="mu">… ${aQ}</span>` : ''}</div>
-    <details ${foldAt('tyd_u', 0)}><summary class="hint" style="cursor:pointer;margin:2px">modele (${U1.length})</summary>${U1.sort((x, y) => x.e.ts - y.e.ts).map(x =>
-      dzRow(x.e.u, x.d, `➖ ${dzDzien(x.e.ts)} (Nr ${fmtN(x.e.n)})${x.dE ? ` · dodany ${dzDzien(x.dE.ts)}` : ''} · przed: ${x.przed ? dzWT(x.przed) : x.przed === 0 ? 'bez wyniku' : '…'}<br>👻 po usunięciu: ${dzWT(x.po)}${x.wr ? ` · <b>➕ wrócił ${dzDzien(x.wr.ts)}</b>` : ''}`,
-      dzKl(x.po))).join('')}</details>` : '<div class="hint" style="margin:0 2px 4px">Nic nie usunięto.</div>'}
-    <div class="hint" style="margin:0 2px 4px">tydzień wcześniej: ${P.U1.length} ${pl(P.U1.length, ['usunięty', 'usunięte', 'usuniętych'])}${P.U1.length ? ` (po nich: ✔ ${dzIle(P.U1, x => x.po && x.po[1] === 1)} · ✖ ${dzIle(P.U1, x => x.po && x.po[1] === 2)} · ⏳ ${dzIle(P.U1, x => x.po === 0)})` : ''}</div></div>`;
-  // 👻 wszystkie usunięcia w dzienniku — jak często usunięcie było trafne
-  { const F = jobj(DZDK) || {}, cur = dzZbior(); let w = 0, l = 0, p = 0;
-    W.E.forEach(e => { if (e.z !== 'u') return; const d = cur.get(e.u) || F[e.u]; if (!d) return; const x = dzPo(d, e.n); if (x && x[1] === 1) w++; else if (x && x[1] === 2) l++; else if (x === 0) p++; });
-    if (w + l + p) h += `<div class="box hint" style="margin-top:0">👻 Wszystkie usunięcia w dzienniku${W.od ? ' (od ' + dzDzien(W.od) + ')' : ''}: ${w + l + p} — pierwszy wynik po usunięciu: <b class="pos">✔ WIN ${w}</b> · <b class="neg">✖ LOST ${l}</b> · ⏳ ${p} jeszcze w grze</div>`; }
   // dzień po dniu
-  h += `<div class="sec"><div class="sh"><span>📆 DZIEŃ PO DNIU</span><span class="m">➕ ➖ modele · ✔ ✖ zakłady</span></div><div class="tyd7">${W.dni.map(x => {
+  h += `<div class="sec"><div class="sh"><span>📆 DZIEŃ PO DNIU</span><span class="m">➕ dodane · 🗑 usunięte · ✔ ✖ zakłady</span></div><div class="tyd7">${W.dni.map(x => {
     const dzis = now >= x.p && now < dzPlus(x.p, 1), d = new Date(x.p);
-    return `<div class="${dzis ? 'dz' : ''}"><b>${DZ_DNI[(d.getDay() + 6) % 7]} ${d.getDate()}</b>${x.d ? '➕' + x.d : ''}${x.d && x.u ? ' ' : ''}${x.u ? '➖' + x.u : ''}${x.d || x.u ? '' : '·'}<br>${x.bw ? `<span class="pos">✔${x.bw}</span>` : ''}${x.bw && x.bl ? ' ' : ''}${x.bl ? `<span class="neg">✖${x.bl}</span>` : ''}${x.bw || x.bl ? '' : '·'}</div>`; }).join('')}</div></div>`;
-  h += `<div class="hint" style="margin:4px 2px 12px">Pierwszy wynik = pierwszy WIN albo LOST (krok limitu) modelu od dodania / od usunięcia. Wiersz modelu, który jest w MOJE — dotknij: statystyki.</div>`;
+    return `<div class="${dzis ? 'dz' : ''}"><b>${DZ_DNI[(d.getDay() + 6) % 7]} ${d.getDate()}</b>${x.d ? '➕' + x.d : ''}${x.d && x.u ? '<br>' : ''}${x.u ? '🗑' + x.u : ''}${x.d || x.u ? '' : '·'}<br>${x.bw ? `<span class="pos">✔${x.bw}</span>` : ''}${x.bw && x.bl ? ' ' : ''}${x.bl ? `<span class="neg">✖${x.bl}</span>` : ''}${x.bw || x.bl ? '' : '·'}</div>`; }).join('')}</div></div>`;
+  // usunięte w tym tygodniu, a dodane wcześniej — zwinięte
+  const U1 = W.U1;
+  if (U1.length) h += `<details class="sec" ${foldAt('tyd_w', 0)}><summary class="sh"><span>🗑 STARSZE USUNIĘTE · ${U1.length}</span><span class="m">dodane wcześniej</span></summary><div class="hint" style="margin:0 2px">usunięte w tym tygodniu, dodane przed nim — co było po usunięciu:</div>${dzLosy(U1.map(x => ({ w: x.po })))}${U1.sort((x, y) => x.e.ts - y.e.ts).map(x =>
+    dzRow(x.e.u, x.d, `${x.dE ? `dodany ${dzDzien(x.dE.ts)} · ` : ''}usunięty ${dzDzien(x.e.ts)} → po usunięciu: ${dzLos(x.po)}`, dzKl(x.po))).join('')}</details>`;
+  h += `<div class="hint" style="margin:4px 2px 12px">Wiersz modelu, który jest w MOJE — dotknij: statystyki.</div>`;
   return h;
 }
 function dzBaner() {   // TERAZ: w niedzielę od 18:00 i w poniedziałek — zaproszenie do podsumowania (aż do obejrzenia tygodnia)
   const d = new Date(), dow = d.getDay(), seen = +lsGet(DZSK, '0') || 0;
   const off = dow === 0 && d.getHours() >= 18 && seen < dzPon(0) ? 0 : dow === 1 && seen < dzPon(-1) ? -1 : null;
   if (off == null) return '';
-  return `<div class="box dzban" data-dztyd="${off}">📅 <b>${off ? 'Podsumowanie zeszłego tygodnia' : 'Koniec tygodnia — podsumuj'}</b><div class="hint" style="margin-top:2px">➕ dodane · ➖ usunięte · 👻 co było dalej z usuniętymi · 💰 zakłady ›</div></div>`;
+  return `<div class="box dzban" data-dztyd="${off}">📅 <b>${off ? 'Podsumowanie zeszłego tygodnia' : 'Koniec tygodnia — podsumuj'}</b><div class="hint" style="margin-top:2px">➕ dodane modele: nie usunięte i usunięte — jak skończył się ich los · 💰 zakłady ›</div></div>`;
 }
 document.addEventListener('click', e => { const q = s => e.target.closest && e.target.closest(s); let b;
   if ((b = q('[data-dzw]'))) { if (b.disabled) return; dzOff = Math.min(0, dzOffNow() + +b.dataset.dzw); render(); window.scrollTo(0, 0); return; }
