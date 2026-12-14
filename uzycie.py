@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 
 HERE = pathlib.Path(__file__).resolve().parent
 EKR = {'teraz': 'TERAZ', 'bust': 'LOST', 'zak': 'ZAKŁADY', 'bank': 'BANK', 'ocen': 'OCENY', 'dane': 'KODY', 'pom': 'POMOC', 'model': 'ekran modelu',
-       'bankm': 'model BANK', 'ocm': 'ocena modelu', 'zakm': 'ZAKŁADY · model', 'zzm': 'model ZESZYTU', 'uwagi': '💬 uwagi'}
+       'bankm': 'model BANK', 'ocm': 'ocena modelu', 'zakm': 'ZAKŁADY · model', 'zzm': 'model ZESZYTU', 'uwagi': '💬 uwagi', 'tydz': '📅 TYDZIEŃ'}
 
 
 def jload(s, d):
