@@ -148,7 +148,7 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 
 ## 🔴 OCENY: modele czerwone (1.82.0)
 - Prośba użytkownika: wyszukiwanie „modele czerwone” (jak 🟣 fioletowe) = modele z pul SZUKAJ / S+ / LOST **po LOST-cie** (od LOST-u bez WIN), teraz
-  na k1–k5, z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
+  na k1–k3 (jak fioletowe), z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
 - Ocena z polem `czerwony` (opis wyboru) → w OCENY **na czerwono**: linijka (ramka, tło, 🔴 przed nazwą) i karta (ramka, 🔴, opis). Fioletowy
   ma pierwszeństwo, gdy ocena ma oba pola. Kafelki MOJE bez zmian — model po LOST-cie i tak ma biało-czerwoną ramkę w LOST.
 
