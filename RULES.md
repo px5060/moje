@@ -950,3 +950,9 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   Ramka objaśnień — zwinięta „ℹ️ Jak czytać raport”. Listy ✖ LOST / ✔ WIN / ⏳ w grze w kartach — też zwinięte.
 - Stan zwinięcia tylko w pamięci (`TYF`, atrybut `data-tyf`, bez zapisu w telefonie i bez `FOLD`): rozwinięte zostaje w trakcie oglądania
   (przerysowanie co 30 s, ◀ ▶, T50 / T60, powrót ze statystyk modelu), a każde otwarcie raportu przyciskiem 📅 albo banerem — wszystko zwinięte.
+
+## 📅 TYDZIEŃ: „ℹ️ Jak czytać raport” na dole, mały zwinięty pasek (1.81.7)
+- Prośba użytkownika: objaśnienia zwinąć i dać na samym dole w mniejszym pasku.
+- Ramka objaśnień nie stoi już pod 💰 „Gdybyś grał wszystkie”, tylko na samym końcu raportu (pod kartą 👻 USUNIĘTE WCZEŚNIEJ):
+  `<details class="tyinfo">` — cienka obwódka, mniejsza czcionka (12 px), szary tekst; zwinięta przy każdym otwarciu raportu (`tyd_info` w `TYF`).
+- Dawna osobna linijka na dole („wiersz modelu, który jest w MOJE — dotknij: statystyki”) weszła do tego paska.
