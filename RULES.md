@@ -970,3 +970,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   kratki kroków — 📰 historia zmian (też dla ZESZYTU i usuniętych). Powrót z ekranu modelu — do raportu, rozwinięte karty zostają.
 - Sprawdzone (stan z telefonu): T50 i T60, ten i poprzedni tydzień — każdy model ZESZYTU i każdy usunięty SZUKAJ się otwiera; liczby na ekranie
   modelu ZESZYTU = SZUKAJ W ZESZYCIE (np. Z60 1xx 7·17·27 ×2 k10: 72 gry, 70 WIN, 2 LOST, +7840 zł).
+
+## Model po LOST-cie — czerwona ramka i tło, jak fioletowe (1.81.9)
+- Prośba użytkownika: modele po LOST-cie („czerwone”) mają mieć zabarwienie czerwone, „jak przez czerwony filtr”, tak jak fioletowe 🟣.
+- `plo(it)` — model od LOST-u bez WIN (`it.inBust` albo `r.sinceB === 0`; to samo, co kieruje go do zakładki LOST) → klasa `.plo`:
+  ramka 2 px `#c0392b` i czerwone tło (`rgba(214,48,39,.17)`), jak `.fio`. Fioletowy wygrywa (CSS `.fio` po `.plo`).
+- Gdzie: karty (`.mc`), wiersze TERAZ / LOST (`.rw`, obok biało-czerwonej ramki `abust`), wiersze BANK, tabela 📊 (komórka nazwy, `mtPlo(o)`;
+  z czerwonym paskiem `pl` — oba), 📅 TYDZIEŃ (tabela ⏳ w grze, też modele usunięte). Bez ZESZYTU (MOJE nie oznacza tam LOST-u).
+- Kolor nazwy bez zmian (czerwona nazwa = SZUKAJ LOST, niebieska = BANK). Legenda tabeli i POMOC (zakładka LOST) — dopisek.
