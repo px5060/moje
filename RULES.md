@@ -919,3 +919,16 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Podział „dodane w tygodniu / dodane wcześniej” zostaje jako liczby pod listami: „➕ dodane w tygodniu 31: ✔ 15 · ✖ 0 · ⏳ 16 · +472 zł”.
 - **Ile w MOJE, ile w ZESZYCIE**: pod liczbami na górze „✅ nie usunięte: w MOJE 53 (T50 23 · T60 30) · w ZESZYCIE 15 (T50 9 · T60 6)”,
   w karcie 🗑 — to samo dla usuniętych. MOJE = SZUKAJ / SZUKAJ+ / SZUKAJ LOST, BANK i RAZEM (te same modele, co w MOJE); ZESZYT = modele ZESZYTU.
+
+## 📅 TYDZIEŃ: osobno T50 i T60, ⏳ w grze jako tabela 📊 (1.81.4)
+- Uwagi użytkownika: modele „w grze” pokazywać tabelą jak w 📊 MOJE MODELE; raport rozdzielić na T50 i T60.
+- **T50 / T60**: pod nawigacją tygodnia przełącznik jak na innych ekranach MOJE (`data-only` → ten sam wybór tabeli `only` co TERAZ / LOST /
+  BANK / ZAKŁADY; liczba = modele tygodnia tej tabeli). Wszystkie liczby, 💰, „tydzień wcześniej”, listy i Nr kodów tygodnia — tylko wybranej tabeli.
+  „Ile w MOJE / w ZESZYCIE” bez nawiasu z tabelami (jedna tabela).
+- **⏳ w grze** (rozwinięte od razu, fold `tyd_aG` / `tyd_uG`): tabela jak 📊 MOJE MODELE — kolumny k1…k8 (ZESZYT do limitu, najwyżej k12)
+  i LOST; ✗ przegrane kroki bieżącej gry, na obecnym kroku T (gra na następnym wierszu) / H (za 2–3 wiersze) / C (czeka); % na kafelku jak
+  w 📊 (szansa do k8 / k1–3). Wiersz SZUKAJ / BANK / RAZEM = `mtIt` (te same litery oceny i Skarbka pod nazwą, nazwa: czerwona LOST,
+  niebieska BANK); ZESZYT — krok i Nr z `zzModel(…).teraz`. Pod nazwą: 🗑 dzień usunięcia, ➕ (dodany w tygodniu), dzień dodania, dotąd przegrane zł.
+  Kolejność: T, H (najbliższy), C — od najwyższego kroku. Dotknięcie nazwy — statystyki (ZESZYT: ekran modelu ZESZYTU, gdy jest w ZAKŁADACH),
+  kratek — 📰 historia; przytrzymanie — jak w 📊 (usuń z MOJE). Model usunięty z MOJE (🗑) — stan liczony z jego opisu w dzienniku, bez dotknięć;
+  RAZEM usunięty z MOJE i ZESZYT, który się wczytuje — pod tabelą zwykłym wierszem jak dotąd.
