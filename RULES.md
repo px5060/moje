@@ -908,3 +908,14 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   grał je dalej”: suma, ✔ WIN +, ✖ LOST −, ⏳ w grze dotąd −), w nagłówkach list i przy każdym wierszu („✔ WIN k3 (Nr 15 757) · +16 zł”).
 - RAZEM (wynik modelu po usunięciu i w tygodniu): MIX3 / 2-SLOT oddają też wiersze bez wyniku („START za 4 WIN”, „K>8 — bez zakładu”) —
   dziennik bierze tylko wiersze z wynikiem (✓ / ✗ / BUST / LOSS / „zł WIN”).
+
+## 📅 TYDZIEŃ: listy ✖ LOST / ✔ WIN / ⏳ w grze i ile w MOJE, ile w ZESZYCIE (1.81.3)
+- Uwagi użytkownika: oznaczyć, które modele skończyły się LOST (tak jak WIN i nie zakończone); „✅ 68” wyglądało na 68 modeli w samym MOJE.
+- Listy w kartach ✅ NIE USUNIĘTE i 🗑 USUNIĘTE są teraz **wg losu**: „✖ LOST · n · kwota” (rozwinięta od razu), „✔ WIN · n · kwota”,
+  „⏳ w grze · n · dotąd −x zł” (zwinięte; „… liczę”, gdy RAZEM / ZESZYT jeszcze się wczytuje). Pusta lista — sam napis „✖ LOST · 0”.
+  Fold: `tyd_aL`, `tyd_aW`, `tyd_aG`, `tyd_aQ`, `tyd_uL` … (stare `tyd_an` / `tyd_aw` / `tyd_un` / `tyd_uw` już nieużywane).
+- Każdy wiersz ma **wynik po prawej** (✖ LOST / ✔ WIN / ⏳); w opisie „**➕ dodany pt 11.12**” (dodany w tym tygodniu, pogrubione) albo
+  „dodany wcześniej (nd 29.11)”, dalej los jak w 1.81.1 / 1.81.2.
+- Podział „dodane w tygodniu / dodane wcześniej” zostaje jako liczby pod listami: „➕ dodane w tygodniu 31: ✔ 15 · ✖ 0 · ⏳ 16 · +472 zł”.
+- **Ile w MOJE, ile w ZESZYCIE**: pod liczbami na górze „✅ nie usunięte: w MOJE 53 (T50 23 · T60 30) · w ZESZYCIE 15 (T50 9 · T60 6)”,
+  w karcie 🗑 — to samo dla usuniętych. MOJE = SZUKAJ / SZUKAJ+ / SZUKAJ LOST, BANK i RAZEM (te same modele, co w MOJE); ZESZYT = modele ZESZYTU.
