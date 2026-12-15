@@ -146,6 +146,12 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Kiedy: po zmianach (15 s), przy otwarciu i powrocie do MOJE (2–3 s), co 3 min, gdy MOJE jest na ekranie. Nowe urządzenie: repo + klucz →
   „Zapisz i wyślij” pobiera wszystko (baza pusta = suma list). „Przywróć” zostaje jako ręczne zastąpienie bez łączenia.
 
+## 🔴 OCENY: modele czerwone (1.82.0)
+- Prośba użytkownika: wyszukiwanie „modele czerwone” (jak 🟣 fioletowe) = modele z pul SZUKAJ / S+ / LOST **po LOST-cie** (od LOST-u bez WIN), teraz
+  na k1–k5, z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
+- Ocena z polem `czerwony` (opis wyboru) → w OCENY **na czerwono**: linijka (ramka, tło, 🔴 przed nazwą) i karta (ramka, 🔴, opis). Fioletowy
+  ma pierwszeństwo, gdy ocena ma oba pola. Kafelki MOJE bez zmian — model po LOST-cie i tak ma biało-czerwoną ramkę w LOST.
+
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
 - **Przy karcie modelu** (TERAZ / LOST / BANK, `clTag`): „🔍 GRAĆ · 🟧” (TERAZ), „· 🟥” (LOST — po LOST-cie), „· 🏦+3 / 🏦+5” (BANK);
