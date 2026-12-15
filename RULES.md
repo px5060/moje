@@ -943,3 +943,10 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   że usunięty”, listy wg losu (✖ LOST rozwinięta, ✔ WIN, ⏳ w grze — tabela 📊; fold `tyd_gL` / `tyd_gW` / `tyd_gG`); wiersz: „dodany … · usunięty … → los”.
   Na górze: „👻 usunięte wcześniej, jeszcze w grze w poniedziałek: n” i kwota w ramce 💰; liczba na przełączniku T50 / T60 = modele tygodnia + 👻.
 - Tydzień wcześniej (porównanie) bez 👻. Czas: ok. 35 ms pierwszy raz, potem ok. 15 ms.
+
+## 📅 TYDZIEŃ: karty i listy zwinięte przy każdym otwarciu (1.81.6)
+- Prośba użytkownika: zakładki raportu mają się zwijać i przy otwarciu być zwinięte.
+- Karty ✅ NIE USUNIĘTE / 🗑 USUNIĘTE / 👻 USUNIĘTE WCZEŚNIEJ to `<details class="sec">`; w nagłówku zwiniętej karty: liczba modeli i „✔ n ✖ n ⏳ n · kwota”.
+  Ramka objaśnień — zwinięta „ℹ️ Jak czytać raport”. Listy ✖ LOST / ✔ WIN / ⏳ w grze w kartach — też zwinięte.
+- Stan zwinięcia tylko w pamięci (`TYF`, atrybut `data-tyf`, bez zapisu w telefonie i bez `FOLD`): rozwinięte zostaje w trakcie oglądania
+  (przerysowanie co 30 s, ◀ ▶, T50 / T60, powrót ze statystyk modelu), a każde otwarcie raportu przyciskiem 📅 albo banerem — wszystko zwinięte.
