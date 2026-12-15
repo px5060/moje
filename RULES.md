@@ -956,3 +956,17 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Ramka objaśnień nie stoi już pod 💰 „Gdybyś grał wszystkie”, tylko na samym końcu raportu (pod kartą 👻 USUNIĘTE WCZEŚNIEJ):
   `<details class="tyinfo">` — cienka obwódka, mniejsza czcionka (12 px), szary tekst; zwinięta przy każdym otwarciu raportu (`tyd_info` w `TYF`).
 - Dawna osobna linijka na dole („wiersz modelu, który jest w MOJE — dotknij: statystyki”) weszła do tego paska.
+
+## 📅 TYDZIEŃ: dotknięcie modelu → statystyki, tak samo SZUKAJ i ZESZYT (1.81.8)
+- Prośba użytkownika: modele ZESZYTU w raporcie po dotknięciu nie otwierały statystyk (a SZUKAJ tak) — ujednolicić.
+- Przyczyna: ekran modelu ZESZYTU (`zzm`) był tylko dla modeli z zapisanym zakładem (`zitems`); większość modeli z list ZESZYTU nie ma zakładów.
+- `zzPseudo(uid)`: model ZESZYTU bez zakładów — opis z listy ZESZYTU, a usuniętego z dziennika (`DZDK`) — dostaje ten sam ekran `zzm`:
+  „Teraz” z silnika ZESZYTU (krok · kwota 8 · 8 · 16 … · Nr · za ile w. · strona / wiersz albo „czeka na pustą …”), 📊 statystyki (`zzStat`)
+  i pełne statystyki z SZUKAJ W ZESZYCIE, 📓 Zeszyt — ten model; bez formularza zakładu i bez 💰 historii zakładów (dopisek: zakład zapisujesz w ZESZYCIE;
+  przy usuniętym: „🗑 Model usunięty z listy ZESZYTU — statystyki liczę dalej”).
+- Model SZUKAJ usunięty z MOJE: ekran `dzm` — pełne statystyki jak w TERAZ (`modelPelne(it, true)`, jak w OCENACH / ZAKŁADACH), „← wróć do raportu”.
+- `dzGo(u, d)` — jedno miejsce, które decyduje o dotknięciu w raporcie (wiersze list i tabela ⏳ w grze): ZESZYT → `zzm`, w MOJE → `model`,
+  SZUKAJ usunięty → `dzm`, RAZEM usunięty z MOJE → komunikat „statystyki w RAZEM” (MOJE go nie liczy). W tabeli: nazwa — statystyki,
+  kratki kroków — 📰 historia zmian (też dla ZESZYTU i usuniętych). Powrót z ekranu modelu — do raportu, rozwinięte karty zostają.
+- Sprawdzone (stan z telefonu): T50 i T60, ten i poprzedni tydzień — każdy model ZESZYTU i każdy usunięty SZUKAJ się otwiera; liczby na ekranie
+  modelu ZESZYTU = SZUKAJ W ZESZYCIE (np. Z60 1xx 7·17·27 ×2 k10: 72 gry, 70 WIN, 2 LOST, +7840 zł).

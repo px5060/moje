@@ -248,7 +248,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.81.7';
+const APP_VER = '1.81.8';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -2396,20 +2396,28 @@ function zzStat(zi) {   // wszystkie gry modelu z silnika ZESZYTU: cykle, WIN / 
     ${cycHtml(x, 24, 'LOST')}
     ${Ls.length ? `<div class="hint" style="margin-top:8px">LOST w wierszach: ${Ls.map(e => 'Nr ' + fmtN(e[0] + 1)).join(' · ')}</div>` : ''}` : '<div class="hint">Model nie skończył jeszcze żadnej gry.</div>'}</div>`;
 }
+function zzPseudo(u) {   // 1.81.8: model ZESZYTU bez zakładów (z listy ZESZYTU albo usunięty — opis z dziennika) → ten sam ekran statystyk co model z zakładami
+  if (!u || !String(u).startsWith('Z~')) return null;
+  const [, t, ...r] = String(u).split('~'), mid = r.join('~'); if (!ZZ[t] || !D[t]) return null;
+  const inL = zzList(t).find(m => String(m.id) === mid), zm = inL || ((jobj(DZDK) || {})[u] || {}).zm; if (!zm || !Array.isArray(zm.w)) return null;
+  const M = zzE[t] ? zzModel(t, zm) : null, T = M && M.teraz, zi = { uid: u, t, mid, nazwa: dzNaz({ k: 'Z', t, zm }), m: zm, M, L: [], ser: [], st: 'wait', end: null, now: null, nb: 1, usu: !inL, load: !M };
+  if (T && T.gra && T.s <= M.limit) { zi.nr = T.nr; zi.krok = T.s; zi.d = T.nr - D[t].n; zi.zl = zzSt8(T.s); }   // gra w toku: kolejny krok (stawki 8 · 8 · 16 …)
+  return zi;
+}
 function zzModelView() {
-  const zi = zitems.find(x => x.uid === sel); if (!zi) { view = 'zak'; return zaklady(); }
-  const t = zi.t, kod = zKod(zi.m), done = zi.st === 'done', can = zi.nr && !zi.set && zi.d >= 1 && !(done && !zi.now);
+  const zi = zitems.find(x => x.uid === sel) || zzPseudo(sel); if (!zi) { view = 'zak'; return zaklady(); }
+  const t = zi.t, kod = zKod(zi.m), done = zi.st === 'done', can = !zi.nb && zi.nr && !zi.set && zi.d >= 1 && !(done && !zi.now);
   const szw = `/zeszyt/modele/${t === 't60' ? 't60.html' : ''}?m=${encodeURIComponent(kod)}`, zes = `/zeszyt/${t === 't60' ? 't60.html' : ''}?podglad=${encodeURIComponent(kod)}`;
-  const teraz = zi.load ? '⏳ liczę…' : done ? zzEta(zi) : zi.set ? `${zi.d === 1 ? '<b>GRAJ</b>' : 'zakład'} na Nr ${fmtN(zi.nr)} · postawiony k${zi.krok} · ${fmtN(zi.zl)} zł` + (zi.d > 1 ? ` · za ${zi.d} w.` : '')
+  const teraz = zi.load ? (zzSt[t] === 'błąd' ? 'silnik ZESZYTU niedostępny' : '⏳ liczę…') : zi.nb ? (zi.nr ? `${zi.d === 1 ? '<b>GRAJ</b> — ' : ''}krok <b>k${zi.krok} · ${fmtN(zi.zl)} zł</b> na Nr ${fmtN(zi.nr)}${zi.d > 1 ? ` · za ${zi.d} w.` : ''}` : zzEta(zi)) : done ? zzEta(zi) : zi.set ? `${zi.d === 1 ? '<b>GRAJ</b>' : 'zakład'} na Nr ${fmtN(zi.nr)} · postawiony k${zi.krok} · ${fmtN(zi.zl)} zł` + (zi.d > 1 ? ` · za ${zi.d} w.` : '')
     : `${zi.d === 1 ? '<b>GRAJ</b> — kolejny krok' : 'kolejny krok'} <b>k${zi.krok} · ${fmtN(zi.zl)} zł</b> na Nr ${fmtN(zi.nr)}${zi.d > 1 ? ` · za ${zi.d} w.` : ''}`;
   const gd = zi.nr && !(done && !zi.now) ? zzGdzie(t, zi.M, zi.nr) : '';
   return `<button class="btn back" data-go="${back === 'zzm' ? 'zak' : back}">← wróć</button>${rpBar(zi)}
     <div class="box" style="border-color:#b8902e"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:17px"><span class="bdg Z">${ZZ[t].g}</span>${esc(zi.nazwa)}</b><span class="mu">ZESZYT ${TABS[t].name}</span></div>
     <div class="mu" style="font-size:12px;margin:3px 0 6px">${esc(zzOpis(t, zi.m))}</div>
     <div style="font-size:14.5px">Teraz: ${zi.M ? `<b class="cyn">cykl #${zi.M.gry.length + 1}</b> · ` : ''}${teraz}${gd ? ` <span class="mu">(${gd})</span>` : ''}</div>
-    ${can ? `<div class="hint" style="margin-top:6px">Zapisz zakład, który naprawdę zagrałeś (trafi też do ZESZYTU → 💰 Zakłady):</div>${zzBetForm(zi)}` : zi.set ? '<div class="hint" style="margin-top:6px">✓ Zakład na ten krok jest zapisany — czeka na wynik.</div>' : ''}
+    ${zi.nb ? `<div class="hint" style="margin-top:6px">${zi.usu ? '🗑 Model usunięty z listy ZESZYTU — statystyki liczę dalej. ' : ''}Na tym modelu nie ma zapisanych zakładów — zakład zapisujesz w ZESZYCIE (potem będzie tu też 💰 historia zakładów).</div>` : can ? `<div class="hint" style="margin-top:6px">Zapisz zakład, który naprawdę zagrałeś (trafi też do ZESZYTU → 💰 Zakłady):</div>${zzBetForm(zi)}` : zi.set ? '<div class="hint" style="margin-top:6px">✓ Zakład na ten krok jest zapisany — czeka na wynik.</div>' : ''}
     <div class="hint" style="margin-top:6px"><a class="zzln" href="${ZZ[t].url}">📓 Otwórz ZESZYT ›</a></div></div>
-    ${zzHist(zi)}
+    ${zi.nb ? '' : zzHist(zi)}
     <div class="spw"><button data-mwid="s" class="${mWid !== 'z' ? 'on' : ''}">📊 Statystyki</button><button data-mwid="z" class="${mWid === 'z' ? 'on' : ''}">📓 Zeszyt — ten model</button></div>
     ${mWid === 'z' ? `<div class="box"><h4>📓 Zeszyt — ten model na kartach</h4><div class="hint">Wiersze modelu, pusta trójka, kroki i WIN na kartach ZESZYTU, z nazwami meczów. ◀ ▶ — inne karty. <b>Przytrzymaj kartę</b> — schowaj / pokaż 📐 progresje (A k1, B k1…); tak samo zostaje w ZESZYCIE.</div><iframe class="pgz" src="${zes}" title="model na zeszycie"></iframe></div>`
       : zzStat(zi) + `<div class="hint" style="margin:2px 0 6px">Pełne statystyki z SZUKAJ W ZESZYCIE (okresy, LOST-y, podgląd):</div><iframe class="ocz" src="${szw}" title="statystyki modelu ZESZYTU"></iframe><a class="btn wide" href="${szw}">🔎 Otwórz w SZUKAJ W ZESZYCIE</a>`}`;
@@ -2936,6 +2944,12 @@ function ocModel() {   // dotknięcie modelu w OCENACH (1.39.0; od 1.57.0 z każ
   return wr + `<div class="hint" style="margin:6px 0 0">Ocena Claude (decyzja na karcie) i pełne statystyki modelu — jak w TERAZ i LOST, z bankiem +3 / +5.</div>`
     + ocKarta(o, ocStan(o), 1) + modelPelne(it, true);
 }
+function dzModel() {   // 1.81.8: model SZUKAJ usunięty z MOJE, dotknięty w 📅 TYDZIEŃ — pełne statystyki jak w TERAZ (jak w ZAKŁADACH: bez zapisu zakładu)
+  const d = dzZbior().get(sel) || (jobj(DZDK) || {})[sel], sr = d && d.k === 'S' && Array.isArray(d.m) && SRC.find(q => q.a === d.a);
+  if (!sr || !D[d.t]) { view = 'tydz'; return tydzien(); }
+  const it = mkItem(d.t, sr, d.tg, { m: d.m, id: d.id, start: d.start || 0 }); classify(it); it.bat = D[it.t].n; it.bk = {}; BKW.forEach(w => { it.bk[w] = bankOf(it, w); });
+  return `<button class="btn back" data-go="tydz">← wróć do raportu</button><div class="hint" style="margin:6px 0 0">🗑 Model usunięty z MOJE — statystyki jak w TERAZ.</div>` + modelPelne(it, true);
+}
 function zakModel() {   // 1.44.0: dotknięcie zakładu modelu usuniętego z MOJE — pełne statystyki modelu (jak w OCENACH: bez zapisu zakładu)
   const x = bets[+sel]; if (!x || x.rz) { view = 'zak'; return zaklady(); }
   const it = mkItem(x.t, x.s, x.tg, { m: x.b.m, id: x.b.id, start: 0 }); classify(it); it.res = null;   // bez „Moja gra” (wynik zakładu jest na liście) it.bat = D[it.t].n; it.bk = {}; BKW.forEach(w => { it.bk[w] = bankOf(it, w); });
@@ -2975,7 +2989,7 @@ function bankBox(it) {
 }
 function pomoc() {
   return uwPomoc() + uzOpis() + `<div class="box"><h4>Co tu jest</h4>MOJE zbiera modele, które grasz, ze wszystkich aplikacji: <span class="bdg R">R</span>RAZEM (modele dodane w RAZEM 50 i 60 przyciskiem „▶ Gram — dodaj do aplikacji MOJE” — stan liczy sama appka RAZEM, wczytuje się kilka sekund), <span class="bdg S">S</span>SZUKAJ, <span class="bdg Sp">S+</span>SZUKAJ+, <span class="bdg B">L</span>SZUKAJ BUST — dla T50 i T60. Liczba przy znaczku = tabela (S50, S+60…).</div>
-    <div class="box"><h4>📅 TYDZIEŃ</h4>Przycisk <b>📅</b> na górnym pasku (w niedzielę wieczorem i w poniedziałek też baner na TERAZ): tydzień pn–nd, ◀ ▶ poprzednie tygodnie. Modele, które były w tym tygodniu w MOJE i ZESZYCIE (dodane w tym tygodniu albo wcześniej), w dwóch grupach: ✅ <b>nie usunięte</b> i 🗑 <b>usunięte w tym tygodniu</b> — w każdej ile ✔ <b>wygrało</b>, ✖ <b>przegrało</b> (LOST) i ⏳ jest <b>jeszcze w grze</b> — i listy tych modeli osobno (✖ LOST od razu rozwinięta, wynik każdego modelu po prawej; ⏳ w grze — tabela jak 📊 MOJE MODELE: k1…k8 / limit, T / H / C, ✗), oraz ile z nich jest w MOJE, a ile w ZESZYCIE. Osobno T50 i T60 — przełącznik u góry (ten sam co w MOJE). Karty i listy są zwinięte (w nagłówku karty ✔ ✖ ⏳ i kwota) — przy każdym otwarciu raportu znowu zwinięte. 👻 <b>Usunięte wcześniej</b> — modele usunięte przed tym tygodniem, których gra jeszcze trwała w poniedziałek: MOJE śledzi je dalej, aż przyjdzie WIN albo LOST. 💰 <b>Gdybyś grał wszystkie</b> — ile dałaby gra każdego modelu (stawki 8 · 8 · 16 · 32 …, kurs 3; WIN = zysk gry, LOST = cała progresja) — także usuniętych, dla podglądu. <b>Los</b> = jak skończyła się gra modelu w tym tygodniu (od poniedziałku, a dodanego w tygodniu — od dodania); przy usuniętych: wynik zanim usunąłeś albo już po usunięciu. MOJE samo zapisuje każde dodanie i usunięcie modelu (SZUKAJ, RAZEM, ZESZYT, BANK) — dziennik jedzie w kopii GitHub, historia od 29.10 z pliku <code>dziennik.json</code>.</div>
+    <div class="box"><h4>📅 TYDZIEŃ</h4>Przycisk <b>📅</b> na górnym pasku (w niedzielę wieczorem i w poniedziałek też baner na TERAZ): tydzień pn–nd, ◀ ▶ poprzednie tygodnie. Modele, które były w tym tygodniu w MOJE i ZESZYCIE (dodane w tym tygodniu albo wcześniej), w dwóch grupach: ✅ <b>nie usunięte</b> i 🗑 <b>usunięte w tym tygodniu</b> — w każdej ile ✔ <b>wygrało</b>, ✖ <b>przegrało</b> (LOST) i ⏳ jest <b>jeszcze w grze</b> — i listy tych modeli osobno (✖ LOST od razu rozwinięta, wynik każdego modelu po prawej; ⏳ w grze — tabela jak 📊 MOJE MODELE: k1…k8 / limit, T / H / C, ✗), oraz ile z nich jest w MOJE, a ile w ZESZYCIE. Osobno T50 i T60 — przełącznik u góry (ten sam co w MOJE). Karty i listy są zwinięte (w nagłówku karty ✔ ✖ ⏳ i kwota) — przy każdym otwarciu raportu znowu zwinięte. 👻 <b>Usunięte wcześniej</b> — modele usunięte przed tym tygodniem, których gra jeszcze trwała w poniedziałek: MOJE śledzi je dalej, aż przyjdzie WIN albo LOST. 💰 <b>Gdybyś grał wszystkie</b> — ile dałaby gra każdego modelu (stawki 8 · 8 · 16 · 32 …, kurs 3; WIN = zysk gry, LOST = cała progresja) — także usuniętych, dla podglądu. <b>Los</b> = jak skończyła się gra modelu w tym tygodniu (od poniedziałku, a dodanego w tygodniu — od dodania); przy usuniętych: wynik zanim usunąłeś albo już po usunięciu. Dotknij modelu (SZUKAJ i ZESZYT, także usuniętego) — statystyki. MOJE samo zapisuje każde dodanie i usunięcie modelu (SZUKAJ, RAZEM, ZESZYT, BANK) — dziennik jedzie w kopii GitHub, historia od 29.10 z pliku <code>dziennik.json</code>.</div>
     <div class="box"><h4>Grupy na ekranie TERAZ</h4>🟧 <b>GRAJ TERAZ</b> — zakład na następnym wierszu (kwota i krok na karcie).<br>🟨 <b>ZA 2–3 WIERSZE</b> — TRIGGER już był, zakład za chwilę.<br>🟥 <b>BUST</b> — model przegrał krok 8 (512 zł); znika po pierwszym WIN.<br>🟦 <b>W GRZE</b> — czeka na STEP albo TRIGGER.<br>✅ <b>ZAKOŃCZONE</b> — po WIN (rozwiń na dole).</div>
     <div class="box"><h4>Zakładka BUST</h4>BUST-y moich modeli od dodania do MOJE (przegrany krok 8), dopóki po nich nie było WIN — także po usunięciu modelu z MOJE. Filtr <b>krok:</b> = krok, na którym model gra teraz po BUST-cie (można wybrać kilka). Przy każdym widać, ile cykli wcześniej był poprzedni BUST. Na dole <b>Historia</b>: wszystkie BUST-y moich modeli i co było potem (WIN na kroku / znowu BUST / trwa).</div>
     <div class="box"><h4>Znaczki na TERAZ</h4><b style="background:#c97a45;color:#fff;border-radius:8px;padding:0 5px">2</b> pomarańczowy = ile modeli gra na następnym wierszu.<br><b style="background:#FFD700;color:#000;border-radius:8px;padding:0 5px">2,3</b> żółty = za ile wierszy grają kolejne.</div>
@@ -3382,7 +3396,7 @@ function trPop(t, row) {   // okienko wyniku: moje zakłady na tym wierszu i to,
 function render() {
   try { nxtBtnUpd(); nxtFill(); } catch (e) {}
   $('ver').textContent = APP_VER;
-  const v = view === 'model' || view === 'zzm' ? back : view === 'bankm' ? 'bank' : view === 'ocm' ? 'ocen' : view === 'zakm' ? 'zak' : view;
+  const v = view === 'model' || view === 'zzm' ? back : view === 'dzm' ? 'tydz' : view === 'bankm' ? 'bank' : view === 'ocm' ? 'ocen' : view === 'zakm' ? 'zak' : view;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v + '|' + only !== mtNavS) { mtNavS = v + '|' + only; MTOPEN.clear(); }   // 📊 tabela zwinięta po zmianie zakładki / T50 / T60
   // znaczki na dolnym pasku tylko dla wybranej tabeli (T50 albo T60) — jak na przycisku T50 / T60
@@ -3393,7 +3407,7 @@ function render() {
   $('navK').innerHTML = `BANK${bankBadges35(bitems.filter(it => it.t === only))}`;
   { const n = ocPending().length; $('navO').innerHTML = `OCENY${n ? `<i class="nb">${n}</i>` : ''}`; }
   const ae = document.activeElement, keep = ae && ae.id && /^(in|pa|bq)_/.test(ae.id) ? [ae.id, ae.value] : null;
-  $('main').innerHTML = view === 'teraz' ? teraz() : view === 'zak' ? zaklady() : view === 'bust' ? busty() : view === 'bank' ? bankView() : view === 'bankm' ? bankModel() : view === 'model' ? model() : view === 'dane' ? dane() : view === 'ocen' ? oceny() : view === 'tydz' ? tydzien() : view === 'ocm' ? ocModel() : view === 'zakm' ? zakModel() : view === 'zzm' ? zzModelView() : pomoc();
+  $('main').innerHTML = view === 'teraz' ? teraz() : view === 'zak' ? zaklady() : view === 'bust' ? busty() : view === 'bank' ? bankView() : view === 'bankm' ? bankModel() : view === 'model' ? model() : view === 'dane' ? dane() : view === 'ocen' ? oceny() : view === 'tydz' ? tydzien() : view === 'ocm' ? ocModel() : view === 'zakm' ? zakModel() : view === 'zzm' ? zzModelView() : view === 'dzm' ? dzModel() : pomoc();
   try { cyApply(); } catch (e) {}
   try { rpFlash(); } catch (e) {}
   try { mtFlWatch(); } catch (e) {}
@@ -3583,6 +3597,8 @@ document.addEventListener('click', e => {
   if ((b = q('[data-mtgra]'))) { lsSet(MTGK, b.dataset.mtgra); return render(); }   // 📊 tabela: tylko grające / wszystkie
   if ((b = q('[data-mtk1]'))) { const k = b.dataset.mtk1; MTK1.has(k) ? MTK1.delete(k) : MTK1.add(k); return render(); }
   if ((b = q('[data-u2]'))) return go('model', b.dataset.u2);
+  if ((b = q('.bt[data-dzm]'))) return go('dzm', b.dataset.dzm);   // 1.81.8: 📅 TYDZIEŃ — model SZUKAJ usunięty z MOJE → statystyki
+  if ((b = q('.bt[data-dzr]'))) return toast('Tego modelu RAZEM nie ma już w MOJE — statystyki w RAZEM');
   if ((b = q('[data-move]'))) return moveTo(b.dataset.mu, b.dataset.move);
   if ((b = q('[data-bkdel]'))) { e.stopPropagation(); return bankDel(b.dataset.bkdel); }
   if ((b = q('.cyx b[data-ci]'))) { const c = b.closest('.cyx'), u = c.dataset.cx, i = +b.dataset.ci, p = c.nextElementSibling;
@@ -3647,7 +3663,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 // Agent przeglądu: OPTYMALIZATOR.md (zasady), uzycie.py (zestawienie z stan.json).
 const UZK = 'moje_v1_uz', UWK = 'moje_v1_uwagi', UWOK = 'moje_v1_uwodp', UWSK = 'moje_v1_uwseen', GH_UW = 'uwagi.json', UZ_DNI = 28, UZ_SEND = 6 * 3600e3;
 const UZ_EKR = { teraz: 'TERAZ', bust: 'LOST', zak: 'ZAKŁADY', bank: 'BANK', ocen: 'OCENY', dane: 'KODY', pom: 'POMOC', model: 'ekran modelu', bankm: 'model BANK',
-  ocm: 'ocena modelu', zakm: 'ZAKŁADY · model', zzm: 'model ZESZYTU', uwagi: '💬 uwagi', tydz: '📅 TYDZIEŃ' };
+  ocm: 'ocena modelu', zakm: 'ZAKŁADY · model', zzm: 'model ZESZYTU', dzm: 'TYDZIEŃ · model', uwagi: '💬 uwagi', tydz: '📅 TYDZIEŃ' };
 const uzDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const uzTxt = x => String(x || '').replace(/\s+/g, ' ').trim().replace(/\d+([.,]\d+)*/g, '#').slice(0, 24);
 const uwT = x => { const v = typeof x === 'number' ? x : Date.parse(x || ''); return isNaN(v) ? 0 : v; };
@@ -3916,9 +3932,11 @@ function dzNaz(d) {
   return `${TABS[d.t].targets.length > 1 ? d.tg + '·' : ''}${d.id}`;
 }
 const dzKl = x => x == null ? 'none' : !x ? 'pend' : x[1] === 1 ? 'win' : 'lost';
+// 1.81.8: dotknięcie modelu w raporcie → statystyki, tak samo dla SZUKAJ i ZESZYTU: [atrybut wiersza listy, ekran]; null — nie umiem policzyć (RAZEM usunięty z MOJE)
+const dzGo = (u, d) => d.k === 'Z' ? (zitems.some(z => z.uid === u) || zzPseudo(u) ? ['zzm', 'zzm'] : null) : items.some(x => x.uid === u) ? ['u2', 'model'] : d.k === 'S' && Array.isArray(d.m) && SRC.some(q => q.a === d.a) ? ['dzm', 'dzm'] : d.k === 'R' ? ['dzr', ''] : null;
 function dzRow(u, d, txt, cls, r) {
-  const go = d.k === 'Z' ? (zitems.some(z => z.uid === u) ? ` data-zzm="${esc(u)}"` : '') : items.some(x => x.uid === u) ? ` data-u2="${esc(u)}"` : '';
-  return `<div class="bt ${cls}"${go}${go ? '' : ' style="cursor:default"'}>${dzBdg(d)}<div>${esc(dzNaz(d))}<div class="mu" style="font-size:11px">${txt}</div></div>${r ? `<div class="r" style="white-space:nowrap">${r}</div>` : ''}</div>`;
+  const g = dzGo(u, d), go = g ? ` data-${g[0]}="${esc(u)}"` : '';
+  return `<div class="bt ${cls}"${go}${go && g[1] ? '' : ' style="cursor:default"'}>${dzBdg(d)}<div>${esc(dzNaz(d))}<div class="mu" style="font-size:11px">${txt}</div></div>${r ? `<div class="r" style="white-space:nowrap">${r}</div>` : ''}</div>`;
 }
 const dzZnak = x => x == null ? '' : !x ? '<span style="color:var(--or)">⏳</span>' : x[1] === 1 ? '<span class="pos">✔ WIN</span>' : '<span class="neg">✖ LOST</span>';   // 1.81.3: wynik widać od razu po prawej
 const DZ_KAT = [['L', '✖ LOST', 'neg', x => x.w && x.w[1] === 2, 1], ['W', '✔ WIN', 'pos', x => x.w && x.w[1] === 1, 0], ['G', '⏳ w grze', '', x => x.w === 0, 1], ['Q', '… liczę', 'mu', x => x.w == null, 0]];
@@ -3933,12 +3951,12 @@ function dzMt(x) {   // 1.81.4: model „w grze” jako wiersz tabeli jak 📊 M
   if (d.k === 'Z') {
     const M = zzE[t] ? zzModel(t, d.zm) : null; if (!M) return null;
     const T = M.teraz || {}, gra = T.gra && T.s <= M.limit, dd = gra ? T.nr - n : 0, st = dd === 1 ? 'now' : dd >= 2 && dd <= 3 ? 'soon' : 'wait';
-    return { uid: x.u, lab: dzNaz(d), nm: '', k: gra ? T.s : 1, lim: M.limit, st, d: st === 'soon' ? dd : 0, bz: new Map(), sub, act: zitems.some(z => z.uid === x.u) ? `data-mt="zzm" data-mtu="${esc(x.u)}"` : '' };
+    return { uid: x.u, lab: dzNaz(d), nm: '', k: gra ? T.s : 1, lim: M.limit, st, d: st === 'soon' ? dd : 0, bz: new Map(), sub, act: `data-mth="hist" data-mt="zzm" data-mtu="${esc(x.u)}"` };
   }
   let it = items.find(y => y.uid === x.u && !y.gone), usu = 0;
   if (!it && d.k === 'S') { const sr = SRC.find(q => q.a === d.a); if (sr && D[t] && Array.isArray(d.m)) { it = mkItem(t, sr, d.tg, { m: d.m, id: d.id, start: d.start || 0 }); classify(it); usu = 1; } }   // usunięty z MOJE — stan liczę sam
   if (!it || !it.r) return null;
-  const o = mtIt(it); o.sub = sub + (o.sub ? ' ' + o.sub : ''); if (it.hid) o.nm = 'mnb'; if (usu) o.act = '';
+  const o = mtIt(it); o.sub = sub + (o.sub ? ' ' + o.sub : ''); if (it.hid) o.nm = 'mnb'; if (usu) o.act = `data-mth="hist" data-mt="dzm" data-mtu="${esc(x.u)}"`;   // 1.81.8: usunięty z MOJE — też statystyki
   return o;
 }
 function dzMtTab(L) {   // ⏳ w grze: tabela (wiersze, których nie umiem policzyć — RAZEM usunięty z MOJE, ZESZYT się wczytuje — pod tabelą jak dotąd)
@@ -4049,7 +4067,7 @@ function tydzien() {
     ${Gw.length ? `<div class="hint" style="margin:0 2px 4px">${dzGdzie(Gw)} · usunięte przed tym tygodniem, gra trwała dalej</div><div class="tyl">${dzLosy(Gw)}</div>` + dzZlTxt(Gw, 'gdybyś grał je dalej')
       + (wG || lG ? `<div class="hint" style="margin:0 2px 4px">${wG ? `<b class="pos">✔ WIN ${wG}</b> — wygrałby, gdyby został` : ''}${wG && lG ? ' · ' : ''}${lG ? `<b class="neg">✖ LOST ${lG}</b> — dobrze, że usunięty` : ''}</div>` : '')
       + listy(Gw, 'tyd_g', txtG, srtG) : '<div class="hint" style="margin:0 2px 4px">Brak — każdy wcześniej usunięty model miał już WIN albo LOST przed tym tygodniem.</div>'}</details>`;
-  h += `<details class="tyinfo" ${tyF('tyd_info')}><summary>ℹ️ Jak czytać raport</summary>Modele ${TABS[t].name}, które były w tym tygodniu w MOJE (SZUKAJ, BANK, RAZEM) i w ZESZYCIE — dodane w tym tygodniu albo wcześniej; przy każdej grupie: ile w MOJE, ile w ZESZYCIE. Druga tabela — przełącznik u góry. <b>⏳ w grze</b> — tabela jak 📊 MOJE MODELE. <b>Los</b> = jak skończyła się gra modelu w tym tygodniu (od poniedziałku, a dodanego w tygodniu — od dodania): <b class="pos">✔ WIN</b> albo <b class="neg">✖ LOST</b> (przegrany ostatni krok); <b>⏳ w grze</b> — do teraz ani WIN, ani LOST. <b>💰 Kwoty</b> — jakbyś zagrał tę jedną grę każdego modelu od k1: stawki 8 · 8 · 16 · 32 … (każdy krok ×2), kurs 3 (RAZEM — kwota z tabeli); WIN = zysk gry, LOST = cała przegrana progresja, ⏳ w grze — przegrane dotąd kroki (osobno, gra trwa). <b>👻 Usunięte wcześniej</b> — usunięte przed tym tygodniem, których gra jeszcze się nie skończyła: śledzę je dalej, aż przyjdzie WIN albo LOST. Wiersz modelu, który jest w MOJE — dotknij: statystyki.</details>`;   // 1.81.7: na samym dole, mały zwinięty pasek
+  h += `<details class="tyinfo" ${tyF('tyd_info')}><summary>ℹ️ Jak czytać raport</summary>Modele ${TABS[t].name}, które były w tym tygodniu w MOJE (SZUKAJ, BANK, RAZEM) i w ZESZYCIE — dodane w tym tygodniu albo wcześniej; przy każdej grupie: ile w MOJE, ile w ZESZYCIE. Druga tabela — przełącznik u góry. <b>⏳ w grze</b> — tabela jak 📊 MOJE MODELE. <b>Los</b> = jak skończyła się gra modelu w tym tygodniu (od poniedziałku, a dodanego w tygodniu — od dodania): <b class="pos">✔ WIN</b> albo <b class="neg">✖ LOST</b> (przegrany ostatni krok); <b>⏳ w grze</b> — do teraz ani WIN, ani LOST. <b>💰 Kwoty</b> — jakbyś zagrał tę jedną grę każdego modelu od k1: stawki 8 · 8 · 16 · 32 … (każdy krok ×2), kurs 3 (RAZEM — kwota z tabeli); WIN = zysk gry, LOST = cała przegrana progresja, ⏳ w grze — przegrane dotąd kroki (osobno, gra trwa). <b>👻 Usunięte wcześniej</b> — usunięte przed tym tygodniem, których gra jeszcze się nie skończyła: śledzę je dalej, aż przyjdzie WIN albo LOST. Dotknij modelu (SZUKAJ i ZESZYT, także usuniętego) — statystyki; w tabeli dotknij kratek kroków — 📰 historia zmian.</details>`;   // 1.81.7: na samym dole, mały zwinięty pasek
   return h;
 }
 function dzBaner() {   // TERAZ: w niedzielę od 18:00 i w poniedziałek — zaproszenie do podsumowania (aż do obejrzenia tygodnia)
@@ -4076,7 +4094,7 @@ window.addEventListener('storage', e => { if (e && e.key === 'zeszyt_v1_prog_on'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { reload(); ghSchedule(2000); } else ghFlush(); });   // otwarte → szybko sprawdź zmiany z innych urządzeń
 setInterval(() => { if (!document.hidden && !ghT && !ghBusy) ghSchedule(1000); }, 180000);   // co 3 min, gdy MOJE jest na ekranie
 window.addEventListener('pagehide', ghFlush);
-setInterval(() => { if (!document.hidden && !(view === 'model' && mWid === 'z') && view !== 'zzm' && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }, 30000);
+setInterval(() => { if (!document.hidden && !((view === 'model' || view === 'dzm') && mWid === 'z') && view !== 'zzm' && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }, 30000);
 reload();
 ghSchedule(3000);   // przy otwarciu: zmiany z innych urządzeń i wysyłka
 // ?open=<t>~<app>~<cel>~<model> — z aplikacji SZUKAJ („⇢ Gram — dodaj do MOJE”): od razu ekran modelu
