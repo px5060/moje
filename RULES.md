@@ -932,3 +932,14 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   Kolejność: T, H (najbliższy), C — od najwyższego kroku. Dotknięcie nazwy — statystyki (ZESZYT: ekran modelu ZESZYTU, gdy jest w ZAKŁADACH),
   kratek — 📰 historia; przytrzymanie — jak w 📊 (usuń z MOJE). Model usunięty z MOJE (🗑) — stan liczony z jego opisu w dzienniku, bez dotknięć;
   RAZEM usunięty z MOJE i ZESZYT, który się wczytuje — pod tabelą zwykłym wierszem jak dotąd.
+
+## 📅 TYDZIEŃ: 👻 usunięte wcześniej, jeszcze w grze (1.81.5)
+- Uwaga użytkownika: patrząc tylko na usunięte w tym tygodniu, tracimy z oczu modele usunięte wcześniej, których gra trwała jeszcze w tym tygodniu.
+- Trzecia karta **👻 USUNIĘTE WCZEŚNIEJ** (pod 🗑): model usunięty przed poniedziałkiem (ostatni wpis przed poniedziałkiem = ➖, nie dodany
+  znowu w tym tygodniu), którego **los z tygodnia usunięcia** (gra od dodania, gdy dodany w tamtym tygodniu, inaczej od poniedziałku tamtego
+  tygodnia — tak jak w karcie 🗑) nie miał wyniku przed tym poniedziałkiem. Śledzony tydzień po tygodniu, aż przyjdzie WIN albo LOST
+  (model z „⏳ w grze” w 🗑 tygodnia N jest w 👻 tygodnia N+1 i dalej; sprawdzone: 11 z 🗑 7–13.12 = 11 w 👻 14–20.12 usuniętych 7–13.12).
+- W karcie: ile w MOJE / w ZESZYCIE, ✔ WIN · ✖ LOST · ⏳ w grze, 💰 „gdybyś grał je dalej”, „✔ WIN — wygrałby, gdyby został / ✖ LOST — dobrze,
+  że usunięty”, listy wg losu (✖ LOST rozwinięta, ✔ WIN, ⏳ w grze — tabela 📊; fold `tyd_gL` / `tyd_gW` / `tyd_gG`); wiersz: „dodany … · usunięty … → los”.
+  Na górze: „👻 usunięte wcześniej, jeszcze w grze w poniedziałek: n” i kwota w ramce 💰; liczba na przełączniku T50 / T60 = modele tygodnia + 👻.
+- Tydzień wcześniej (porównanie) bez 👻. Czas: ok. 35 ms pierwszy raz, potem ok. 15 ms.
