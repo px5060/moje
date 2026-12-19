@@ -152,6 +152,8 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   usunięcia z polem **`cl`** (opis, np. „🟣 model fioletowy — usunięty przez Claude po WIN k2 Nr 15 758”); telefon nie dopisuje wtedy własnego wpisu.
 - W 📅 TYDZIEŃ (🗑 USUNIĘTE, 👻 USUNIĘTE WCZEŚNIEJ) taki model jest **podświetlony** (🟣 ramka i tło fioletowe, 🔴 czerwone) z opisem; nad listą
   „usunięte przez Claude: N”.
+- 1.82.2 (zgłoszenie użytkownika: w T60 nie było widać podświetlenia — grupa ✔ WIN zwinięta): sekcja 🗑 / 👻 i podgrupy (✔ WIN, ⏳ w grze …)
+  z takimi modelami są **domyślnie rozwinięte** (dopóki ich nie zwiniesz) i mają na nagłówku znaczek **🟣 N** / **🔴 N**.
 
 ## 🔴 OCENY: modele czerwone (1.82.0)
 - Prośba użytkownika: wyszukiwanie „modele czerwone” (jak 🟣 fioletowe) = modele z pul SZUKAJ / S+ / LOST **po LOST-cie** (od LOST-u bez WIN), teraz
