@@ -150,7 +150,7 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Prośba użytkownika: wyszukiwanie „modele czerwone” (jak 🟣 fioletowe) = modele z pul SZUKAJ / S+ / LOST **po LOST-cie** (od LOST-u bez WIN), teraz
   na k1–k3 (jak fioletowe), z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
 - Ocena z polem `czerwony` (opis wyboru) → w OCENY **na czerwono**: linijka (ramka, tło, 🔴 przed nazwą) i karta (ramka, 🔴, opis). Fioletowy
-  ma pierwszeństwo, gdy ocena ma oba pola. Kafelki MOJE bez zmian — model po LOST-cie i tak ma biało-czerwoną ramkę w LOST.
+  ma pierwszeństwo, gdy ocena ma oba pola. Kafelki MOJE: model po LOST-cie ma czerwoną ramkę i tło (1.81.9), więc czerwony model po dodaniu też jest na czerwono.
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
@@ -976,3 +976,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   kratki kroków — 📰 historia zmian (też dla ZESZYTU i usuniętych). Powrót z ekranu modelu — do raportu, rozwinięte karty zostają.
 - Sprawdzone (stan z telefonu): T50 i T60, ten i poprzedni tydzień — każdy model ZESZYTU i każdy usunięty SZUKAJ się otwiera; liczby na ekranie
   modelu ZESZYTU = SZUKAJ W ZESZYCIE (np. Z60 1xx 7·17·27 ×2 k10: 72 gry, 70 WIN, 2 LOST, +7840 zł).
+
+## Model po LOST-cie — czerwona ramka i tło, jak fioletowe (1.81.9)
+- Prośba użytkownika: modele po LOST-cie („czerwone”) mają mieć zabarwienie czerwone, „jak przez czerwony filtr”, tak jak fioletowe 🟣.
+- `plo(it)` — model od LOST-u bez WIN (`it.inBust` albo `r.sinceB === 0`; to samo, co kieruje go do zakładki LOST) → klasa `.plo`:
+  ramka 2 px `#c0392b` i czerwone tło (`rgba(214,48,39,.17)`), jak `.fio`. Fioletowy wygrywa (CSS `.fio` po `.plo`).
+- Gdzie: karty (`.mc`), wiersze TERAZ / LOST (`.rw`, obok biało-czerwonej ramki `abust`), wiersze BANK, tabela 📊 (komórka nazwy, `mtPlo(o)`;
+  z czerwonym paskiem `pl` — oba), 📅 TYDZIEŃ (tabela ⏳ w grze, też modele usunięte). Bez ZESZYTU (MOJE nie oznacza tam LOST-u).
+- Kolor nazwy bez zmian (czerwona nazwa = SZUKAJ LOST, niebieska = BANK). Legenda tabeli i POMOC (zakładka LOST) — dopisek.
