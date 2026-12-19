@@ -248,7 +248,7 @@ table.rows td.c{text-align:center}table.rows tr.hd td{color:var(--mu);font-size:
 </nav>
 <script>
 "use strict";
-const APP_VER = '1.82.0';
+const APP_VER = '1.82.1';
 const TABS = __TABS__;   // {t50:{name, seed, key, alph, targets}, t60:{…}} — kody wspólne z RAZEM i SZUKAJ (ten sam klucz pamięci)
 // aplikacje źródłowe: ich MOJE (modele, które gram) i MOJE ZAKŁADY czytane ze wspólnej pamięci telefonu (ten sam adres px5060.github.io)
 const SRC = [
@@ -1802,7 +1802,7 @@ const mtFio = o => { if (o.uid && String(o.uid).startsWith('Z~')) { const zi = z
   const it = o.it || (o.uid ? items.find(x => x.uid === o.uid) : null); return !!(it && !it.zz && fioO(it)); };   // 1.79.1: tabelka MOJE MODELE — fioletowy numer modelu
 const mtPlo = o => { if (o.uid && String(o.uid).startsWith('Z~')) return ''; return plo(o.it || (o.pair && o.pair[0] && o.pair[0].it) || (o.uid ? items.find(x => x.uid === o.uid) || bitems.find(x => x.uid === o.uid) : null)); };   // 1.81.9
 function mtRow(o, nc, bw) {   // bw = tabela BANK: kolumna +3 / +5; o.pair = model banku: górna połówka +3, dolna +5 (1.69.0)
-  const nm = `<td class="m${o.pl ? ' pl' : ''}${o.pair && o.fl ? ' fl' : ''}${mtPlo(o)}${mtFio(o) ? ' fio' : ''}"${o.pair ? ' rowspan="2"' : ''} data-mtn="stat"><b class="${o.nm}"${mtFio(o) ? ' style="color:#a560d8" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(o.lab).replace(/·/g, '·<wbr>')}</b><span>${o.sub}</span></td>`;
+  const nm = `<td class="m${o.pl ? ' pl' : ''}${o.pair && o.fl ? ' fl' : ''}${mtPlo(o)}${mtFio(o) || (o.cl && !o.cl.startsWith('🔴')) ? ' fio' : o.cl ? ' czr' : ''}"${o.pair ? ' rowspan="2"' : ''} data-mtn="stat"><b class="${o.nm}"${mtFio(o) ? ' style="color:#a560d8" title="wskazany przez Claude (🟣 w OCENY)"' : ''}>${esc(o.lab).replace(/·/g, '·<wbr>')}</b><span>${o.sub}</span></td>`;
   if (o.pair) { const [a, b] = o.pair;
     return `<tr class="bp bp3${a.fl ? ' fl' : ''}${a.pc && !a.win ? ' bpc' : ''}" ${a.act}>${nm}<td class="bw w3">+3</td>${mtCells(a, nc)}</tr><tr class="bp bp5${b.fl ? ' fl' : ''}${b.pc && !b.win ? ' bpc' : ''}" ${b.act}><td class="bw w5">+5</td>${mtCells(b, nc)}</tr>`; }
   return `<tr class="${o.nw ? 'nw' : ''}${o.fl ? ' fl' : ''}${o.ap ? ' ap' : ''}" ${o.act}>${nm}${bw ? `<td class="bw${o.w ? ' w' + o.w : ''}">${o.w ? '+' + o.w : ''}</td>` : ''}${mtCells(o, nc)}</tr>`;
@@ -3938,6 +3938,10 @@ function dzNaz(d) {
 const dzKl = x => x == null ? 'none' : !x ? 'pend' : x[1] === 1 ? 'win' : 'lost';
 // 1.81.8: dotknięcie modelu w raporcie → statystyki, tak samo dla SZUKAJ i ZESZYTU: [atrybut wiersza listy, ekran]; null — nie umiem policzyć (RAZEM usunięty z MOJE)
 const dzGo = (u, d) => d.k === 'Z' ? (zitems.some(z => z.uid === u) || zzPseudo(u) ? ['zzm', 'zzm'] : null) : items.some(x => x.uid === u) ? ['u2', 'model'] : d.k === 'S' && Array.isArray(d.m) && SRC.some(q => q.a === d.a) ? ['dzm', 'dzm'] : d.k === 'R' ? ['dzr', ''] : null;
+// 1.82.1 (prośba użytkownika): modele usunięte z MOJE / ZESZYTU przez Claude na prośbę (wpis dziennika z polem cl, np. „🟣 model fioletowy —
+// usunięty przez Claude po WIN k2”) — w raporcie podświetlone (🟣 fioletowo, 🔴 czerwono) z opisem
+const dzClK = x => x.uz && x.uz.cl ? (String(x.uz.cl).startsWith('🔴') ? ' czr' : ' fio') : '';
+const dzClT = x => x.uz && x.uz.cl ? ` · <b class="${String(x.uz.cl).startsWith('🔴') ? 'czrt' : 'fiot'}">${esc(String(x.uz.cl))}</b>` : '';
 function dzRow(u, d, txt, cls, r) {
   const g = dzGo(u, d), go = g ? ` data-${g[0]}="${esc(u)}"` : '';
   return `<div class="bt ${cls}"${go}${go && g[1] ? '' : ' style="cursor:default"'}>${dzBdg(d)}<div>${esc(dzNaz(d))}<div class="mu" style="font-size:11px">${txt}</div></div>${r ? `<div class="r" style="white-space:nowrap">${r}</div>` : ''}</div>`;
@@ -3949,7 +3953,10 @@ function dzGdzie(L) {   // ile modeli grupy jest w MOJE (SZUKAJ, BANK, RAZEM), a
   const m = g(L.filter(x => x.d.k !== 'Z')), z = g(L.filter(x => x.d.k === 'Z'));
   return [m && `w MOJE ${m}`, z && `w ZESZYCIE ${z}`].filter(Boolean).join(' · ');
 }
-function dzMt(x) {   // 1.81.4: model „w grze” jako wiersz tabeli jak 📊 MOJE MODELE — k1…k8 (ZESZYT: do limitu) i LOST; T / H / C na obecnym kroku, ✗ przegrane kroki
+function dzMt(x) {   // 1.82.1: model usunięty przez Claude (wpis z polem cl) — w tabeli „⏳ w grze” też podświetlony, pod nazwą 🟣 / 🔴 usunięty przez Claude
+  const o = dzMt0(x); if (o && x.uz && x.uz.cl) { o.cl = String(x.uz.cl); o.sub = `${o.sub || ''} · ${o.cl.startsWith('🔴') ? '🔴' : '🟣'} usunięty przez Claude`; } return o;
+}
+function dzMt0(x) {   // 1.81.4: model „w grze” jako wiersz tabeli jak 📊 MOJE MODELE — k1…k8 (ZESZYT: do limitu) i LOST; T / H / C na obecnym kroku, ✗ przegrane kroki
   const d = x.d, t = d.t, n = D[t] && D[t].n; if (!n) return null;
   const sub = `${x.uz ? '🗑 ' + dzDzien(x.uz.ts) + ' · ' : ''}${x.nowy ? '➕ ' : ''}${x.dod ? dzDzien(x.dod.ts) : 'wcześniej'}${x.o && x.o.zl ? ` · −${fmtN(x.o.zl)} zł` : ''}`;
   if (d.k === 'Z') {
@@ -4050,7 +4057,7 @@ function tydzien() {
     const S = L.filter(f); if (!S.length) return k === 'Q' ? '' : `<div class="tys mu">${tyt} · 0</div>`;
     const z = dzZl(S), kw = k === 'G' ? (z.o ? ` · dotąd −${fmtN(z.o)} zł` : '') : k === 'Q' ? '' : ` · ${zl(z.s)}`;
     const tb = k === 'G' ? dzMtTab(S) : { h: '', rest: S };   // 1.81.4: w grze — tabela jak 📊 MOJE MODELE
-    return `<details ${tyF(p + k)}><summary class="tys"><span class="${cls}">${tyt}</span> · <b>${S.length}</b>${kw}</summary>${tb.h}${tb.rest.sort(srt).map(x => dzRow(x.u, x.d, txt(x), dzKl(x.w), dzZnak(x.w))).join('')}</details>`;
+    return `<details ${tyF(p + k)}><summary class="tys"><span class="${cls}">${tyt}</span> · <b>${S.length}</b>${kw}</summary>${tb.h}${tb.rest.sort(srt).map(x => dzRow(x.u, x.d, txt(x), dzKl(x.w) + dzClK(x), dzZnak(x.w))).join('')}</details>`;
   }).join('');
   // ✅ nie usunięte w tym tygodniu
   const srtA = (x, y) => dzOrd(x) - dzOrd(y) || (x.dod ? x.dod.ts : 0) - (y.dod ? y.dod.ts : 0);
@@ -4060,12 +4067,12 @@ function tydzien() {
   // 🗑 usunięte w tym tygodniu
   const poU = x => x.w && x.w[0] >= x.uz.n, wPo = dzIle(U, x => poU(x) && x.w[1] === 1), lPo = dzIle(U, x => poU(x) && x.w[1] === 2);
   const srtU = (x, y) => x.uz.ts - y.uz.ts;
-  const txtU = x => `${kiedy(x)} · usunięty ${dzDzien(x.uz.ts)} → ${dzLos(x.w, x.o)}${x.w ? (poU(x) ? ' — <b>już po usunięciu</b>' : ' — zanim usunąłeś') : ''}`;
+  const txtU = x => `${kiedy(x)} · usunięty ${dzDzien(x.uz.ts)} → ${dzLos(x.w, x.o)}${x.w ? (poU(x) ? ' — <b>już po usunięciu</b>' : x.uz.cl ? '' : ' — zanim usunąłeś') : ''}${dzClT(x)}`;
   h += `<details class="sec" ${tyF('tyd_U')}><summary class="sh"><span>🗑 USUNIĘTE · ${U.length}</span><span class="m">${dzKr(U)}</span></summary>
-    ${U.length ? `<div class="hint" style="margin:0 2px 4px">${dzGdzie(U)}</div><div class="tyl">${dzLosy(U)}</div>` + dzZlTxt(U, 'gdybyś grał je dalej') + (wPo || lPo ? `<div class="hint" style="margin:0 2px 4px">z tego już po usunięciu: ${wPo ? `<b class="pos">✔ WIN ${wPo}</b> — wygrałby, gdyby został` : ''}${wPo && lPo ? ' · ' : ''}${lPo ? `<b class="neg">✖ LOST ${lPo}</b> — dobrze, że usunięty` : ''}</div>` : '')
+    ${U.length ? `<div class="hint" style="margin:0 2px 4px">${dzGdzie(U)}${(c => c ? ` · <b class="fiot">usunięte przez Claude: ${c}</b> (podświetlone)` : '')(dzIle(U, x => x.uz && x.uz.cl))}</div><div class="tyl">${dzLosy(U)}</div>` + dzZlTxt(U, 'gdybyś grał je dalej') + (wPo || lPo ? `<div class="hint" style="margin:0 2px 4px">z tego już po usunięciu: ${wPo ? `<b class="pos">✔ WIN ${wPo}</b> — wygrałby, gdyby został` : ''}${wPo && lPo ? ' · ' : ''}${lPo ? `<b class="neg">✖ LOST ${lPo}</b> — dobrze, że usunięty` : ''}</div>` : '')
       + listy(U, 'tyd_u', txtU, srtU) + `<div class="hint" style="margin:6px 2px 4px">${dzDodTxt(U)}</div>` : '<div class="hint" style="margin:0 2px 4px">Brak.</div>'}</details>`;
   // 👻 usunięte wcześniej, jeszcze w grze w poniedziałek (1.81.5)
-  const srtG = (x, y) => x.uz.ts - y.uz.ts, txtG = x => `${kiedy(x)} · usunięty ${dzDzien(x.uz.ts)} → ${dzLos(x.w, x.o)}${pozT(x)}`;
+  const srtG = (x, y) => x.uz.ts - y.uz.ts, txtG = x => `${kiedy(x)} · usunięty ${dzDzien(x.uz.ts)} → ${dzLos(x.w, x.o)}${pozT(x)}${dzClT(x)}`;
   const wG = dzIle(Gw, x => x.w && x.w[1] === 1), lG = dzIle(Gw, x => x.w && x.w[1] === 2);
   h += `<details class="sec" ${tyF('tyd_G')}><summary class="sh"><span>👻 USUNIĘTE WCZEŚNIEJ · ${Gw.length}</span><span class="m">${dzKr(Gw)}</span></summary>
     ${Gw.length ? `<div class="hint" style="margin:0 2px 4px">${dzGdzie(Gw)} · usunięte przed tym tygodniem, gra trwała dalej</div><div class="tyl">${dzLosy(Gw)}</div>` + dzZlTxt(Gw, 'gdybyś grał je dalej')

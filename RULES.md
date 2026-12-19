@@ -146,6 +146,13 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - Kiedy: po zmianach (15 s), przy otwarciu i powrocie do MOJE (2–3 s), co 3 min, gdy MOJE jest na ekranie. Nowe urządzenie: repo + klucz →
   „Zapisz i wyślij” pobiera wszystko (baza pusta = suma list). „Przywróć” zostaje jako ręczne zastąpienie bez łączenia.
 
+## 📅 TYDZIEŃ: modele usunięte przez Claude — podświetlone (1.82.1)
+- Prośba użytkownika: Claude usuwa na prośbę modele, które zrobiły swoje (np. 🟣 fioletowe po WIN, 🔴 czerwone po pierwszym WIN od LOST-u):
+  zmienia listy w `stan.json` (jak drugie urządzenie — telefon łączy to przy synchronizacji) i dopisuje do dziennika modeli (`moje_v1_dz`) wpis
+  usunięcia z polem **`cl`** (opis, np. „🟣 model fioletowy — usunięty przez Claude po WIN k2 Nr 15 758”); telefon nie dopisuje wtedy własnego wpisu.
+- W 📅 TYDZIEŃ (🗑 USUNIĘTE, 👻 USUNIĘTE WCZEŚNIEJ) taki model jest **podświetlony** (🟣 ramka i tło fioletowe, 🔴 czerwone) z opisem; nad listą
+  „usunięte przez Claude: N”.
+
 ## 🔴 OCENY: modele czerwone (1.82.0)
 - Prośba użytkownika: wyszukiwanie „modele czerwone” (jak 🟣 fioletowe) = modele z pul SZUKAJ / S+ / LOST **po LOST-cie** (od LOST-u bez WIN), teraz
   na k1–k3 (jak fioletowe), z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
