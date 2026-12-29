@@ -163,6 +163,8 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - 1.82.3 (prośba użytkownika): czerwony model ma w MOJE **🔴 przed nazwą** — karty i wiersze (TERAZ, LOST, BANK), tabela 📊 MOJE MODELE (`mtCz`),
   📅 TYDZIEŃ, statystyki modelu i zakłady (`czO` / `czN`: ocena z polem `czerwony`, bez `fiolet`; klucz jak 🟣 — pula, tabela, cel, P). Tak odróżnia się go
   od zwykłego modelu po LOST-cie (czerwoną ramkę i tło mają wszystkie po LOST-cie, 1.81.9). Modele RAZEM i ZESZYTU — bez 🔴 (czerwone liczone tylko z pul S / S+ / LOST).
+- 1.82.3, druga prośba: **czerwone tło tylko model czerwony** (🔴, póki jest po LOST-cie — `poL`), **reszta modeli po LOST-cie — sama czerwona obwódka**
+  (`.plo` bez tła, `.plo.czb` z tłem). 🔴 też tylko póki model jest po LOST-cie (po WIN znika razem z tłem; ocena w OCENACH zostaje). Legenda tabeli i POMOC.
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
