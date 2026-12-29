@@ -160,6 +160,9 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   na k1–k3 (jak fioletowe), z najwyższą wygraną od obecnego kroku do k5 w historii (T50 x1x, T60 xx1); liczy `all50/analiza/narzedzia/czerwone.py`.
 - Ocena z polem `czerwony` (opis wyboru) → w OCENY **na czerwono**: linijka (ramka, tło, 🔴 przed nazwą) i karta (ramka, 🔴, opis). Fioletowy
   ma pierwszeństwo, gdy ocena ma oba pola. Kafelki MOJE: model po LOST-cie ma czerwoną ramkę i tło (1.81.9), więc czerwony model po dodaniu też jest na czerwono.
+- 1.82.3 (prośba użytkownika): czerwony model ma w MOJE **🔴 przed nazwą** — karty i wiersze (TERAZ, LOST, BANK), tabela 📊 MOJE MODELE (`mtCz`),
+  📅 TYDZIEŃ, statystyki modelu i zakłady (`czO` / `czN`: ocena z polem `czerwony`, bez `fiolet`; klucz jak 🟣 — pula, tabela, cel, P). Tak odróżnia się go
+  od zwykłego modelu po LOST-cie (czerwoną ramkę i tło mają wszystkie po LOST-cie, 1.81.9). Modele RAZEM i ZESZYTU — bez 🔴 (czerwone liczone tylko z pul S / S+ / LOST).
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
