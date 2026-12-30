@@ -168,6 +168,10 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
 - 1.82.4 (prośba użytkownika, ostatecznie): **model czerwony — samo czerwone tło** (z obwódką), wszędzie, także w zakładce LOST; **bez 🔴 przed nazwą**.
   **Pozostałe modele po LOST-cie — bez tła i bez czerwonej obwódki**: oznaczenia LOST jak dotąd (biało-czerwona ramka w LOST / PO LOST, czerwony pasek w tabeli,
   „LOST Nr …”). `plo` = `poL(it) && czO(it)` → ` plo czb`; `czN` / `mtCz` usunięte.
+- 1.82.5 (prośba użytkownika — „uporządkuj LOST-y”): **jedno oznaczenie w całym MOJE** — każdy model po LOST-cie (`poL`) ma **cienki czerwony pasek po lewej**
+  (karty `.mc` / wiersze `.rw`: lewa krawędź `#c0392b`; tabele 📊 na TERAZ, w LOST, TYDZIEŃ: `td.m.plo` inset 4px), model czerwony — **do tego czerwone tło** (`.plo.czb`).
+  Żadnych czerwonych obwódek (dawne `box-shadow 0 0 0 2px`). Model po LOST-cie i czerwony różnią się tylko tłem. W zakładce LOST karty mają nadal
+  biało-czerwoną ramkę (`.abust`, wszystkie tak samo). `plo` = `poL(it) ? (czO(it) ? ' plo czb' : ' plo') : ''`.
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
