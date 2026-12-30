@@ -165,8 +165,9 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   od zwykłego modelu po LOST-cie (czerwoną ramkę i tło mają wszystkie po LOST-cie, 1.81.9). Modele RAZEM i ZESZYTU — bez 🔴 (czerwone liczone tylko z pul S / S+ / LOST).
 - 1.82.3, druga prośba: **czerwone tło tylko model czerwony** (🔴, póki jest po LOST-cie — `poL`), **reszta modeli po LOST-cie — sama czerwona obwódka**
   (`.plo` bez tła, `.plo.czb` z tłem). 🔴 też tylko póki model jest po LOST-cie (po WIN znika razem z tłem; ocena w OCENACH zostaje). Legenda tabeli i POMOC.
-- 1.82.4 (prośba użytkownika): **w zakładce LOST czerwonego tła nie ma wcale** (są tam same modele po LOST-cie) — model czerwony poznaje się po 🔴 przed nazwą;
-  obwódka zostaje. Tło modelu czerwonego — w TERAZ, BANK, tabeli 📊 na TERAZ i 📅 TYDZIEŃ (`plo`: `view !== 'bust'`).
+- 1.82.4 (prośba użytkownika, ostatecznie): **model czerwony — samo czerwone tło** (z obwódką), wszędzie, także w zakładce LOST; **bez 🔴 przed nazwą**.
+  **Pozostałe modele po LOST-cie — bez tła i bez czerwonej obwódki**: oznaczenia LOST jak dotąd (biało-czerwona ramka w LOST / PO LOST, czerwony pasek w tabeli,
+  „LOST Nr …”). `plo` = `poL(it) && czO(it)` → ` plo czb`; `czN` / `mtCz` usunięte.
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
