@@ -172,6 +172,11 @@ Zapisuje reguły i ustalenia z rozmów, żeby przetrwały streszczenie (kompakcj
   (karty `.mc` / wiersze `.rw`: lewa krawędź `#c0392b`; tabele 📊 na TERAZ, w LOST, TYDZIEŃ: `td.m.plo` inset 4px), model czerwony — **do tego czerwone tło** (`.plo.czb`).
   Żadnych czerwonych obwódek (dawne `box-shadow 0 0 0 2px`). Model po LOST-cie i czerwony różnią się tylko tłem. W zakładce LOST karty mają nadal
   biało-czerwoną ramkę (`.abust`, wszystkie tak samo). `plo` = `poL(it) ? (czO(it) ? ' plo czb' : ' plo') : ''`.
+- 1.82.6 (prośba użytkownika — „ustandaryzuj”: modele SZUKAJ LOST z czerwoną nazwą i wygraną do k5 też mają mieć tło): **czerwone tło liczy MOJE na żywo**,
+  jedna reguła dla każdego modelu po LOST-cie: w całej historii ≥ 100 cykli (`CZMIN`) i WIN k1–k5 w ≥ 90% cykli (`CZPR`) — `czK5(it)` z `it.r.wk` / `it.r.nbu`.
+  Dawniej tło = ocena 🔴 (czerwone.py: 3 najlepsze na tabelę, ≤ 2 LOST-y) — SZUKAJ LOST (kilka LOST-ów) nigdy go nie dostawały. Ocena 🔴 w OCENACH zostaje
+  (wskazanie Claude), ale tła już nie steruje. Fioletowy 🟣 wygrywa; RAZEM i ZESZYT (bez historii kroków w MOJE) — bez tła.
+  Kolor nazwy bez zmian: czerwona — SZUKAJ LOST (pula modeli z LOST-em k8), niebieska — BANK, biała — reszta.
 
 ## 🔍 OCENY: znaczek sposobu gry przy ocenie — TERAZ / LOST / BANK i przewaga banku (1.78.0)
 - Prośba użytkownika: przy każdej ocenie modelu z SZUKAJ (nie ZESZYTU) oznaczenie, czy grać go na TERAZ, w BANK (+3 / +5), i czy bank ma przewagę.
